@@ -66,6 +66,15 @@ function etiquetasAtualizadas(d, p) {
   return iguais ? null : novas;
 }
 
+/** Tradução/nota novas para um cartão que ainda tem o texto antigo da lista (`antes`); o editado fica. */
+function textosAtualizados(d, p) {
+  if (!p.antes || d.id !== idCurso(p.hanzi)) return null;
+  const novo = {};
+  if (p.antes.pt !== undefined && d.back === p.antes.pt && p.pt !== d.back) novo.back = p.pt;
+  if (p.antes.nota !== undefined && (d.usageNote || '') === p.antes.nota && (p.nota || '') !== p.antes.nota) novo.usageNote = p.nota || '';
+  return Object.keys(novo).length ? novo : null;
+}
+
 /** Rascunhos do curso cuja lição ou tipo mudou na lista desde que foram criados. */
 function rascunhosDesatualizados(state) {
   const fora = [];
@@ -74,7 +83,8 @@ function rascunhosDesatualizados(state) {
     const p = PALAVRA_POR_FRENTE.get(normalizeFront(d.front));
     if (!p) continue;
     const tags = etiquetasAtualizadas(d, p);
-    if (tags) fora.push({ d, p, tags });
+    const textos = textosAtualizados(d, p);
+    if (tags || textos) fora.push({ d, p, tags, textos });
   }
   return fora;
 }
@@ -189,8 +199,9 @@ export function incorporarCurso(state, { agora = new Date() } = {}) {
   deck.cursoIncluido = [...feitos];
 
   // 1b. Palavra que mudou de lição ou de tipo na lista: o rascunho acompanha.
-  for (const { d, p, tags } of rascunhosDesatualizados(state)) {
-    d.tags = tags;
+  for (const { d, p, tags, textos } of rascunhosDesatualizados(state)) {
+    if (tags) d.tags = tags;
+    Object.assign(d, textos || {});
     if (d.id === idCurso(p.hanzi)) {
       d.context = contextoDoCurso(p);
       d.source = `curso, lição ${p.licao}`;

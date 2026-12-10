@@ -5,7 +5,7 @@
 > Leia este arquivo antes de mexer em qualquer coisa. `CLAUDE.md` é a especificação original
 > (o "contrato"); `README.md` é o manual de uso; este arquivo é o histórico de decisões.
 >
-> Última atualização: 2026-11-25. Testes: **335 passando** (`npm test`).
+> Última atualização: 2026-12-10. Testes: **336 passando** (`npm test`).
 
 ---
 
@@ -21,9 +21,9 @@ para rodar o app — isso foi decisão de projeto, não acidente (ver §3.1).
 
 ```
 Tamanho atual:  núcleo 7.590 linhas · interface 4.106 · servidor/scripts 1.363 · testes 4.683
-Conteúdo:       450 entradas no léxico base (154 à mão + 296 do curso) · 365 palavras das lições 1–8 do curso
-                no Baralho (84 das lições 1–5, 246 das lições 6–7 = 76 oficiais + 170 extras, 35 da lição 8 = 28 + 7 extras;
-                sabidas até a lição 7 (§3.27), exceto as que chegaram depois: partes 2–3 da lição 7 e a lição 8 entraram como novas) ·
+Conteúdo:       556 entradas no léxico base (154 à mão + 402 do curso) · 484 palavras das lições 1–10 do curso
+                no Baralho (1–5: 84 · 6: 125 · 7: 116 · 8: 55 · 9: 73 · 10: 31; sabidas até a lição 7 (§3.27),
+                exceto as que chegaram depois: partes 2–3 da lição 7 e as lições 8–10 entraram como novas) ·
                 26 questões de nivelamento · 50 pontos de gramática
 ```
 
@@ -32,7 +32,7 @@ Conteúdo:       450 entradas no léxico base (154 à mão + 296 do curso) · 36
 ```bash
 npm start                      # servidor local (recomendado no PC): http://127.0.0.1:8000
 HOST=0.0.0.0 npm start         # + acessível pelo celular na mesma Wi-Fi (exige chave)
-npm test                       # 335 testes, ~4s, sem rede
+npm test                       # 336 testes, ~4s, sem rede
 npm run generate               # gera o pacote do dia (backend claude-code)
 npm run generate:dry           # mostra o prompt exato, sem chamar modelo nenhum
 npm run generate:mock          # pacote falso, para testar interface
@@ -130,7 +130,7 @@ src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   content/grammar.js    50 estruturas em ordem de progressão
   content/palavrasReais.js  GERADO (scripts/gerar-palavras-reais.mjs): 33 mil palavras de 2 caracteres do CC-CEDICT, CC BY-SA 4.0; carregado sob demanda
   content/componentes.js  GERADO (scripts/gerar-componentes.mjs): IDS + radical de 4074 caracteres, LGPL-3
-  content/vocabLicoes.js  365 palavras das lições 1–8 do curso (1–5 de vocab.png; 6–8 dos slides), com pinyin e tradução
+  content/vocabLicoes.js  484 palavras das lições 1–10 do curso (1–5 de vocab.png; 6–10 dos slides), com pinyin e tradução
 
 src/ui/                 telas (dom.js, dashboard, onboarding, placement, study, cards, pack,
                         activities, history, settings, audio, recorder, geracao, caixa, baralho, falar, hanzi, lexchi)
@@ -139,7 +139,7 @@ tools/caixaPostal.js    atende a caixa postal: pedido do celular → claude -p �
 tools/backends/         claude-code (padrão, testado), api (SDK oficial, NÃO testado), mock
 scripts/                timer systemd, semear demonstração, montar publicação, gerar componentes e palavras reais
 .github/workflows/      publicação automática no GitHub Pages
-tests/                  23 arquivos, 335 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
+tests/                  23 arquivos, 336 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
 data/                   SEUS DADOS (fora do git): state.json, packs/, media/, outbox/, backups/
 ```
 
@@ -595,6 +595,24 @@ soltos corta a maior parte. Se ele apontar uma "inventada" que existe, acrescent
 **Se mudar:** num aparelho novo, 号 e 吃饭 nascem novos (antes eram sabidos pela lição 7). Mudar uma
 palavra de lição sem a sincronização das etiquetas deixa o rascunho do celular com a lição antiga.
 
+### 3.31 Lições 8 (parte 3), 9 e 10 (texto 1); o que o curso maior quebrou no briefing
+
+Slides 18–22 (2026-12-10): 119 palavras novas, 238 cartões, todos **novos** (`ULTIMA_LICAO_SABIDA` segue 7).
+- **De fora:** nomes (崔浩, 山田, 王影, 李老师), frases, e os enunciados só em imagem (选择合适的量词,
+  改写成疑问句, 活动, 顺序...). 补充词语 e vocabulário de exercício entraram como `extra`.
+- **Mudaram de lição:** 时间 e 教室 (pares de pronúncia da 7) → 8 e 9, oficiais; 杂志 → 8, extra; 朋友 → 9 e
+  水 → 10, oficiais. 看 fica na 6, mas deixa de ser extra (é 生词 da 7). Num aparelho novo, nascem novas.
+- **`antes: { pt, nota }`** em `vocabLicoes.js`: 分 era só "fen" e agora é também minuto; notas velhas
+  ("Do exercício de pronúncia...") ficariam no celular. `incorporarCurso` troca o texto só se o cartão
+  ainda tem exatamente o antigo; o que o aluno editou fica.
+- **`MAX_SEEN` 400 → 1000** (`briefing.js`): com 484 palavras do curso, o corte tirava parte delas.
+- **Cota do último tema:** o curso esvaziou os candidatos do cotidiano, e o futebol herdava as vagas (9 de
+  30, contra o "leve toque" de §3.25). Agora o último tema para em um quinto da lista, e `expressao` não
+  puxa frase de futebol para a cota da conversa.
+- Conferido partindo do código publicado: 0 cartões existentes alterados, 7 rascunhos atualizados.
+**Se mudar:** ao acrescentar lições, olhar quantas palavras o curso tem contra `MAX_SEEN` e quantos
+candidatos do cotidiano sobram no léxico à mão (estão acabando: ver §5.3).
+
 ---
 
 ## 4. Histórico: o que foi feito em cada rodada
@@ -628,6 +646,7 @@ palavra de lição sem a sincronização das etiquetas deixa o rascunho do celul
 | 25 | Teste **"Existe?"** no formato LexCHI na aba Hanzi: palavras reais do Baralho e inventadas por troca de parecido ou mistura, checadas contra o CC-CEDICT; nota de Ghent e histórico (328 → 334) | "eu gostaria que usasse em maioria caracteres que eu conheço... o teste existe" |
 | 26 | Lição 7, parte 3 (`16研第7课3.pptx`): 卫生间 对不起 没关系 商店 地方 就 + extras 书包 宿舍 学生宿舍, como cartões novos (334 → 334) | "adicione o que falta dos slides_novos ao app" |
 | 27 | **Lição 8** (`17研第8课1+2.pptx`, 今天几号): 33 palavras novas como cartões novos (datas, dias da semana, 生日 下课 以后 准备 吃 饭 怎么样); 号 e 吃饭 passam da lição 7 para a 8, com as etiquetas do rascunho refeitas pela lista (334 → 335) | "adicione os novos slides" |
+| 28 | **Lições 8 (parte 3), 9 e 10 (texto 1)** dos slides: 119 palavras novas; textos antigos corrigidos (`antes`); briefing: `MAX_SEEN` 1000 e cota do último tema (335 → 336) | "atualize com os novos slides" |
 
 ---
 

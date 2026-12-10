@@ -24,7 +24,8 @@ import { nextGrammarPoints, grammarProgress, grammarPoint } from './content/gram
 
 const MAX_GAPS = 5;
 const MAX_ERROR_ITEMS = 25;
-const MAX_SEEN = 400;
+// Precisa caber o curso inteiro (484 palavras na lição 10) e ainda sobrar para os pacotes.
+const MAX_SEEN = 1000;
 const MAX_RECENT_VOCAB = 300;
 const MAX_CANDIDATES = 30;
 const SEM_OBJETIVO = 99;
@@ -87,7 +88,10 @@ export function palavrasCandidatas(state, { excluir = [], maxLevel = 2, limite =
   objetivos.forEach((id, i) => {
     for (const tag of TAGS_POR_OBJETIVO[id] || []) if (!rankTag.has(tag)) rankTag.set(tag, i);
   });
-  const rank = (e) => Math.min(SEM_OBJETIVO, ...e.tags.map((t) => rankTag.get(t) ?? SEM_OBJETIVO));
+  // `expressao` é a forma, não o tema: frase de futebol (传给我) conta como futebol,
+  // senão entraria pela cota da conversa.
+  const temas = (e) => (e.tags.includes('futebol') ? e.tags.filter((t) => t !== 'expressao') : e.tags);
+  const rank = (e) => Math.min(SEM_OBJETIVO, ...temas(e).map((t) => rankTag.get(t) ?? SEM_OBJETIVO));
 
   // Um grupo por objetivo, cada um do mais fácil ao mais difícil. Rodízio entre
   // os grupos, PONDERADO pela prioridade: com 3 temas, o 1º leva 3 por rodada,
@@ -105,6 +109,13 @@ export function palavrasCandidatas(state, { excluir = [], maxLevel = 2, limite =
     .filter(([r]) => r !== SEM_OBJETIVO)
     .sort(([a], [b]) => a - b)
     .map(([, lista]) => lista.sort((a, b) => a.level - b.level));
+  // O último tema para na cota dele (no mínimo um quinto da lista) mesmo quando os outros acabam: as lições do curso
+  // vão esvaziando o cotidiano, e sem isto o futebol herdava as vagas (9 de 30 na lição 10).
+  if (filas.length > 1) {
+    const pesos = (filas.length * (filas.length + 1)) / 2;
+    const ultima = filas[filas.length - 1];
+    ultima.length = Math.min(ultima.length, Math.max(Math.ceil(limite / pesos), Math.floor(limite / 5)));
+  }
   const saida = [];
   while (saida.length < limite && filas.some((f) => f.length)) {
     filas.forEach((f, i) => {

@@ -37,8 +37,8 @@ function cartaoVocab(hanzi, modelo, extra = {}) {
   };
 }
 
-test('lista do curso: 8 lições, palavras únicas, todas com pinyin e tradução', () => {
-  assert.deepEqual(LICOES.map((l) => l.numero), [1, 2, 3, 4, 5, 6, 7, 8]);
+test('lista do curso: 10 lições, palavras únicas, todas com pinyin e tradução', () => {
+  assert.deepEqual(LICOES.map((l) => l.numero), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   assert.equal(N15, 84, '77 da lista original + 7 da revisão para a prova');
   assert.equal(ULTIMA_LICAO_SABIDA, 7, 'ele já estudou as lições 6–7 em aula');
   assert.ok(NSAB < NPAL, 'a lição 8 chegou depois: nasce nova');
@@ -481,4 +481,20 @@ test('palavra que muda de lição na lista (吃饭: par de pronúncia da 7 → l
   assert.equal(JSON.stringify(s.deck.cartoes), cartoes, 'agendamento intacto');
   assert.equal(precisaIncorporarCurso(s), false);
   assert.ok(s.cardDrafts.every((x) => !x.tags.includes('curso') || PALAVRAS.some((p) => p.hanzi === x.front)));
+});
+
+test('palavra que muda de sentido na lista (分: dinheiro → minuto): o cartão antigo recebe o texto novo, o editado fica', () => {
+  const s = emptyState();
+  incorporarCurso(s, { agora: INICIO });
+  const de = (h) => s.cardDrafts.find((x) => x.id === idCurso(h));
+  Object.assign(de('分'), { back: 'fen (0,01 yuan)', usageNote: '' });
+  Object.assign(de('时间'), { usageNote: 'minha anotação' });
+  const cartoes = JSON.stringify(s.deck.cartoes);
+  assert.equal(precisaIncorporarCurso(s), true);
+  incorporarCurso(s, { agora: dias(INICIO, 1) });
+  assert.match(de('分').back, /minuto/);
+  assert.match(de('分').usageNote, /六点五分/);
+  assert.equal(de('时间').usageNote, 'minha anotação');
+  assert.equal(JSON.stringify(s.deck.cartoes), cartoes, 'agendamento intacto');
+  assert.equal(precisaIncorporarCurso(s), false);
 });
