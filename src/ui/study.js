@@ -15,14 +15,13 @@ import {
 } from '../core/exercises.js';
 import { scheduleStats } from '../core/schedule.js';
 import { SKILL_BY_ID } from '../core/skills.js';
-import { logSession } from '../core/activities.js';
 import { latestPack, getPack, packToExercise, markPackStudied } from '../core/packs.js';
 import {
   startSession, activeSession, recordAnswer, markSupportUsed, advance, clearSession,
   sessionProgress, isStale, describeSession,
 } from '../core/session.js';
 import { assessmentStatus, buildWeeklyAssessment, recordAssessment } from '../core/assessment.js';
-import { renderPlanCard } from './placement.js';
+import { linha } from './mais.js';
 import { speakButton, playAudio, canSpeak, resetAutoPlay } from './audio.js';
 
 export function renderStudy(ctx) {
@@ -98,95 +97,42 @@ function renderPicker(ctx) {
   }
 
   const sched = scheduleStats(state);
-  wrap.append(card('Revisar o que está devido',
-    h('p', { class: 'hint' },
-      sched.total
-        ? `${sched.dueToday} item(ns) devido(s) hoje de ${sched.total} em acompanhamento` +
-          `${sched.overdue ? ` · ${sched.overdue} em atraso` : ''}. ` +
-          'Os atrasados vêm como recuperação ativa (português → chinês), os demais como reconhecimento.'
-        : 'Nada em acompanhamento ainda: o agendamento começa quando você faz exercícios ou recebe um pacote.'),
-    h('div', { class: 'quick' },
-      button(sched.dueToday ? `Revisar ${Math.min(sched.dueToday, 10)} item(ns)` : 'Nada devido agora',
-        () => start(ctx, buildReviewExercise(state, { count: 10 })),
-        { kind: 'primary', disabled: !sched.dueToday }),
-      canSpeak() && sched.dueToday
-        ? button('Revisar de ouvido (áudio → significado)', () => start(ctx, buildListeningExercise(state, { count: 8 })), { kind: 'secondary' })
-        : null,
-      sched.leeches
-        ? h('span', { class: 'hint' }, `${sched.leeches} item(ns) problemático(s): o pacote do dia muda o ângulo deles.`)
-        : null)));
-
   const packEntry = latestPack(state);
-  if (packEntry) {
-    wrap.append(card('Pacote do dia',
-      h('p', { class: 'hint' },
-        `Pacote de ${packEntry.pack.date}, focado em ${packEntry.pack.focus.tags.join(', ')} — ` +
-        'montado a partir dos seus erros recentes.'),
-      h('div', { class: 'quick' },
-        button(`Fazer os ${packToExercise(packEntry.pack).items.length} exercícios do pacote`,
-          () => start(ctx, packToExercise(packEntry.pack))),
-        button('Ver o pacote inteiro', () => ctx.go('pack', { date: packEntry.pack.date }), { kind: 'secondary' }))));
+  const opcao = linha;
+
+  if (packEntry || sched.dueToday) {
+    wrap.append(card('Para hoje',
+      packEntry ? opcao(`Pacote do dia (${packEntry.pack.date.split('-').reverse().slice(0, 2).join('/')})`,
+        `${packEntry.pack.vocab.length} palavras, diálogo e ${packToExercise(packEntry.pack).items.length} exercícios`,
+        () => ctx.go('pack', { date: packEntry.pack.date })) : null,
+      sched.dueToday ? opcao('Revisar o que está devido', `${sched.dueToday} palavra(s) ou estrutura(s) que você já viu e precisa rever`,
+        () => start(ctx, buildReviewExercise(state, { count: 10 }))) : null));
   }
 
-  wrap.append(card('Estudar agora',
-    h('p', { class: 'hint' },
-      'As respostas aqui geram evidência de proficiência — ao contrário de só visualizar cartões, ' +
-      'que conta apenas como atividade.'),
-    h('div', { class: 'quick' },
-      button('Reconhecimento de vocabulário (chinês → português)',
-        () => start(ctx, buildVocabExercise(state, { count: 6, tags: focusTags, difficulty, direction: 'zh_pt' }))),
-      button('Recuperação ativa (português → chinês)',
-        () => start(ctx, buildVocabExercise(state, { count: 6, tags: focusTags, difficulty, direction: 'pt_zh' })), { kind: 'secondary' }),
-      button('Leitura e construção de frases',
-        () => start(ctx, buildReadingExercise(state, { count: 4, difficulty })), { kind: 'secondary' }),
-      button('Produzir frases (escrita)',
-        () => start(ctx, buildProductionExercise(state, { count: 2, tags: focusTags.length ? focusTags : ['conversa', 'futebol'] })), { kind: 'secondary' }))));
+  wrap.append(card('Ler e escrever',
+    opcao('Reconhecimento de vocabulário', 'Ver em chinês, escolher em português', () => start(ctx, buildVocabExercise(state, { count: 6, tags: focusTags, difficulty, direction: 'zh_pt' }))),
+    opcao('Recuperação ativa', 'Ver em português, escolher em chinês', () => start(ctx, buildVocabExercise(state, { count: 6, tags: focusTags, difficulty, direction: 'pt_zh' }))),
+    opcao('Leitura', 'Entender e completar frases', () => start(ctx, buildReadingExercise(state, { count: 4, difficulty }))),
+    opcao('Escrever frases', 'Em caracteres ou em pinyin', () => start(ctx, buildProductionExercise(state, { count: 2, tags: focusTags.length ? focusTags : ['conversa', 'cotidiano'] })))));
 
-  wrap.append(renderListeningCard(ctx));
+  wrap.append(canSpeak()
+    ? card('Ouvir',
+        opcao('Ouvir e entender', 'Escutar e escolher o significado', () => start(ctx, buildListeningExercise(state, { count: 8 }))),
+        opcao('Ditado', 'Escutar e escrever', () => start(ctx, buildDictationExercise(state, { count: 6 }))),
+        h('small', { class: 'hint' }, 'A voz é do próprio aparelho, não de um falante nativo.'))
+    : card('Ouvir',
+        h('p', {}, 'Este navegador não expõe vozes em chinês, então os exercícios de escuta ficam desligados.'),
+        h('p', { class: 'hint' }, '听力 continua marcada como não avaliada. A voz existe no Chrome, no Edge e no Safari.')));
 
-  wrap.append(card('Vocabulário de futebol',
-    h('p', { class: 'hint' }, 'Bloco temático pedido nos seus objetivos.'),
-    h('div', { class: 'quick' },
-      button('Quiz de futebol (reconhecimento)',
-        () => start(ctx, buildVocabExercise(state, { count: 6, tags: ['futebol'], direction: 'zh_pt' })), { kind: 'secondary' }),
-      button('Quiz de futebol (produzir)',
-        () => start(ctx, buildVocabExercise(state, { count: 6, tags: ['futebol'], direction: 'pt_zh' })), { kind: 'secondary' }))));
+  wrap.append(card('Falar',
+    opcao('Repetir e dizer frases', 'Em voz alta; você mesmo dá a nota', () => ctx.go('speak')),
+    opcao('Conversa simulada', 'O app faz o papel do colega', () => ctx.go('speak', { modo: 'conversa' }))));
 
-  if (state.plan) wrap.append(renderPlanCard(state.plan));
-
-  wrap.append(card('Registrar estudo feito fora do app',
-    h('div', { class: 'actions' },
-      button('Registrei uma revisão (+10 XP)', () => {
-        ctx.commit((s) => logSession(s, { type: 'review_session', minutes: 10, notes: 'Registro rápido pelo painel de estudo' }));
-        ctx.toast('Sessão de revisão registrada.', 'success');
-      }, { kind: 'ghost' }),
-      button('Estudei um diálogo (+15 XP)', () => {
-        ctx.commit((s) => logSession(s, { type: 'dialog_study', minutes: 15, notes: 'Registro rápido pelo painel de estudo' }));
-        ctx.toast('Estudo de diálogo registrado.', 'success');
-      }, { kind: 'ghost' }))));
+  wrap.append(card('Caracteres (汉字)',
+    opcao('Diferenciar caracteres parecidos', 'E montar pelas peças', () => ctx.go('hanzi')),
+    opcao('Teste "Existe?"', 'A palavra é real ou inventada?', () => { ctx.ui.hanzi = { modo: 'existe', itens: null, i: 0, escolha: [], resposta: null, acertos: 0 }; ctx.go('hanzi'); })));
 
   return wrap;
-}
-
-function renderListeningCard(ctx) {
-  const { state } = ctx;
-  if (!canSpeak()) {
-    return card('Escuta',
-      h('p', {}, 'Este navegador não expõe vozes em chinês, então os exercícios de escuta ficam desligados.'),
-      h('p', { class: 'hint' },
-        'A síntese de voz existe no Chrome, no Edge e no Safari. Em Linux pode ser necessário instalar ' +
-        'vozes do sistema (por exemplo, o pacote de voz zh-CN do speech-dispatcher). Enquanto isso, ' +
-        '听力 continua marcada como não avaliada e você pode registrar práticas reais de escuta em "Registrar".'),
-      h('div', { class: 'actions' }, button('Registrar prática de escuta', () => ctx.go('activities'), { kind: 'secondary' })));
-  }
-  return card('Escuta (voz sintetizada do navegador)',
-    h('p', { class: 'hint' },
-      'O áudio é gerado pelo próprio navegador, não é fala natural de um chinês. Serve para treinar ' +
-      'reconhecimento de palavra e tom; não substitui ouvir gente real — para isso, grave seus colegas ' +
-      'na tela de cartões.'),
-    h('div', { class: 'quick' },
-      button('Áudio → significado', () => start(ctx, buildListeningExercise(state, { count: 8 }))),
-      button('Ditado (ouvir e escrever)', () => start(ctx, buildDictationExercise(state, { count: 6 })), { kind: 'secondary' })));
 }
 
 // ───────────────────────── exercício em andamento ─────────────────────────
@@ -367,7 +313,7 @@ function renderResult(ctx, graded) {
         ctx.ui.lastResult = null;
         ctx.render();
       }),
-      button('Voltar ao painel', () => {
+      button('Voltar para Hoje', () => {
         ctx.ui.lastResult = null;
         ctx.go('dashboard');
       }, { kind: 'ghost' }))));

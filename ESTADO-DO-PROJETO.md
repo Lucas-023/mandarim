@@ -5,7 +5,7 @@
 > Leia este arquivo antes de mexer em qualquer coisa. `CLAUDE.md` é a especificação original
 > (o "contrato"); `README.md` é o manual de uso; este arquivo é o histórico de decisões.
 >
-> Última atualização: 2026-12-10. Testes: **336 passando** (`npm test`).
+> Última atualização: 2026-12-10. Testes: **342 passando** (`npm test`).
 
 ---
 
@@ -21,7 +21,7 @@ para rodar o app — isso foi decisão de projeto, não acidente (ver §3.1).
 
 ```
 Tamanho atual:  núcleo 7.590 linhas · interface 4.106 · servidor/scripts 1.363 · testes 4.683
-Conteúdo:       556 entradas no léxico base (154 à mão + 402 do curso) · 484 palavras das lições 1–10 do curso
+Conteúdo:       524 entradas no léxico base (122 à mão + 402 do curso) · 484 palavras das lições 1–10 do curso
                 no Baralho (1–5: 84 · 6: 125 · 7: 116 · 8: 55 · 9: 73 · 10: 31; sabidas até a lição 7 (§3.27),
                 exceto as que chegaram depois: partes 2–3 da lição 7 e as lições 8–10 entraram como novas) ·
                 26 questões de nivelamento · 50 pontos de gramática
@@ -32,7 +32,7 @@ Conteúdo:       556 entradas no léxico base (154 à mão + 402 do curso) · 48
 ```bash
 npm start                      # servidor local (recomendado no PC): http://127.0.0.1:8000
 HOST=0.0.0.0 npm start         # + acessível pelo celular na mesma Wi-Fi (exige chave)
-npm test                       # 336 testes, ~4s, sem rede
+npm test                       # 342 testes, ~4s, sem rede
 npm run generate               # gera o pacote do dia (backend claude-code)
 npm run generate:dry           # mostra o prompt exato, sem chamar modelo nenhum
 npm run generate:mock          # pacote falso, para testar interface
@@ -97,6 +97,7 @@ src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   merge.js              mesclagem de dois aparelhos sem perder histórico
   fsrs.js               FSRS-6: estabilidade, dificuldade, retenção, curto prazo, fuzz (o algoritmo do Anki atual)
   baralho.js            o "Anki" interno: cartões por rascunho aprovado, fila do dia, responder, desfazer, +novos hoje
+  recomecar.js          recomeço da conta (zera tudo, curso inteiro como novo) e cópia para desfazer
   curso.js              palavras das lições do curso → baralho (já sabidas) e migração da antiga aba Vocabulário
   treino.js             treino livre do baralho: repetição fora do agendamento (não mexe no FSRS)
   hanzi.js              aba Hanzi: escolher entre parecidos e montar pelas peças (sem proficiência)
@@ -116,7 +117,7 @@ src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   packValidation.js     schema do pacote gerado (roda no gerador E no app)
   packPipeline.js       orquestração da geração (compartilhada PC/celular)
   briefing.js           o que é enviado ao modelo (e fica auditável); completa pedidos atrasados do celular
-  prompts/pack.js       prompt de sistema versionado (pack-v6: temas dosados pela ordem dos objetivos)
+  prompts/pack.js       prompt de sistema versionado (pack-v7: sem futebol; temas dosados pela ordem dos objetivos)
   llmBrowser.js         Claude API direto do navegador, streaming
   secrets.js            chave da API, por aparelho, FORA do estado
   ankiExport.js         TSV/CSV + histórico de exportações
@@ -125,21 +126,21 @@ src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   achievements.js       conquistas comprováveis
   recommendations.js    recomendações explicáveis
   demoData.js           dados fictícios de demonstração
-  content/lexicon.js    154 entradas à mão + as palavras do curso (vocabLicoes) + registro em tempo de execução
+  content/lexicon.js    122 entradas à mão + as palavras do curso (vocabLicoes) + registro em tempo de execução
   content/questions.js  26 itens do nivelamento
   content/grammar.js    50 estruturas em ordem de progressão
   content/palavrasReais.js  GERADO (scripts/gerar-palavras-reais.mjs): 33 mil palavras de 2 caracteres do CC-CEDICT, CC BY-SA 4.0; carregado sob demanda
   content/componentes.js  GERADO (scripts/gerar-componentes.mjs): IDS + radical de 4074 caracteres, LGPL-3
   content/vocabLicoes.js  484 palavras das lições 1–10 do curso (1–5 de vocab.png; 6–10 dos slides), com pinyin e tradução
 
-src/ui/                 telas (dom.js, dashboard, onboarding, placement, study, cards, pack,
+src/ui/                 telas (dom.js, dashboard = "Hoje", mais, onboarding = entrada, placement, study, cards, pack,
                         activities, history, settings, audio, recorder, geracao, caixa, baralho, falar, hanzi, lexchi)
 tools/generate.js       gerador por linha de comando
 tools/caixaPostal.js    atende a caixa postal: pedido do celular → claude -p → pacote no repositório
 tools/backends/         claude-code (padrão, testado), api (SDK oficial, NÃO testado), mock
 scripts/                timer systemd, semear demonstração, montar publicação, gerar componentes e palavras reais
 .github/workflows/      publicação automática no GitHub Pages
-tests/                  23 arquivos, 336 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
+tests/                  23 arquivos, 342 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
 data/                   SEUS DADOS (fora do git): state.json, packs/, media/, outbox/, backups/
 ```
 
@@ -613,6 +614,34 @@ Slides 18–22 (2026-12-10): 119 palavras novas, 238 cartões, todos **novos** (
 **Se mudar:** ao acrescentar lições, olhar quantas palavras o curso tem contra `MAX_SEEN` e quantos
 candidatos do cotidiano sobram no léxico à mão (estão acabando: ver §5.3).
 
+### 3.32 Interface nova, recomeço da conta e fim do futebol (2026-12-10)
+
+O usuário mandou uma foto do iPhone: o menu de 9 itens ocupava um terço da tela, e ele não sabia se já
+tinha feito o necessário para entrar (tinha feito o nivelamento em 14/10). Pediu conta zerada, app
+intuitivo, sem futebol, e todas as palavras dos slides nos cartões.
+- **Cinco abas** (Hoje, Cartões, Praticar, Progresso, Mais), barra embaixo no celular. `VIEWS[x].aba`
+  diz a qual aba cada tela pertence; tela que não é raiz ganha "‹ voltar". Dentro de cartão, exercício ou
+  pergunta as abas somem (`body.sem-abas`).
+- **"Hoje" só diz o que fazer.** "Primeiros passos" com marca de feito até o teste e o primeiro cartão.
+  Números e relatórios foram para Progresso; o resto recolhe em `dobra()` (`dom.js`).
+- **Entrada é um botão.** O questionário (Etapa A da especificação) saiu: travava a entrada e quase não
+  mudava nada. O teste de nível é opcional.
+- **Recomeço não é automático:** conta com `profile.versaoInicio` < 2 vê a tela "Vamos recomeçar", com
+  "Manter minha conta". A cópia vai para `localStorage` (`mandarin-quest:antes-do-recomeco`) e
+  Configurações → Recomeçar desfaz. `incorporarCurso(..., {tudoNovo: true})`: nada como já sabido (ele
+  disse que não sabe o que domina), 20 novos por dia. `recomecadoEm` impede que a caixa devolva pacotes
+  antigos (`isIngested`).
+- **Cartões por lição:** botões que abrem o treino livre de uma lição (`montarTreino({licao})`).
+- **Futebol fora:** objetivo, quiz, conquista, recomendação, prompt e banco de questões (v2; questão
+  trocada ganhou id novo, sufixo `b`). As 32 palavras de futebol saíram do léxico (sobraram as gerais:
+  比赛 赢 输 训练), e palavra ou frase de pacote com a etiqueta `futebol` não vira cartão (`ingestPack`). Contas antigas têm
+  respostas com ids que não existem mais: `QUESTIONS_BY_ID.get()` pode dar undefined.
+**Erros achados no caminho:** (a) no nivelamento a resposta certa era SEMPRE a primeira opção, então
+todo resultado anterior a esta data não vale; `ordemDasOpcoes` embaralha. (b) O modelo também põe a certa
+em primeiro em vários pacotes; `packToExercise` embaralha. (c) `packToExercise` perdia `audio` e o tipo
+`dictation`: a escuta do pacote vinha muda.
+**Se mudar:** tirar o embaralhamento volta a inflar a proficiência; recomeçar sem perguntar apaga dados.
+
 ---
 
 ## 4. Histórico: o que foi feito em cada rodada
@@ -647,6 +676,7 @@ candidatos do cotidiano sobram no léxico à mão (estão acabando: ver §5.3).
 | 26 | Lição 7, parte 3 (`16研第7课3.pptx`): 卫生间 对不起 没关系 商店 地方 就 + extras 书包 宿舍 学生宿舍, como cartões novos (334 → 334) | "adicione o que falta dos slides_novos ao app" |
 | 27 | **Lição 8** (`17研第8课1+2.pptx`, 今天几号): 33 palavras novas como cartões novos (datas, dias da semana, 生日 下课 以后 准备 吃 饭 怎么样); 号 e 吃饭 passam da lição 7 para a 8, com as etiquetas do rascunho refeitas pela lista (334 → 335) | "adicione os novos slides" |
 | 28 | **Lições 8 (parte 3), 9 e 10 (texto 1)** dos slides: 119 palavras novas; textos antigos corrigidos (`antes`); briefing: `MAX_SEEN` 1000 e cota do último tema (335 → 336) | "atualize com os novos slides" |
+| 29 | **Interface nova** (5 abas embaixo, "Hoje" com o que fazer, entrada de um botão), **recomeço da conta** com desfazer, cartões por lição, futebol removido, banco de questões v2; corrigido o nivelamento em que a certa era sempre a 1ª (336 → 342) | foto do iPhone: "essa aba superior ocupa um terço da tela", "tudo muito confuso", "esqueça essas coisas de futebol" |
 
 ---
 
@@ -680,7 +710,7 @@ Cobre até perto de HSK 3. Para um intensivo longo, faltam estruturas de HSK 4+.
 `content/grammar.js` mantendo a ordem de dificuldade (a fila é a ordem do array).
 
 ### 5.3 Léxico base ainda é pequeno
-154 entradas escritas à mão + as do curso (§3.26) + o que os pacotes acrescentam. Para mineração de texto real, o ideal
+122 entradas escritas à mão + as do curso (§3.26) + o que os pacotes acrescentam. Para mineração de texto real, o ideal
 seria importar CC-DICT/CC-CEDICT (~120 mil entradas) para IndexedDB e consultar de lá.
 **Por que não foi feito:** sem rede no ambiente de desenvolvimento para baixar o dicionário.
 `content/lexicon.js` já tem registro em tempo de execução (`registerEntries`), então o caminho está
@@ -715,7 +745,7 @@ existem.
 Hoje a duplicata é detectada contra os cartões **deste app**. `ankiConnect.findDuplicates` existe,
 mas não está ligado ao fluxo de aprovação.
 
-### 5.9 Testes de interface usam um DOM próprio
+### 5.9 Testes de interface usam um DOM próprio (para ver de verdade, armadilha 28)
 `tests/helpers/dom-shim.js` é um DOM mínimo escrito à mão, não um navegador. Pega erro de render e de
 fluxo, não pega problema de CSS, foco, rolagem ou toque. Validação visual real ainda é manual.
 
@@ -813,6 +843,9 @@ Registradas para ninguém cair de novo.
     (com `include-hidden-files` para o `.nojekyll`) e `deploy-pages@v5`. Depois de um push, conferir o
     run (`curl -s "https://api.github.com/repos/Lucas-023/mandarim/actions/runs?per_page=1"`, repositório
     público, sem token) e o arquivo publicado, não só o `git push`.
+28. **Ver a tela de verdade:** `google-chrome --headless --virtual-time-budget --screenshot` sai em branco
+    (o tempo virtual não espera o IndexedDB). Funciona: `--remote-debugging-port` + CDP por
+    `websockets` (Python), com `Emulation.setDeviceMetricsOverride` 390×844. Perfil novo a cada teste.
 
 ---
 

@@ -1,5 +1,5 @@
 /**
- * Banco de questões do nivelamento (versão 1).
+ * Banco de questões do nivelamento (versão 2: sem futebol; ids novos nas questões trocadas).
  *
  * Etapas (ver CLAUDE.md §5.2):
  *   B = vocabulário e reconhecimento
@@ -16,7 +16,7 @@
  *   'open'        resposta escrita livre, corrigida por critérios explícitos
  */
 
-export const QUESTION_BANK_VERSION = 'v1';
+export const QUESTION_BANK_VERSION = 'v2';
 
 export const QUESTIONS = [
   // ───────────────────────── Etapa B — vocabulário ─────────────────────────
@@ -27,10 +27,10 @@ export const QUESTIONS = [
     tags: ['conversa'],
   },
   {
-    id: 'b2', stage: 'B', skill: 'vocabulary', difficulty: 1, type: 'mc',
-    prompt: 'O que significa 足球?', promptHz: '足球', pinyin: 'zúqiú',
-    options: ['Futebol', 'Basquete', 'Corrida', 'Natação'], answer: 0,
-    tags: ['futebol'],
+    id: 'b2b', stage: 'B', skill: 'vocabulary', difficulty: 1, type: 'mc',
+    prompt: 'O que significa 学生?', promptHz: '学生', pinyin: 'xuésheng',
+    options: ['Estudante', 'Professor', 'Colega de trabalho', 'Vendedor'], answer: 0,
+    tags: ['cotidiano'],
   },
   {
     id: 'b3', stage: 'B', skill: 'vocabulary', difficulty: 1, type: 'match_py',
@@ -51,10 +51,10 @@ export const QUESTIONS = [
     tags: ['tempo'],
   },
   {
-    id: 'b6', stage: 'B', skill: 'vocabulary', difficulty: 2, type: 'mc',
-    prompt: 'O que significa 传球?', promptHz: '传球', pinyin: 'chuán qiú',
-    options: ['Passar a bola', 'Chutar ao gol', 'Defender', 'Driblar'], answer: 0,
-    tags: ['futebol'],
+    id: 'b6b', stage: 'B', skill: 'vocabulary', difficulty: 2, type: 'mc',
+    prompt: 'O que significa 超市?', promptHz: '超市', pinyin: 'chāoshì',
+    options: ['Supermercado', 'Restaurante', 'Banco', 'Biblioteca'], answer: 0,
+    tags: ['cotidiano'],
   },
   {
     id: 'b7', stage: 'B', skill: 'vocabulary', difficulty: 2, type: 'match_py',
@@ -63,22 +63,22 @@ export const QUESTIONS = [
     tags: ['tempo'],
   },
   {
-    id: 'b8', stage: 'B', skill: 'vocabulary', difficulty: 2, type: 'mc',
-    prompt: 'O que significa 守门员?', promptHz: '守门员', pinyin: 'shǒuményuán',
-    options: ['Goleiro', 'Árbitro', 'Técnico', 'Atacante'], answer: 0,
-    tags: ['futebol'],
+    id: 'b8b', stage: 'B', skill: 'vocabulary', difficulty: 2, type: 'mc',
+    prompt: 'O que significa 图书馆?', promptHz: '图书馆', pinyin: 'túshūguǎn',
+    options: ['Biblioteca', 'Ginásio', 'Hospital', 'Dormitório'], answer: 0,
+    tags: ['cotidiano'],
   },
   {
-    id: 'b9', stage: 'B', skill: 'vocabulary', difficulty: 3, type: 'mc',
-    prompt: 'O que significa 越位?', promptHz: '越位', pinyin: 'yuèwèi',
-    options: ['Impedimento', 'Escanteio', 'Pênalti', 'Substituição'], answer: 0,
-    tags: ['futebol'],
+    id: 'b9b', stage: 'B', skill: 'vocabulary', difficulty: 3, type: 'mc',
+    prompt: 'O que significa 帮助?', promptHz: '帮助', pinyin: 'bāngzhù',
+    options: ['Ajudar', 'Esperar', 'Começar', 'Perguntar'], answer: 0,
+    tags: ['cotidiano'],
   },
   {
-    id: 'b10', stage: 'B', skill: 'vocabulary', difficulty: 3, type: 'mc',
-    prompt: 'O que significa 受伤?', promptHz: '受伤', pinyin: 'shòushāng',
-    options: ['Se machucar', 'Descansar', 'Treinar', 'Comemorar'], answer: 0,
-    tags: ['futebol'],
+    id: 'b10b', stage: 'B', skill: 'vocabulary', difficulty: 3, type: 'mc',
+    prompt: 'O que significa 生病?', promptHz: '生病', pinyin: 'shēngbìng',
+    options: ['Ficar doente', 'Descansar', 'Nascer', 'Ficar com raiva'], answer: 0,
+    tags: ['cotidiano'],
   },
   {
     id: 'b11', stage: 'B', skill: 'vocabulary', difficulty: 3, type: 'mc',
@@ -89,7 +89,7 @@ export const QUESTIONS = [
   {
     id: 'b12', stage: 'B', skill: 'vocabulary', difficulty: 1, type: 'self_report',
     prompt: 'Marque as palavras que você reconhece e saberia usar em uma frase:',
-    items: ['你好', '谢谢', '足球', '周末', '经常', '越位', '守门员', '计划'],
+    items: ['你好', '谢谢', '商店', '周末', '经常', '起床', '帮助', '计划'],
     tags: ['autoavaliacao'],
   },
 
@@ -107,10 +107,10 @@ export const QUESTIONS = [
     answer: 0, tags: ['apresentacao'],
   },
   {
-    id: 'c3', stage: 'C', skill: 'grammar', difficulty: 1, type: 'cloze',
-    prompt: 'Complete: 我 ___ 踢足球。(Eu gosto de jogar futebol.)',
-    promptHz: '我 ___ 踢足球。',
-    options: ['喜欢', '谢谢', '名字', '昨天'], answer: 0, tags: ['futebol'],
+    id: 'c3b', stage: 'C', skill: 'grammar', difficulty: 1, type: 'cloze',
+    prompt: 'Complete: 我 ___ 喝咖啡。(Eu gosto de tomar café.)',
+    promptHz: '我 ___ 喝咖啡。',
+    options: ['喜欢', '谢谢', '名字', '昨天'], answer: 0, tags: ['cotidiano'],
   },
   {
     id: 'c4', stage: 'C', skill: 'reading', difficulty: 2, type: 'mc',
@@ -124,25 +124,25 @@ export const QUESTIONS = [
     answer: 0, tags: ['conversa'],
   },
   {
-    id: 'c5', stage: 'C', skill: 'grammar', difficulty: 2, type: 'cloze',
-    prompt: 'Complete: 我每周踢 ___ 次足球。(Jogo futebol duas vezes por semana.)',
-    promptHz: '我每周踢 ___ 次足球。',
+    id: 'c5b', stage: 'C', skill: 'grammar', difficulty: 2, type: 'cloze',
+    prompt: 'Complete: 我每周去 ___ 次超市。(Vou ao supermercado duas vezes por semana.)',
+    promptHz: '我每周去 ___ 次超市。',
     options: ['两', '二', '双', '俩'], answer: 0,
     rationale: 'Antes de classificadores como 次 usa-se 两, não 二.',
     tags: ['tempo'],
   },
   {
-    id: 'c6', stage: 'C', skill: 'reading', difficulty: 2, type: 'mc',
+    id: 'c6b', stage: 'C', skill: 'reading', difficulty: 2, type: 'mc',
     prompt: 'Leia o diálogo. O que B respondeu?',
-    promptHz: 'A: 你经常踢足球吗？\nB: 是的，我每周踢两次。',
-    pinyin: 'A: Nǐ jīngcháng tī zúqiú ma?\nB: Shì de, wǒ měi zhōu tī liǎng cì.',
+    promptHz: 'A: 你经常去超市吗？\nB: 是的，我每周去两次。',
+    pinyin: 'A: Nǐ jīngcháng qù chāoshì ma?\nB: Shì de, wǒ měi zhōu qù liǎng cì.',
     options: [
-      'Que joga duas vezes por semana',
-      'Que não joga futebol',
-      'Que jogou ontem',
-      'Que quer aprender a jogar',
+      'Que vai duas vezes por semana',
+      'Que não gosta de ir',
+      'Que foi ontem',
+      'Que vai amanhã',
     ],
-    answer: 0, tags: ['futebol', 'dialogo'],
+    answer: 0, tags: ['cotidiano', 'dialogo'],
   },
   {
     id: 'c7', stage: 'C', skill: 'grammar', difficulty: 2, type: 'cloze',
@@ -153,17 +153,17 @@ export const QUESTIONS = [
     tags: ['gramatica'],
   },
   {
-    id: 'c8', stage: 'C', skill: 'reading', difficulty: 3, type: 'mc',
-    prompt: 'No diálogo, o que o colega está pedindo?',
-    promptHz: 'A: 快点，传给我！\nB: 好球！',
-    pinyin: 'A: Kuài diǎn, chuán gěi wǒ!\nB: Hǎo qiú!',
+    id: 'c8b', stage: 'C', skill: 'reading', difficulty: 3, type: 'mc',
+    prompt: 'No diálogo, o que B está pedindo?',
+    promptHz: 'A: 快点，电影要开始了！\nB: 等一下，我马上来。',
+    pinyin: 'A: Kuài diǎn, diànyǐng yào kāishǐ le!\nB: Děng yíxià, wǒ mǎshàng lái.',
     options: [
-      'Que passem a bola para ele, rápido',
-      'Que o jogo termine',
-      'Que ele vai sair do jogo',
-      'Que o adversário cometeu falta',
+      'Que A espere um pouco, porque já está indo',
+      'Que A compre os ingressos',
+      'Que os dois vejam outro filme',
+      'Que A vá sem ele',
     ],
-    answer: 0, tags: ['futebol', 'dialogo'],
+    answer: 0, tags: ['cotidiano', 'dialogo'],
   },
   {
     id: 'c9', stage: 'C', skill: 'grammar', difficulty: 3, type: 'cloze',
@@ -201,17 +201,17 @@ export const QUESTIONS = [
     tags: ['apresentacao'],
   },
   {
-    id: 'e2', stage: 'E', skill: 'writing', difficulty: 2, type: 'open',
-    prompt: 'Responda em mandarim: 你经常踢足球吗？(Você joga futebol com frequência?) Diga com que frequência você joga.',
+    id: 'e2b', stage: 'E', skill: 'writing', difficulty: 2, type: 'open',
+    prompt: 'Responda em mandarim: 你每天几点起床？(A que horas você se levanta todo dia?)',
     rubric: {
-      minLength: 6,
+      minLength: 5,
       criteria: [
-        { id: 'frequencia', label: 'Indicou frequência (每周 / 每天 / 次)', any: ['每周', '每天', '次', 'mei zhou', 'měi zhōu', 'meitian', 'měitiān', 'ci', 'cì'] },
-        { id: 'verbo', label: 'Usou 踢 / tī com 足球 / zúqiú', any: ['踢', 'ti ', 'tī', '足球', 'zuqiu', 'zúqiú'] },
+        { id: 'hora', label: 'Disse a hora (点 / diǎn)', any: ['点', 'dian', 'diǎn'] },
+        { id: 'verbo', label: 'Usou 起床 / qǐchuáng', any: ['起床', 'qichuang', 'qi chuang'] },
         { id: 'pronome', label: 'Usou o pronome 我 / wǒ', any: ['我', 'wo', 'wǒ'] },
       ],
     },
-    tags: ['futebol'],
+    tags: ['tempo'],
   },
   {
     id: 'e3', stage: 'E', skill: 'writing', difficulty: 2, type: 'open',
@@ -226,17 +226,17 @@ export const QUESTIONS = [
     tags: ['conversa'],
   },
   {
-    id: 'e4', stage: 'E', skill: 'writing', difficulty: 3, type: 'open',
-    prompt: 'Escreva uma frase convidando um colega para jogar futebol no fim de semana.',
+    id: 'e4b', stage: 'E', skill: 'writing', difficulty: 3, type: 'open',
+    prompt: 'Escreva uma frase convidando um colega para comer com você no fim de semana.',
     rubric: {
       minLength: 8,
       criteria: [
-        { id: 'tempo', label: 'Mencionou o fim de semana (周末 / zhōumò)', any: ['周末', 'zhoumo', 'zhōumò'] },
-        { id: 'atividade', label: 'Mencionou jogar futebol (踢足球 / tī zúqiú)', any: ['踢足球', 'ti zuqiu', 'tī zúqiú', '足球', 'zuqiu'] },
-        { id: 'convite', label: 'Formulou convite (一起 / 吧 / 怎么样 / 想)', any: ['一起', 'yiqi', 'yìqǐ', '吧', 'ba', '怎么样', 'zenmeyang', '想', 'xiang', 'xiǎng'] },
+        { id: 'tempo', label: 'Mencionou o fim de semana (周末 / zhōumò, ou 星期六/星期天)', any: ['周末', 'zhoumo', '星期六', '星期天', '星期日', 'xingqiliu', 'xingqitian'] },
+        { id: 'atividade', label: 'Mencionou comer (吃饭 / chī fàn)', any: ['吃', 'chi fan', 'chifan'] },
+        { id: 'convite', label: 'Formulou convite (一起 / 吧 / 怎么样 / 请)', any: ['一起', 'yiqi', '吧', '怎么样', 'zenmeyang', '请', 'qing'] },
       ],
     },
-    tags: ['futebol', 'conversa'],
+    tags: ['conversa'],
   },
 ];
 

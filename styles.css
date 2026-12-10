@@ -335,3 +335,74 @@ body.foco .view { max-width: 640px; }
 .lexchi-item { text-align: center; font-size: 3.2rem; letter-spacing: .2em; margin: 1.25rem 0; }
 .lexchi-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .lexchi-botoes .btn { min-height: 3.5rem; font-size: 1.05rem; }
+
+/* ---------- Menu: em cima no computador, barra embaixo no celular ---------- */
+.nav-item { display: inline-flex; align-items: center; gap: .4rem; }
+.nav-icone svg { width: 1.25rem; height: 1.25rem; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.voltar { font: inherit; background: none; border: none; color: var(--text-dim); cursor: pointer; padding: .5rem .5rem .5rem 0; margin-bottom: .25rem; min-height: 2.75rem; }
+body.sem-abas .nav { display: none; }
+
+/* Linha tocável (listas de Hoje, Praticar e Mais) */
+.linha {
+  display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 3.6rem; padding: .7rem .2rem;
+  font: inherit; color: var(--text); text-align: left; background: none; border: none; border-top: 1px solid var(--line); cursor: pointer;
+}
+.card > h2 + .linha { border-top: none; }
+.linha:hover strong { color: var(--accent-soft); }
+.linha:focus-visible, .licao:focus-visible, .nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.linha-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.linha-seta { color: var(--text-dim); font-size: 1.4rem; }
+.tarefa-marca { flex: none; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid var(--line); font-size: .9rem; font-weight: 700; }
+.tarefa-feita .tarefa-marca { background: var(--ok); border-color: var(--ok); color: #fff; }
+.tarefa-feita strong { color: var(--text-dim); font-weight: 400; }
+.tarefa-agora { background: var(--accent); color: #fff; border: none; border-radius: var(--radius); padding: .9rem; margin: .3rem 0; }
+.tarefa-agora .hint, .tarefa-agora .linha-seta, .tarefa-agora:hover strong { color: #fff; }
+.tarefa-agora .tarefa-marca { border-color: #fff; }
+.tarefa-agora + .linha { border-top: none; }
+.ola h1 { margin: 0; font-size: 1.6rem; }
+.ola p { margin: .2rem 0 .5rem; }
+.centro { text-align: center; }
+
+/* Cartão recolhido */
+.dobra > summary { font-size: 1.05rem; font-weight: 600; color: var(--text); min-height: 1.8rem; display: flex; align-items: center; justify-content: space-between; list-style: none; }
+.dobra > summary::-webkit-details-marker { display: none; }
+.dobra > summary::after { content: '›'; color: var(--text-dim); font-size: 1.3rem; transition: transform .15s; }
+.dobra[open] > summary::after { transform: rotate(90deg); }
+.dobra[open] > summary { margin-bottom: .75rem; }
+
+/* Cartões: contagem com rótulo e lições */
+.contas-rotulo { display: flex; gap: 1.6rem; }
+.contas-rotulo > div { display: flex; flex-direction: column; }
+.contas-rotulo .baralho-conta { font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+.licoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .6rem; margin-top: .6rem; }
+.licao { display: flex; flex-direction: column; gap: .1rem; text-align: left; font: inherit; color: var(--text); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; padding: .7rem .8rem; cursor: pointer; }
+.licao:hover { border-color: var(--accent); }
+
+/* Tela de entrada */
+.entrada { max-width: 26rem; margin: 6vh auto 0; }
+.entrada-topo { text-align: center; }
+.entrada-zh { font-size: 3.4rem; line-height: 1.2; color: var(--accent-soft); }
+.entrada-topo h1 { margin: .3rem 0 0; }
+
+@media (max-width: 720px) {
+  :root { --abas: calc(3.9rem + env(safe-area-inset-bottom, 0px)); }
+  body { padding-top: env(safe-area-inset-top, 0px); padding-bottom: calc(var(--abas) + 1rem); }
+  /* Faixa atrás do relógio do iPhone: o texto rolando não passa por baixo dele. */
+  body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 9; }
+  .topbar {
+    position: fixed; inset: auto 0 0 0; padding: 0; padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-bottom: none; border-top: 1px solid var(--line);
+  }
+  .topbar .brand { display: none; }
+  .nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; overflow: visible; padding: 0; }
+  .nav-item { flex-direction: column; justify-content: center; gap: .15rem; min-height: 3.8rem; padding: .3rem 0; font-size: .72rem; border-radius: 0; }
+  .nav-item.active, .nav-item.active:hover { background: none; border-color: transparent; color: var(--accent-soft); }
+  .nav-icone svg { width: 1.5rem; height: 1.5rem; }
+  .view { padding-top: 1rem; }
+  body.sem-abas { padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); }
+  body.sem-abas .topbar { display: none; }
+  .licoes { grid-template-columns: 1fr 1fr; }
+  .toasts, .painel-progresso, .fala-notas { bottom: calc(var(--abas) + .6rem); }
+  body.sem-abas .toasts { bottom: calc(.9rem + env(safe-area-inset-bottom, 0px)); }
+  .linha.tarefa-agora { padding: .9rem; }
+}

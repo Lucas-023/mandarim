@@ -29,8 +29,8 @@ test('cada item tem 4 alternativas distintas e uma resposta válida', () => {
 
 test('filtro por tag mantém o exercício no tema pedido', () => {
   const s = emptyState();
-  const ex = buildVocabExercise(s, { count: 6, tags: ['futebol'], seed: 3 });
-  assert.ok(ex.items.every((i) => i.tags.includes('futebol')));
+  const ex = buildVocabExercise(s, { count: 6, tags: ['conversa'], seed: 3 });
+  assert.ok(ex.items.every((i) => i.tags.includes('conversa')));
 });
 
 test('filtro por dificuldade não ultrapassa o nível pedido', () => {
@@ -86,12 +86,12 @@ test('apoio usado é registrado na evidência', () => {
 
 test('tags com erros recorrentes são identificadas', () => {
   const s = emptyState();
-  const ex = buildVocabExercise(s, { count: 6, tags: ['futebol'], seed: 17 });
+  const ex = buildVocabExercise(s, { count: 6, tags: ['conversa'], seed: 17 });
   const answers = Object.fromEntries(ex.items.map((i) => [i.id, (i.answer + 1) % 4]));
   gradeExercise(s, ex, answers);
   const tags = errorTags(s);
-  const futebol = tags.find((t) => t.tag === 'futebol');
-  assert.equal(futebol.missRate, 1);
+  const conversa = tags.find((t) => t.tag === 'conversa');
+  assert.equal(conversa.missRate, 1);
 });
 
 test('exercício de leitura avisa sobre reaproveitamento de questões', () => {

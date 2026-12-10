@@ -43,9 +43,10 @@ export function origemDe(rascunho) {
 /**
  * @param quais 'todas' | 'hoje' (respondidas hoje no estudo normal) | 'estudadas' | 'dificeis'
  * @param origem 'todas' | 'curso' | 'pacotes' | 'outras'
+ * @param licao número da lição do curso, ou null para todas
  * @param direcao 'reconhecer' | 'produzir' | 'misturado'
  */
-export function montarTreino(state, { quais = 'todas', origem = 'todas', direcao = 'misturado', agora = new Date(), aleatorio = Math.random } = {}) {
+export function montarTreino(state, { quais = 'todas', origem = 'todas', licao = null, direcao = 'misturado', agora = new Date(), aleatorio = Math.random } = {}) {
   const cfg = configBaralho(state);
   const cartoes = (state.deck?.cartoes || []).filter((c) => !c.suspenso);
   const porRascunho = new Map();
@@ -61,6 +62,7 @@ export function montarTreino(state, { quais = 'todas', origem = 'todas', direcao
   const rascunhos = state.cardDrafts.filter((d) => {
     if (!NO_BARALHO.has(d.status) || !porRascunho.has(d.id)) return false;
     if (origem !== 'todas' && origemDe(d) !== origem) return false;
+    if (licao != null && !(d.tags || []).includes(`licao-${licao}`)) return false;
     const cs = porRascunho.get(d.id);
     // "Estudada" = respondida de verdade ou declarada sabida (palavras do curso).
     if (quais === 'estudadas') return cs.some((c) => c.estado !== 'novo');

@@ -179,7 +179,7 @@ test('o briefing leva erros recentes, temas fracos e lacunas de conversa', () =>
   const b = buildBriefing(state, { date: '2026-10-14' });
   assert.equal(b.date, '2026-10-14');
   assert.ok(b.missedItems.length > 0);
-  assert.ok(b.weakTags.some((t) => t.tag === 'futebol'));
+  assert.ok(b.weakTags.length > 0 && b.weakTags.every((t) => t.tag !== 'futebol'));
   assert.ok(b.conversationGaps.some((g) => /frequência/i.test(g.couldNotSay)));
   // O dicionário do app não é o que o aluno sabe: vai como sugestão, não como sabido.
   assert.ok(b.candidateWords.length > 0);
@@ -219,12 +219,12 @@ test('vocabulário registrado melhora a segmentação e o pinyin', (t) => {
 test('registro não sobrescreve a base escrita à mão nem aceita entradas incompletas', (t) => {
   t.after(resetRegistry);
   const added = registerEntries([
-    { hz: '足球', py: 'ERRADO', pt: 'ERRADO', level: 1, tags: ['x'] },
+    { hz: '苹果', py: 'ERRADO', pt: 'ERRADO', level: 1, tags: ['x'] },
     { hz: '新词', py: '', pt: 'sem pinyin', level: 1, tags: ['x'] },
     { hz: '', py: 'a', pt: 'b', level: 1, tags: ['x'] },
   ], { source: 'teste' });
   assert.equal(added.length, 0);
-  assert.equal(lookup('足球').py, 'zúqiú');
+  assert.equal(lookup('苹果').py, 'píngguǒ');
 });
 
 test('entrada mais longa amplia a janela da segmentação', (t) => {
@@ -254,12 +254,12 @@ test('ingerir um pacote acrescenta léxico e põe palavras e frases no baralho c
   assert.equal(result.ingested, true);
   assert.ok(result.vocabAdded.length > 0);
   assert.equal(state.lexiconExtra.length, result.vocabAdded.length);
-  assert.ok(result.draftsAdded.length >= REAL_PACK.vocab.length);
+  assert.ok(result.draftsAdded.length >= REAL_PACK.vocab.filter((v) => !v.tags.includes('futebol')).length);
   assert.ok(state.cardDrafts.every((d) => d.status === 'approved'), 'padrão: direto no baralho');
   const frases = state.cardDrafts.filter((d) => d.kind === 'sentence');
   assert.ok(frases.length > 0, 'frases prontas também entram');
-  assert.ok(frases.every((d) => !d.tags.includes('futebol') || (REAL_PACK.fieldPhrases.find((f) => f.hz === d.front)?.tags || []).includes('futebol')),
-    'frase pronta não é marcada como futebol à força');
+  assert.ok(REAL_PACK.vocab.some((v) => v.tags.includes('futebol')), 'este pacote antigo tem futebol');
+  assert.ok(state.cardDrafts.every((d) => !d.tags.includes('futebol')), 'futebol de pacote antigo não vira cartão');
   for (const d of state.cardDrafts) {
     const cs = state.deck.cartoes.filter((c) => c.draftId === d.id);
     assert.equal(cs.length, 2, `${d.front}: reconhecer + produzir`);

@@ -16,7 +16,6 @@ export const SESSION_TYPES = {
 };
 
 export const CONVERSATION_CONTEXTS = [
-  'futebol',
   'restaurante',
   'universidade',
   'transporte',

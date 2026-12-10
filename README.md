@@ -1,7 +1,7 @@
 # Mandarin Quest
 
 Sistema pessoal para estudar mandarim de forma adaptativa, acompanhar o progresso e transformar
-material real (textos, diálogos, expressões ouvidas no futebol) em flashcards para o Anki.
+material real (textos, diálogos, expressões ouvidas no dia a dia) em flashcards para o Anki.
 
 Esta é a **Fase 1 (MVP)** da especificação em [`CLAUDE.md`](CLAUDE.md).
 
@@ -17,7 +17,7 @@ DATA_DIR=~/mandarim npm start  # guardar os dados em outro lugar
 npm run serve:static        # modo local, só arquivos estáticos
 ```
 
-Abra <http://127.0.0.1:8000>. No primeiro acesso o sistema pede o onboarding e o nivelamento.
+Abra <http://127.0.0.1:8000>. No primeiro acesso basta tocar em "Entrar"; o teste de nível é opcional.
 
 | | Modo servidor (`npm start`) | Modo aparelho (celular / app publicado) |
 |---|---|---|
@@ -50,7 +50,7 @@ todas as telas.
 
 | Área | Situação |
 |---|---|
-| Onboarding (perfil, objetivos, questionário — Etapa A) | ✅ |
+| Entrada em um toque; recomeço da conta com desfazer (o questionário da Etapa A saiu: travava a entrada) | ✅ |
 | Nivelamento com vocabulário (B), leitura/gramática (C) e produção escrita (E) | ✅ |
 | Dificuldade adaptativa (2 acertos sobem, 2 erros descem), pausa e retomada | ✅ |
 | Relatório diagnóstico: nível, habilidades, pontos fortes, dificuldades, limitações | ✅ |
@@ -226,7 +226,7 @@ escolhidas de preferência em `candidateWords`.
 exercício, aprovado como cartão ou acertado no nivelamento. O léxico base não entra: até o prompt
 pack-v3 ele ia inteiro como "conhecido", e o modelo nunca ensinava 传球, 守门员, 换人… — mas usava
 essas palavras nas frases. Agora o léxico vai como `candidateWords`: até 30 palavras ainda não vistas,
-em rodízio entre os seus objetivos (cotidiano, futebol, conversa), da mais fácil para a mais difícil.
+em rodízio entre os seus objetivos (cotidiano, conversa), da mais fácil para a mais difícil.
 
 **B) Reencontro.** O agendador (`src/core/schedule.js`) decide o que precisa voltar. Até 8 palavras
 devidas são reapresentadas **em frases de exemplo diferentes** das que você já viu, marcadas com
@@ -268,7 +268,7 @@ quando.
 
 Vocabulário com pinyin, tradução e frase de exemplo; um diálogo de 6 a 12 falas; 6 a 10 exercícios
 (múltipla escolha, completar frase e produção escrita); pares de tom que você provavelmente confunde;
-frases prontas do dia a dia com o momento de usar cada uma (os temas seguem a ordem dos seus objetivos em Configurações: o primeiro dá o tema do dia, e o futebol, fora do 1º lugar, é só um toque leve); uma nota de gramática; e observações do
+frases prontas do dia a dia com o momento de usar cada uma (os temas seguem a ordem dos seus objetivos em Configurações: o primeiro dá o tema do dia); uma nota de gramática; e observações do
 gerador sobre seus erros recentes.
 
 Exemplo real, do pacote gerado a partir do estado de demonstração — o modelo pegou a lacuna anotada
@@ -522,7 +522,7 @@ reavaliações na mesma linha do tempo.
 
 ## Histórico de revisões do Anki
 
-O painel tem **"Ler do Anki agora"**: consulta `getNumCardsReviewedToday` / `getNumCardsReviewedByDay`
+A aba Progresso tem **"Ler do Anki agora"**: consulta `getNumCardsReviewedToday` / `getNumCardsReviewedByDay`
 e guarda o resultado com a data da leitura. Se o add-on instalado não tiver essas ações, aparece
 *"indisponível: esta versão do AnkiConnect não expõe o histórico de revisões"* — nunca um número
 inventado. O agendador deste app continua sem ver o que você revisa dentro do Anki.
@@ -591,7 +591,7 @@ src/core/             lógica pura, sem DOM — é o que os testes exercitam
   packs.js            ingestão do pacote: léxico, exercícios, rascunhos de cartão
   serverStore.js      persistência em arquivo via /api, com queda para localStorage
   content/
-    lexicon.js        154 entradas à mão (base HSK1/2, cotidiano, futebol) + as do curso
+    lexicon.js        122 entradas à mão (base HSK1/2, cotidiano) + as do curso
     questions.js      26 itens do banco de nivelamento
 src/ui/               telas (dashboard, onboarding, placement, study, cards, pack, …)
   audio.js            síntese de voz em zh-CN, com diagnóstico do que falta
@@ -662,7 +662,7 @@ seu modelo de nota.
 
 ## Limitações conhecidas
 
-- O léxico começa com 154 entradas escritas à mão e cresce com os pacotes diários. Caracteres que
+- O léxico começa com 122 entradas escritas à mão e cresce com os pacotes diários. Caracteres que
   nenhum pacote cobriu ainda são segmentados um a um, ficam sem pinyin automático e são sinalizados
   na geração de cartões.
 - O backend `api` (SDK oficial) nunca foi executado: foi escrito a partir da documentação, sem npm

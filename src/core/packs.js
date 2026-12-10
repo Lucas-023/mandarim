@@ -30,6 +30,8 @@ export function restoreLexicon(state) {
 }
 
 export function isIngested(state, date) {
+  // Pacote de antes do recomeço da conta não volta (recomecar.js).
+  if (state.recomecadoEm && date <= state.recomecadoEm) return true;
   return (state.packs || []).some((p) => p.date === date);
 }
 
@@ -44,7 +46,7 @@ export function ingestPack(state, pack, { at = new Date().toISOString() } = {}) 
   }
 
   const source = `pacote ${pack.date}`;
-  const vocabAdded = registerEntries(pack.vocab, { source, addedAt: at });
+  const vocabAdded = registerEntries(pack.vocab.filter((v) => !(v.tags || []).includes('futebol')), { source, addedAt: at });
   state.lexiconExtra = [...(state.lexiconExtra || []), ...vocabAdded];
 
   // Cartões: vocabulário e frases prontas. Direto no baralho, ou pendentes se ele desligou.
@@ -74,7 +76,8 @@ export function ingestPack(state, pack, { at = new Date().toISOString() } = {}) 
     })),
   ];
 
-  const drafts = candidates.map((c) => ({
+  // Pacote gerado antes de 2026-12-10 ainda pode trazer futebol: não vira cartão.
+  const drafts = candidates.filter((c) => !c.tags.includes('futebol')).map((c) => ({
     id: uid('card'),
     status: direto ? 'approved' : 'pending',
     duplicate: false,
@@ -129,6 +132,16 @@ export function getPack(state, date) {
  * Converte os exercícios do pacote no formato que exercises.js corrige.
  * 'cloze' e 'mc' viram múltipla escolha; 'production' vira resposta aberta.
  */
+/** Posição das alternativas sorteada: o modelo quase sempre põe a certa em primeiro. */
+function embaralharOpcoes(options, answer) {
+  const ordem = options.map((_, i) => i);
+  for (let i = ordem.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ordem[i], ordem[j]] = [ordem[j], ordem[i]];
+  }
+  return { options: ordem.map((i) => options[i]), answer: ordem.indexOf(answer) };
+}
+
 export function packToExercise(pack, { includeDialogue = true } = {}) {
   const items = [];
 
@@ -145,11 +158,14 @@ export function packToExercise(pack, { includeDialogue = true } = {}) {
       targets: Array.isArray(ex.targets) ? ex.targets : [],
       rationale: ex.rationale || '',
       generated: true,
+      ...(ex.audio ? { audio: ex.audio } : {}),
     };
-    if (ex.type === 'production') {
+    if (ex.type === 'dictation') {
+      items.push({ ...base, type: 'dictation', rubric: ex.rubric });
+    } else if (ex.type === 'production') {
       items.push({ ...base, type: 'open', rubric: ex.rubric });
     } else {
-      items.push({ ...base, type: 'mc', options: ex.options, answer: ex.answer });
+      items.push({ ...base, type: 'mc', ...embaralharOpcoes(ex.options, ex.answer) });
     }
   }
 
@@ -163,8 +179,7 @@ export function packToExercise(pack, { includeDialogue = true } = {}) {
         prompt: q.prompt,
         promptHz: '',
         pinyin: '',
-        options: q.options,
-        answer: q.answer,
+        ...embaralharOpcoes(q.options, q.answer),
         rationale: q.rationale || '',
         tags: [...(pack.focus?.tags || []), 'dialogo'],
         ref: `dialogo:${pack.date}`,

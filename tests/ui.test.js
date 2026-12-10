@@ -4,8 +4,8 @@ import { installDom, byClass, byTag, byText, byButton, byButtonLike } from './he
 
 installDom();
 
-const { emptyState, Store, memoryBackend } = await import('../src/core/storage.js');
-const { renderOnboarding } = await import('../src/ui/onboarding.js');
+const { emptyState, Store, memoryBackend, migrate } = await import('../src/core/storage.js');
+const { renderOnboarding, precisaEntrar } = await import('../src/ui/onboarding.js');
 const { renderPlacement } = await import('../src/ui/placement.js');
 const { renderDashboard } = await import('../src/ui/dashboard.js');
 const { renderStudy } = await import('../src/ui/study.js');
@@ -16,13 +16,15 @@ const { renderSettings } = await import('../src/ui/settings.js');
 const { renderPack } = await import('../src/ui/pack.js');
 const { renderBaralho } = await import('../src/ui/baralho.js');
 const { renderFalar } = await import('../src/ui/falar.js');
-const { ingestPack } = await import('../src/core/packs.js');
+const { ingestPack, isIngested, packToExercise } = await import('../src/core/packs.js');
 const { resetRegistry } = await import('../src/core/content/lexicon.js');
 const { PALAVRAS } = await import('../src/core/content/vocabLicoes.js');
 const REAL_PACK = JSON.parse(
   await (await import('node:fs/promises')).readFile(new URL('./fixtures/pack-real.json', import.meta.url), 'utf8'),
 );
-const { startPlacement, nextQuestion, submitAnswer, finishPlacement } = await import('../src/core/placement.js');
+const { recomecar, guardarCopia, lerCopia } = await import('../src/core/recomecar.js');
+const { dayKey } = await import('../src/core/xp.js');
+const { startPlacement, nextQuestion, submitAnswer, finishPlacement, ordemDasOpcoes } = await import('../src/core/placement.js');
 const { buildInitialPlan } = await import('../src/core/plan.js');
 const { evaluateAchievements } = await import('../src/core/achievements.js');
 
@@ -46,7 +48,7 @@ function makeCtx(state = emptyState(), params = {}) {
 }
 
 function completePlacement(state) {
-  startPlacement(state, { minutesPerDay: '15 a 20 minutos', mainGoal: 'Futebol e convivência' });
+  startPlacement(state, { minutesPerDay: '15 a 20 minutos' });
   let q;
   while ((q = nextQuestion(state.placementInProgress))) {
     const answer = q.type === 'self_report' ? ['你好'] : q.type === 'open' ? '我叫 Lucas，我是巴西人，每周踢足球两次，请说慢一点。' : q.answer;
@@ -57,47 +59,123 @@ function completePlacement(state) {
   return result;
 }
 
-test('onboarding exige as perguntas obrigatórias antes de seguir', () => {
+test('entrada: um toque abre a conta, com todas as palavras do curso como cartões novos', () => {
   const ctx = makeCtx();
   const view = renderOnboarding(ctx);
-  assert.match(view.textContent, /Questionário inicial/);
-  assert.match(view.textContent, /Não há reconhecimento de fala/);
-  const texto = view.textContent;
-  assert.ok(texto.indexOf('O que priorizar') < texto.indexOf('Questionário inicial'), 'a ordem dos objetivos vem antes do questionário');
-  view.find(byButton('Salvar e fazer o nivelamento')).click();
-  assert.equal(ctx.state.profile.onboardingDone, false);
-  assert.equal(ctx.toasts.at(-1).k, 'error');
+  view.find(byTag('input')).type('Lucas');
+  view.find(byButton('Entrar')).click();
+  const s = ctx.store.state;
+  assert.equal(precisaEntrar(s), false);
+  assert.equal(s.profile.name, 'Lucas');
+  assert.equal(s.cardDrafts.length, PALAVRAS.length);
+  assert.ok(s.deck.cartoes.every((c) => c.estado === 'novo'), 'nada é dado como sabido');
+  assert.equal(ctx.navigations.at(-1).view, 'dashboard');
 });
 
-test('onboarding salva perfil, meta diária e navega para o nivelamento', () => {
-  const ctx = makeCtx();
-  const view = renderOnboarding(ctx);
-  for (const sel of view.findAll(byTag('select'))) sel.type(sel.findAll(byTag('option'))[1].value);
-  view.find(byButton('Salvar e fazer o nivelamento')).click();
-  assert.equal(ctx.state.profile.onboardingDone, true);
-  assert.ok(ctx.state.settings.dailyGoalXp > 0);
-  assert.deepEqual(ctx.navigations.at(-1), { view: 'placement', params: {} });
+test('entrada: conta antiga pode recomeçar ou ser mantida', () => {
+  const antiga = () => {
+    const bruto = emptyState();
+    delete bruto.profile.versaoInicio;
+    Object.assign(bruto.profile, { name: 'Lucas', onboardingDone: true, placementDone: true });
+    bruto.xpEvents.push({ key: 'x', amount: 170, at: '2026-12-01T10:00:00Z', type: 'review_session' });
+    return migrate(bruto);
+  };
+  assert.equal(precisaEntrar(antiga()), true);
+
+  const ficar = makeCtx(antiga());
+  renderOnboarding(ficar).find(byButton('Manter minha conta como está')).click();
+  assert.equal(precisaEntrar(ficar.state), false);
+  assert.equal(ficar.state.xpEvents.length, 1, 'nada se perde');
+
+  const zerar = makeCtx(antiga());
+  renderOnboarding(zerar).find(byButton('Começar do zero')).click();
+  assert.equal(zerar.store.state.xpEvents.length, 0);
+  assert.equal(zerar.store.state.profile.placementDone, false);
+  assert.equal(zerar.store.state.profile.name, 'Lucas');
 });
 
-test('objetivos podem ser reordenados no onboarding', () => {
-  const ctx = makeCtx();
-  const view = renderOnboarding(ctx);
-  const second = view.findAll(byClass('goal-list'))[0].childNodes[1];
-  second.find(byButton('↑')).click();
-  for (const sel of view.findAll(byTag('select'))) sel.type(sel.findAll(byTag('option'))[1].value);
-  view.find(byButton('Salvar e fazer o nivelamento')).click();
-  assert.equal(ctx.state.profile.goals[0].id, 'conversar_simples');
+test('recomeço: pacotes de antes não voltam, os de amanhã entram', () => {
+  const s = emptyState();
+  s.packs.push({ date: '2026-12-09', pack: {} });
+  const novo = recomecar(s, { agora: new Date(2026, 11, 10, 9) });
+  assert.equal(isIngested(novo, '2026-12-09'), true);
+  assert.equal(isIngested(novo, '2026-12-10'), true);
+  assert.equal(isIngested(novo, '2026-12-11'), false);
 });
 
-test('nivelamento: intro declara etapas e limitações', () => {
+test('recomeço: a cópia da conta antiga volta inteira', () => {
+  const mapa = new Map();
+  const disco = { getItem: (k) => mapa.get(k) ?? null, setItem: (k, v) => mapa.set(k, v) };
+  const s = emptyState();
+  s.profile.name = 'Lucas';
+  assert.equal(lerCopia(disco), null);
+  assert.equal(guardarCopia(s, disco), true);
+  assert.deepEqual(lerCopia(disco), JSON.parse(JSON.stringify(s)));
+  assert.equal(guardarCopia(s, { setItem() { throw new Error('cheio'); } }), false, 'sem espaço, avisa');
+});
+
+test('nivelamento: a certa não fica sempre na primeira posição, e a ordem não muda ao redesenhar', () => {
+  const q = { id: 'b1', options: ['a', 'b', 'c', 'd'] };
+  const posicoes = new Set();
+  for (let i = 0; i < 40; i += 1) {
+    const ordem = ordemDasOpcoes({ id: `pl_${i}` }, q);
+    assert.deepEqual([...ordem].sort(), [0, 1, 2, 3]);
+    assert.deepEqual(ordem, ordemDasOpcoes({ id: `pl_${i}` }, q));
+    posicoes.add(ordem.indexOf(0));
+  }
+  assert.equal(posicoes.size, 4, 'a certa aparece em todas as posições');
+});
+
+test('nivelamento: tocar na alternativa certa vale, esteja onde estiver', () => {
+  const state = emptyState();
+  startPlacement(state, {});
+  const ctx = makeCtx(state);
+  renderPlacement(ctx).find(byButton('Não conheço nenhuma')).click();
+  for (let i = 0; i < 4; i += 1) {
+    ctx.ui.placementFeedback = null;
+    const q = nextQuestion(state.placementInProgress);
+    renderPlacement(ctx).findAll(byClass('option')).find((o) => o.textContent === q.options[q.answer]).click();
+    assert.equal(state.placementInProgress.responses.at(-1).correct, true);
+  }
+});
+
+test('pacote: alternativas embaralhadas e escuta com áudio', () => {
+  const posicoes = new Set();
+  const pack = {
+    date: '2026-12-11',
+    exercises: [
+      { type: 'mc', skill: 'listening', difficulty: 1, prompt: 'Ouça', options: ['certa', 'b', 'c', 'd'], answer: 0, audio: { text: '你好' } },
+      { type: 'dictation', skill: 'listening', difficulty: 1, prompt: 'Escreva', rubric: { criteria: [] }, audio: { text: '你好' } },
+    ],
+  };
+  for (let i = 0; i < 60; i += 1) {
+    const [mc, ditado] = packToExercise(pack).items;
+    assert.equal(mc.options[mc.answer], 'certa');
+    assert.equal(mc.audio.text, '你好');
+    assert.equal(ditado.type, 'dictation');
+    posicoes.add(mc.answer);
+  }
+  assert.equal(posicoes.size, 4);
+});
+
+test('baralho: treinar uma lição traz só as palavras dela', () => {
+  const ctx = makeCtx(recomecar(emptyState()));
+  const botao = renderBaralho(ctx).findAll(byClass('licao')).find((b) => /Lição 10/.test(b.textContent));
+  botao.click();
+  const treino = ctx.state.deck.treino;
+  assert.equal(treino.total, PALAVRAS.filter((p) => p.licao === 10).length);
+  assert.equal(ctx.navigations.at(-1).params.modo, 'treino');
+});
+
+test('nivelamento: intro é curta e declara etapas e limitações', () => {
   const state = emptyState();
   state.profile.onboardingDone = true;
   const ctx = makeCtx(state);
   const view = renderPlacement(ctx);
-  assert.match(view.textContent, /Etapa B/);
+  assert.match(view.textContent, /Chutar faz o resultado sair errado/);
   assert.match(view.textContent, /Etapa D/);
   assert.match(view.textContent, /NÃO AVALIADA/);
-  view.find(byButton('Começar o nivelamento')).click();
+  view.find(byButton('Começar o teste')).click();
   assert.ok(state.placementInProgress);
 });
 
@@ -138,7 +216,7 @@ test('relatório do nivelamento mostra habilidades, limitações e plano', () =>
   completePlacement(state);
   const ctx = makeCtx(state, { report: 'latest' });
   const view = renderPlacement(ctx);
-  assert.match(view.textContent, /Resultado do nivelamento/);
+  assert.match(view.textContent, /Resultado do teste de nível/);
   assert.match(view.textContent, /听力/);
   assert.match(view.textContent, /não avaliada/);
   assert.match(view.textContent, /não é certificação oficial do HSK/);
@@ -146,33 +224,39 @@ test('relatório do nivelamento mostra habilidades, limitações e plano', () =>
   assert.match(view.textContent, /Por quê:/);
 });
 
-test('painel não inventa nível nem habilidades antes do nivelamento', () => {
-  const state = emptyState();
-  state.profile.onboardingDone = true;
-  const ctx = makeCtx(state);
-  ctx.store.mode = 'server';
-  const view = renderDashboard(ctx);
-  assert.match(view.textContent, /Nível ainda não estimado/);
-  assert.match(view.textContent, /não avaliada/);
-  assert.match(view.textContent, /Revisões no Anki hoje/);
-  assert.match(view.textContent, /não configurado/);
-  assert.match(view.textContent, /Nada é estimado se a leitura falhar/);
-  // No celular o Anki de verdade não é lido; vale o baralho do app.
-  ctx.store.mode = 'device';
-  const noCelular = renderDashboard(ctx).textContent;
-  assert.doesNotMatch(noCelular, /Revisões no Anki hoje/);
-  assert.match(noCelular, /Cartões revisados no baralho hoje/);
+test('hoje: conta nova mostra os primeiros passos e não inventa nível', () => {
+  const ctx = makeCtx(recomecar(emptyState()));
+  const texto = renderDashboard(ctx).textContent;
+  assert.match(texto, /Primeiros passos/);
+  assert.match(texto, /sua conta está aberta/);
+  assert.match(texto, /Nível ainda não estimado/);
+  renderDashboard(ctx).find(byButtonLike('Fazer o teste de nível')).click();
+  assert.equal(ctx.navigations.at(-1).view, 'placement');
+  // Teste pela metade: diz onde parou.
+  startPlacement(ctx.state, {});
+  submitAnswer(ctx.state, { questionId: nextQuestion(ctx.state.placementInProgress).id, answer: [] });
+  assert.match(renderDashboard(ctx).textContent, /Continuar o teste de nível.*Parou em 1 de/);
 });
 
-test('painel mostra XP, meta e recomendação explicada depois do nivelamento', () => {
+test('hoje: depois do teste e dos primeiros cartões, sobra só o que fazer', () => {
   const state = emptyState();
   state.profile.onboardingDone = true;
   completePlacement(state);
-  const view = renderDashboard(makeCtx(state));
-  assert.match(view.textContent, /XP total/);
-  assert.match(view.textContent, /Meta de hoje/);
-  assert.match(view.textContent, /O que estudar agora/);
-  assert.match(view.textContent, /Por quê:/);
+  state.deck.registro.push({ id: 'r', at: '2026-01-01T10:00:00Z', nota: 3 });
+  const texto = renderDashboard(makeCtx(state)).textContent;
+  assert.doesNotMatch(texto, /Primeiros passos/);
+  assert.match(texto, /Para hoje/);
+  assert.match(texto, /Seu nível/);
+});
+
+test('progresso: habilidades sem dado aparecem como não avaliadas, e o Anki só no computador', () => {
+  const ctx = makeCtx(emptyState());
+  ctx.store.mode = 'device';
+  const noCelular = renderHistory(ctx).textContent;
+  assert.match(noCelular, /não avaliada/);
+  assert.doesNotMatch(noCelular, /Revisões no Anki hoje/);
+  ctx.store.mode = 'server';
+  assert.match(renderHistory(ctx).textContent, /Nada é estimado se a leitura falhar/);
 });
 
 test('sem vozes em chinês, a tela de estudo diz isso em vez de simular escuta', () => {
@@ -382,10 +466,11 @@ test('dados de demonstração preenchem o painel e ficam marcados como fictício
 
   const view = renderDashboard(makeCtx(state));
   assert.match(view.textContent, /Demo \(fictício\)/);
-  assert.match(view.textContent, /Nível estimado/);
+  assert.match(view.textContent, /Seu nível/);
   // Mesmo com dados, escuta e fala continuam não avaliadas.
-  assert.match(view.textContent, /听力/);
-  assert.match(view.textContent, /não avaliada/);
+  const progresso = renderHistory(makeCtx(state)).textContent;
+  assert.match(progresso, /听力/);
+  assert.match(progresso, /não avaliada/);
 });
 
 
@@ -426,18 +511,16 @@ test('a tela do pacote explica o que é enviado ao modelo quando não há pacote
   assert.match(view.textContent, /Claude API neste aparelho/);
 });
 
-test('painel anuncia o pacote do dia e leva aos exercícios dele', (t) => {
+test('hoje e praticar levam ao pacote do dia', (t) => {
   t.after(resetRegistry);
   const state = emptyState();
   state.profile.onboardingDone = true;
-  completePlacement(state);
-  ingestPack(state, JSON.parse(JSON.stringify(REAL_PACK)));
+  ingestPack(state, { ...JSON.parse(JSON.stringify(REAL_PACK)), date: dayKey() });
   const ctx = makeCtx(state);
-  const view = renderDashboard(ctx);
-  assert.match(view.textContent, /Pacote do dia/);
-  view.find(byButtonLike('Ir direto aos exercícios')).click();
-  assert.deepEqual(ctx.navigations.at(-1).view, 'study');
-  assert.equal(ctx.navigations.at(-1).params.exercise, 'pack');
+  renderDashboard(ctx).find(byButtonLike('Pacote do dia')).click();
+  assert.equal(ctx.navigations.at(-1).view, 'pack');
+  renderStudy(ctx).find(byButtonLike('Pacote do dia')).click();
+  assert.equal(ctx.navigations.at(-1).view, 'pack');
 });
 
 test('exercícios do pacote rodam na tela de estudo e geram evidência', (t) => {
@@ -593,10 +676,13 @@ test('navegar: lista, suspende e exclui', () => {
   assert.equal(ctx.state.cardDrafts.find((d) => d.id === 'a').status, 'rejected');
 });
 
-test('painel mostra o resumo do baralho quando há cartões', () => {
+test('hoje mostra quantos cartões faltam e leva a estudar', () => {
   const ctx = makeCtx(estadoComBaralho());
   renderBaralho(ctx);
-  assert.match(renderDashboard(ctx).textContent, /Estudar baralho/);
+  const botao = renderDashboard(ctx).findAll(byClass('tarefa')).find((b) => /^Cartões/.test(b.textContent));
+  assert.match(botao.textContent, /para hoje/);
+  botao.click();
+  assert.deepEqual(ctx.navigations.at(-1), { view: 'deck', params: { modo: 'estudar' } });
 });
 
 // ───────────────────────────── Falar ─────────────────────────────

@@ -1,13 +1,18 @@
 /** Histórico e relatórios. */
-import { h, card, badge, emptyNote, formatDateTime, formatDate } from './dom.js';
+import { h, card as aberto, dobra as card, badge, bar, button, emptyNote, formatDateTime, formatDate } from './dom.js';
 import { xpByDay, totalXp, activeDays, computeStreak, dayKey } from '../core/xp.js';
 import { estimateAllSkills, SKILL_BY_ID, SKILLS } from '../core/skills.js';
 import { errorTags } from '../core/exercises.js';
 import { difficultiesByTag } from '../core/placement.js';
 import { minutesStudied } from '../core/activities.js';
 import { skillTimeline, lastAssessment } from '../core/assessment.js';
-import { scheduleStats } from '../core/schedule.js';
-import { renderSkillRow } from './placement.js';
+import { scheduleStats, seenGrammarIds } from '../core/schedule.js';
+import { renderSkillRow, renderPlanCard } from './placement.js';
+import { latestAttempt } from '../core/placement.js';
+import { grammarProgress, nextGrammarPoints } from '../core/content/grammar.js';
+import { achievementStatus } from '../core/achievements.js';
+import { buildRecommendations, dismissRecommendation } from '../core/recommendations.js';
+import { reviewStats } from '../core/ankiConnect.js';
 
 export function renderHistory(ctx) {
   const { state } = ctx;
@@ -17,6 +22,41 @@ export function renderHistory(ctx) {
   const max = Math.max(1, ...series.map((d) => d.xp));
   const active = activeDays(state);
   const streak = computeStreak(state);
+
+  const teste = latestAttempt(state);
+  wrap.append(aberto('Seu progresso',
+    h('div', { class: 'stats' },
+      stat('XP total', totalXp(state)), stat('Sequência', `${streak.streak} dia(s)`, `recorde ${streak.longest}`), stat('Dias de estudo', active.size)),
+    h('p', { class: 'hint' }, teste ? `Nível estimado: ${teste.result?.overall?.label}.` : 'Nível ainda não estimado: faça o teste de nível.'),
+    h('div', { class: 'actions' }, button(teste ? 'Ver resultado do teste' : 'Fazer o teste de nível',
+      () => ctx.go('placement', teste ? { report: 'latest' } : {}), { kind: 'secondary' }))));
+
+  const skillCard = aberto('Habilidades');
+  skillCard.append(h('p', { class: 'hint' }, 'Estimativa interna de 0 a 100, só com respostas de exercícios. XP não conta aqui.'));
+  for (const est of estimateAllSkills(state)) skillCard.append(renderSkillRow(est));
+  wrap.append(skillCard);
+
+  const recs = buildRecommendations(state).filter((r) => r.id !== 'do_placement').slice(0, 3);
+  if (recs.length) {
+    wrap.append(card('Sugestões para você', ...recs.map((r) => h('div', { class: 'rec' },
+      h('strong', {}, r.title), h('p', { class: 'hint' }, `Por quê: ${r.why}`),
+      h('div', { class: 'actions' },
+        button('Fazer', () => ctx.go(r.action.view, r.action.params || {}), { kind: 'secondary' }),
+        button('Ignorar', () => ctx.commit((s) => dismissRecommendation(s, r.id)), { kind: 'ghost' }))))));
+  }
+
+  const vistas = seenGrammarIds(state);
+  const gp = grammarProgress(vistas);
+  const proxima = nextGrammarPoints(vistas, { limit: 1 })[0];
+  wrap.append(card('Gramática',
+    bar(gp.percent), h('p', { class: 'hint' }, `${gp.done} de ${gp.total} estruturas apresentadas.`),
+    proxima ? h('p', { class: 'hint' }, `Próxima: ${proxima.name} — ${proxima.pattern}`) : null,
+    h('div', { class: 'actions' }, button('Ver a lista', () => ctx.go('pack', { tab: 'gramatica' }), { kind: 'secondary' }))));
+
+  wrap.append(card('Conquistas',
+    h('div', { class: 'chips' }, ...achievementStatus(state).map((c) =>
+      h('span', { class: `chip${c.unlocked ? ' chip-on' : ''}`, title: c.description }, `${c.unlocked ? '✓ ' : ''}${c.title}`)))));
+  if (state.plan) wrap.append(renderPlanCard(state.plan));
 
   wrap.append(card(`XP por dia (últimos ${days} dias)`,
     h('div', { class: 'chart' }, ...series.map((d) =>
@@ -40,11 +80,8 @@ export function renderHistory(ctx) {
       h('li', {}, `Exportações bem-sucedidas: ${state.cardExports.filter((e) => e.status === 'ok').length} · com erro: ${state.cardExports.filter((e) => e.status !== 'ok').length}`),
       h('li', {}, state.ankiStats?.ok
         ? `Revisões dentro do Anki: ${state.ankiStats.today} hoje (lido em ${formatDateTime(state.ankiStats.fetchedAt)})`
-        : `Revisões dentro do Anki: sem dado${state.ankiStats?.error ? ` — ${state.ankiStats.error}` : ' (use "Ler do Anki agora" no painel)'}`))));
+        : `Revisões dentro do Anki: sem dado${state.ankiStats?.error ? ` — ${state.ankiStats.error}` : ''}`))));
 
-  const skillCard = card('Habilidades hoje');
-  for (const est of estimateAllSkills(state)) skillCard.append(renderSkillRow(est));
-  wrap.append(skillCard);
 
   // Evolução entre medições: nivelamentos e reavaliações na mesma linha do tempo
   const attempts = state.placementAttempts;
@@ -132,6 +169,8 @@ export function renderHistory(ctx) {
       : emptyNote('Sem dados suficientes de temas ainda.'),
     h('small', { class: 'hint' }, 'Um tema só é chamado de dificuldade recorrente com 2 itens ou mais e metade de erros.')));
 
+  if (ctx.store?.mode === 'server' || state.settings.usesAnki) wrap.append(card('Anki', renderAnkiStat(ctx)));
+
   const convs = state.conversations.slice().reverse();
   wrap.append(card('Conversas reais registradas',
     convs.length
@@ -151,4 +190,45 @@ export function renderHistory(ctx) {
       `sem dados. Hoje: ${dayKey()}.`)));
 
   return wrap;
+}
+
+/**
+ * Revisões feitas dentro do Anki. Só mostra número se o add-on respondeu;
+ * caso contrário diz exatamente por que não há dado.
+ */
+function renderAnkiStat(ctx) {
+  const { state } = ctx;
+  const cache = state.ankiStats;
+  const valor = cache?.ok ? cache.today : cache?.unsupported ? 'indisponível' : state.settings.usesAnki ? 'não lido' : 'não configurado';
+  const dica = cache?.ok
+    ? `Lido do Anki em ${formatDateTime(cache.fetchedAt)}.`
+    : cache?.error
+      ? `Sem dado: ${cache.error}.`
+      : 'Precisa do Anki aberto com o AnkiConnect. Nada é estimado se a leitura falhar.';
+
+  const bloco = h('div', { class: 'stat' },
+    h('span', { class: 'stat-value' }, String(valor)),
+    h('span', { class: 'stat-label' }, 'Revisões no Anki hoje'),
+    h('small', { class: 'hint' }, dica),
+    h('button', {
+      class: 'link',
+      onClick: async () => {
+        ctx.toast('Consultando o Anki…', 'info');
+        const res = await reviewStats({ url: state.settings.ankiConnectUrl });
+        ctx.commit((s) => {
+          s.ankiStats = res.ok
+            ? { ok: true, today: res.today, byDay: res.byDay, fetchedAt: res.fetchedAt }
+            : { ok: false, unsupported: Boolean(res.unsupported), error: res.error, fetchedAt: new Date().toISOString() };
+        });
+        ctx.toast(res.ok ? `Anki: ${res.today} revisão(ões) hoje.` : `Anki: ${res.error}`, res.ok ? 'success' : 'warn');
+      },
+    }, 'Ler do Anki agora'));
+  return bloco;
+}
+
+function stat(label, value, hint = '') {
+  return h('div', { class: 'stat' },
+    h('span', { class: 'stat-value' }, String(value)),
+    h('span', { class: 'stat-label' }, label),
+    hint ? h('small', { class: 'hint' }, hint) : null);
 }

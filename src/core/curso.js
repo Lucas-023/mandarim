@@ -159,7 +159,7 @@ const maisRecente = (a, b) => (String(b?.ultimaRevisao || '') > String(a?.ultima
  * Traz as palavras do curso (e o progresso da antiga aba Vocabulário) para o
  * Baralho. Idempotente. @returns {{rascunhos, migrados, jaSabidos, novos, registro}}
  */
-export function incorporarCurso(state, { agora = new Date() } = {}) {
+export function incorporarCurso(state, { agora = new Date(), tudoNovo = false } = {}) {
   const deck = garantirBaralho(state);
   const primeiraVez = !Array.isArray(deck.cursoIncluido);
   const feitos = new Set(deck.cursoIncluido || []);
@@ -240,7 +240,7 @@ export function incorporarCurso(state, { agora = new Date() } = {}) {
     }
   }
   const licaoDe = new Map(entraram.map(({ p, d }) => [d.id, p.licao]));
-  const sabida = (x) => primeiraVez && licaoDe.get(x.d.id) <= ULTIMA_LICAO_SABIDA;
+  const sabida = (x) => primeiraVez && !tudoNovo && licaoDe.get(x.d.id) <= ULTIMA_LICAO_SABIDA;
   const declarar = primeiraVez ? semEstudo.filter(sabida) : [];
 
   // 3b. Lições que passaram a ser sabidas depois da primeira vez: só o que ainda é novo.

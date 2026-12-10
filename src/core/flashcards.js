@@ -205,7 +205,6 @@ export function generateDrafts(state, text, { source = 'texto colado', maxWords 
 /** Prioriza expressões úteis: objetivos do usuário, frequência e nível. */
 function priority({ entry, count }, level) {
   let p = count;
-  if (entry.tags.includes('futebol')) p += 3;
   if (entry.tags.includes('conversa') || entry.tags.includes('expressao')) p += 2;
   if (level && entry.level === level) p += 1;
   if (entry.hz.length > 1) p += 1;

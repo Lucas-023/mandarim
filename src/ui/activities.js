@@ -41,7 +41,7 @@ function renderSessionForm(ctx) {
 
 function renderConversationForm(ctx) {
   let minutes = 10;
-  let context = 'futebol';
+  let context = 'conversa casual';
   let difficulty = 3;
   let expressions = '';
   let understood = '';

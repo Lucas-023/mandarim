@@ -14,28 +14,6 @@ import { QUESTIONS, QUESTIONS_BY_ID, QUESTION_BANK_VERSION, UNAVAILABLE_STAGES }
 import { recordEvidence, estimateAllSkills } from './skills.js';
 import { awardXp } from './xp.js';
 
-/** Etapa A — questionário inicial. Perguntas marcadas `optional` podem ser puladas. */
-export const QUESTIONNAIRE = [
-  { id: 'studyTime', label: 'Há quanto tempo você estuda mandarim?', type: 'choice',
-    options: ['Nunca estudei formalmente', 'Menos de 6 meses', '6 a 12 meses', 'Mais de 1 ano'] },
-  { id: 'hskStudied', label: 'Já estudou para algum nível do HSK?', type: 'choice',
-    options: ['Não', 'HSK 1', 'HSK 2', 'HSK 3 ou acima'] },
-  { id: 'readsPinyin', label: 'Você consegue ler pinyin?', type: 'choice',
-    options: ['Não', 'Com dificuldade', 'Sim'] },
-  { id: 'readsHanzi', label: 'Consegue reconhecer caracteres chineses?', type: 'choice',
-    options: ['Nenhum', 'Alguns poucos', 'Vários do dia a dia', 'Muitos'] },
-  { id: 'understandsSpoken', label: 'Compreende frases simples quando ouvidas?', type: 'choice',
-    options: ['Não', 'Só palavras isoladas', 'Frases simples e lentas', 'Frases em velocidade normal'] },
-  { id: 'answersSpoken', label: 'Consegue responder a perguntas simples em mandarim?', type: 'choice',
-    options: ['Não', 'Com muita dificuldade', 'Respostas curtas', 'Sim, com alguma fluência'] },
-  { id: 'mainGoal', label: 'Qual é seu objetivo principal?', type: 'choice',
-    options: ['Conversação cotidiana', 'Futebol e convivência', 'Estudos', 'Trabalho', 'Prova HSK', 'Outro'] },
-  { id: 'minutesPerDay', label: 'Quanto tempo pode estudar por dia?', type: 'choice',
-    options: ['Até 10 minutos', '15 a 20 minutos', '30 minutos', '1 hora ou mais'] },
-  { id: 'usesAnki', label: 'Usa o Anki atualmente?', type: 'choice', optional: true,
-    options: ['Não uso', 'Uso, sem baralho de mandarim', 'Uso, com baralho de mandarim'] },
-];
-
 /** Quantos itens aplicar em cada etapa (além do item de autoavaliação). */
 export const STAGE_PLAN = [
   { stage: 'B', limit: 6, label: 'Vocabulário e reconhecimento' },
@@ -109,6 +87,26 @@ export function nextQuestion(attempt) {
     return scored[0];
   }
   return null;
+}
+
+/**
+ * Ordem em que as alternativas aparecem: no banco a certa é sempre a primeira, então
+ * a tela precisa embaralhar. Fixa por tentativa e questão (redesenhar não troca a
+ * ordem). @returns índices originais na ordem de exibição
+ */
+export function ordemDasOpcoes(attempt, question) {
+  let semente = 2166136261;
+  for (const ch of `${attempt.id}:${question.id}`) semente = Math.imul(semente ^ ch.codePointAt(0), 16777619);
+  const sorteio = () => {
+    semente = Math.imul(semente ^ (semente >>> 15), 2246822507) + 0x6d2b79f5;
+    return ((semente ^ (semente >>> 13)) >>> 0) / 4294967296;
+  };
+  const ordem = question.options.map((_, i) => i);
+  for (let i = ordem.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(sorteio() * (i + 1));
+    [ordem[i], ordem[j]] = [ordem[j], ordem[i]];
+  }
+  return ordem;
 }
 
 /** Corrige uma resposta mostrando sempre por que a nota foi essa. */
@@ -289,7 +287,7 @@ export function difficultiesByTag(responses) {
   for (const r of responses) {
     if (r.score == null) continue;
     const q = QUESTIONS_BY_ID.get(r.questionId);
-    for (const tag of q.tags || []) {
+    for (const tag of q?.tags || []) {
       const entry = tally.get(tag) || { tag, items: 0, misses: 0 };
       entry.items += 1;
       if (r.score < 0.6) entry.misses += 1;
@@ -327,7 +325,7 @@ export function finishPlacement(state, at = new Date().toISOString()) {
   const claimedKnown = Array.isArray(selfReport?.answer) ? selfReport.answer : [];
   const testedCorrect = attempt.responses
     .filter((r) => r.score >= 0.6)
-    .map((r) => QUESTIONS_BY_ID.get(r.questionId).promptHz)
+    .map((r) => QUESTIONS_BY_ID.get(r.questionId)?.promptHz)
     .filter(Boolean);
 
   const overall = estimateOverallLevel(attempt.responses);

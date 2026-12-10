@@ -48,9 +48,6 @@ export function buildInitialPlan(result, { questionnaire = {}, minutesPerDay } =
 
   const focusTags = [];
   for (const t of result.priorityDifficulties) focusTags.push(t);
-  if (questionnaire.mainGoal === 'Futebol e convivência' && !focusTags.includes('futebol')) {
-    focusTags.push('futebol');
-  }
   if (!focusTags.includes('conversa')) focusTags.push('conversa');
 
   const items = [];
@@ -69,14 +66,6 @@ export function buildInitialPlan(result, { questionnaire = {}, minutesPerDay } =
     Math.max(5, Math.round(minutes * 0.35)),
     'dialog',
   );
-  if (focusTags.includes('futebol')) {
-    add(
-      'Bloco de vocabulário e expressões de futebol',
-      'Objetivo declarado: conversar com os colegas durante e depois do futebol.',
-      Math.max(5, Math.round(minutes * 0.2)),
-      'vocab_futebol',
-    );
-  }
   for (const s of weak) {
     add(
       `Exercício focado em ${s.label.pt.toLowerCase()}`,

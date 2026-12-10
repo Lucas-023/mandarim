@@ -68,7 +68,7 @@ function renderGenerate(ctx) {
     ta,
     field('Origem (opcional, fica guardada com o cartão)',
       h('input', {
-        type: 'text', value: source, placeholder: 'Ex.: conversa no futebol, aula de terça…',
+        type: 'text', value: source, placeholder: 'Ex.: conversa no restaurante, aula de terça…',
         onInput: (e) => {
           source = e.target.value;
           ctx.ui.cardsSource = e.target.value;

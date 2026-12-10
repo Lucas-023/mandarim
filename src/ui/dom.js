@@ -34,6 +34,11 @@ export function card(title, ...children) {
   return h('section', { class: 'card' }, title ? h('h2', {}, title) : null, ...children);
 }
 
+/** Cartão recolhido: só o título, abre ao tocar. Para o que não é de todo dia. */
+export function dobra(title, ...children) {
+  return h('details', { class: 'card dobra' }, h('summary', {}, title), ...children);
+}
+
 export function badge(text, kind = 'neutral') {
   return h('span', { class: `badge badge-${kind}` }, text);
 }

@@ -169,7 +169,7 @@ test('o validador aceita roleplay bem formado e recusa o malformado', () => {
 
 // ───────────────────── briefing: o que ele já viu de verdade ─────────────────────
 
-test('briefing de aluno novo não dá o dicionário como sabido e sugere vocabulário de futebol', () => {
+test('briefing de aluno novo não dá o dicionário como sabido e não sugere futebol', () => {
   const b = buildBriefing(emptyState(), { date: HOJE });
   // Só o vocabulário oficial das lições do curso; o léxico base e os extras dos slides não.
   assert.deepEqual(b.seenWords, PALAVRAS.filter((p) => !p.extra).map((p) => p.hanzi));
@@ -179,25 +179,21 @@ test('briefing de aluno novo não dá o dicionário como sabido e sugere vocabul
   assert.ok(!('knownWords' in b));
   const sugeridas = b.candidateWords.map((c) => c.hz);
   assert.ok(b.candidateWords.length >= 20);
-  assert.ok(sugeridas.some((hz) => ['传球', '守门员', '射门', '球门'].includes(hz)), 'futebol entra nas sugestões');
+  assert.ok(!sugeridas.some((hz) => ['足球', '踢', '传球', '守门员', '球场'].includes(hz)), 'futebol saiu do app');
   assert.ok(sugeridas.indexOf('我') === -1 || sugeridas.indexOf('我') > 15, 'palavra básica sem tema fica para o fim');
   assert.ok(b.candidateWords.every((c) => c.py && c.pt), 'sugestão leva pinyin e tradução');
 });
 
-test('a prioridade dos objetivos dosa as sugestões: futebol em último é só um toque', () => {
-  const s = emptyState(); // padrão: cotidiano, conversa, futebol
-  // Palavra que é também do cotidiano (累) entra pela vaga do cotidiano: não conta como futebol.
-  const conta = (b) => b.candidateWords.filter((c) => c.tags.includes('futebol') && !c.tags.includes('cotidiano')).length;
-  const ultimo = buildBriefing(s, { date: HOJE });
-  assert.ok(conta(ultimo) > 0, 'ainda entra um pouco');
-  assert.ok(conta(ultimo) <= ultimo.candidateWords.length / 5, `futebol em último: ${conta(ultimo)} de ${ultimo.candidateWords.length}`);
-  assert.deepEqual(ultimo.goals.slice(0, 3), ['ouvir_cotidiano', 'conversar_simples', 'futebol']);
-
-  // Mesmo com o array fora de ordem, o briefing manda em ordem de prioridade.
-  s.profile.goals = [{ id: 'conversar_simples', priority: 3 }, { id: 'ouvir_cotidiano', priority: 2 }, { id: 'futebol', priority: 1 }];
+test('a prioridade dos objetivos dosa as sugestões', () => {
+  const s = emptyState(); // padrão: cotidiano, depois conversa
+  const conta = (b) => b.candidateWords.filter((c) => c.tags.some((t) => ['cotidiano', 'tempo'].includes(t))).length;
   const primeiro = buildBriefing(s, { date: HOJE });
-  assert.deepEqual(primeiro.goals, ['futebol', 'ouvir_cotidiano', 'conversar_simples']);
-  assert.ok(conta(primeiro) > conta(ultimo) * 2, 'em primeiro, o futebol ganha a maior parte');
+  assert.deepEqual(primeiro.goals.slice(0, 2), ['ouvir_cotidiano', 'conversar_simples']);
+  // Mesmo com o array fora de ordem, o briefing manda em ordem de prioridade.
+  s.profile.goals = [{ id: 'ouvir_cotidiano', priority: 2 }, { id: 'conversar_simples', priority: 1 }];
+  const ultimo = buildBriefing(s, { date: HOJE });
+  assert.deepEqual(ultimo.goals, ['conversar_simples', 'ouvir_cotidiano']);
+  assert.ok(conta(primeiro) > conta(ultimo), 'em primeiro, o cotidiano ganha mais vagas');
 });
 
 test('palavra apresentada por pacote vira vista e sai das sugestões', (t) => {
@@ -262,13 +258,13 @@ test('briefing de versão antiga do app (knownWords) é convertido no computador
     ...resto,
     knownWords: ['我', '传球', '守门员'],
     missedItems: [{ ref: '时间', skill: 'vocabulary', tags: ['tempo'], misses: 2 }],
-    goals: ['futebol', 'conversar_simples'],
+    goals: ['conversar_simples', 'ouvir_cotidiano'],
   };
   const b = atualizarBriefingAntigo(antigo);
   assert.ok(!('knownWords' in b));
   assert.deepEqual(b.seenWords, ['时间']);
-  assert.ok(b.candidateWords.some((c) => c.hz === '传球'), 'o dicionário volta a ser sugestão');
-  assert.equal(b.candidateWords[0].tags.includes('futebol'), true, 'objetivo de maior prioridade primeiro');
+  assert.ok(b.candidateWords.some((c) => c.hz === '走吧'), 'o dicionário volta a ser sugestão');
+  assert.equal(b.candidateWords[0].tags.some((t) => ['conversa', 'expressao', 'pergunta'].includes(t)), true, 'objetivo de maior prioridade primeiro');
   assert.deepEqual(b.speakingStuck, []);
   assert.equal(atualizarBriefingAntigo(novo), novo, 'briefing novo passa intacto');
 });

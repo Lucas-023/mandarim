@@ -37,7 +37,6 @@ function nivelMaximoGramatica(levelCode) {
 
 /** Temas do léxico que cada objetivo puxa para a frente, na ordem de prioridade do perfil. */
 const TAGS_POR_OBJETIVO = {
-  futebol: ['futebol'],
   conversar_simples: ['conversa', 'expressao', 'pergunta'],
   ouvir_cotidiano: ['cotidiano', 'tempo'],
 };
@@ -88,16 +87,12 @@ export function palavrasCandidatas(state, { excluir = [], maxLevel = 2, limite =
   objetivos.forEach((id, i) => {
     for (const tag of TAGS_POR_OBJETIVO[id] || []) if (!rankTag.has(tag)) rankTag.set(tag, i);
   });
-  // `expressao` é a forma, não o tema: frase de futebol (传给我) conta como futebol,
-  // senão entraria pela cota da conversa.
-  const temas = (e) => (e.tags.includes('futebol') ? e.tags.filter((t) => t !== 'expressao') : e.tags);
-  const rank = (e) => Math.min(SEM_OBJETIVO, ...temas(e).map((t) => rankTag.get(t) ?? SEM_OBJETIVO));
+  const rank = (e) => Math.min(SEM_OBJETIVO, ...e.tags.map((t) => rankTag.get(t) ?? SEM_OBJETIVO));
 
   // Um grupo por objetivo, cada um do mais fácil ao mais difícil. Rodízio entre
   // os grupos, PONDERADO pela prioridade: com 3 temas, o 1º leva 3 por rodada,
   // o 2º leva 2, o 3º leva 1. Sem rodízio o primeiro objetivo ocupava tudo e o
-  // tema do fim sumia; com rodízio igual, o último (futebol, para ele) levava
-  // um terço das sugestões, e ele pediu "só um toque" (2026-11-10).
+  // tema do fim sumia; com rodízio igual, a ordem dos objetivos não pesava.
   const grupos = new Map();
   // Palavras do curso (inclusive os extras dos slides) ficam de fora: já são cartões do Baralho.
   for (const e of LEXICON.filter((x) => !fora.has(x.hz) && x.level <= maxLevel + 1 && !NO_CURSO.has(x.hz))) {
@@ -110,7 +105,7 @@ export function palavrasCandidatas(state, { excluir = [], maxLevel = 2, limite =
     .sort(([a], [b]) => a - b)
     .map(([, lista]) => lista.sort((a, b) => a.level - b.level));
   // O último tema para na cota dele (no mínimo um quinto da lista) mesmo quando os outros acabam: as lições do curso
-  // vão esvaziando o cotidiano, e sem isto o futebol herdava as vagas (9 de 30 na lição 10).
+  // vão esvaziando os primeiros temas, e sem isto o último herdava as vagas.
   if (filas.length > 1) {
     const pesos = (filas.length * (filas.length + 1)) / 2;
     const ultima = filas[filas.length - 1];

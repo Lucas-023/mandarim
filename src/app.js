@@ -14,7 +14,8 @@ import { evaluateAchievements } from './core/achievements.js';
 import { h, clear } from './ui/dom.js';
 
 import { renderDashboard } from './ui/dashboard.js';
-import { renderOnboarding } from './ui/onboarding.js';
+import { renderOnboarding, precisaEntrar } from './ui/onboarding.js';
+import { renderMais } from './ui/mais.js';
 import { renderPlacement } from './ui/placement.js';
 import { renderStudy } from './ui/study.js';
 import { renderCards } from './ui/cards.js';
@@ -30,19 +31,29 @@ import { sincronizarCartoes, precisaSincronizar } from './core/baralho.js';
 import { incorporarCurso, precisaIncorporarCurso } from './core/curso.js';
 import { sincronizarCaixa, agendarEnvio, descarregarEnvio } from './ui/caixa.js';
 
+/** `aba`: em qual aba do menu a tela mora. Tela que não é a raiz da aba ganha um "voltar". */
 const VIEWS = {
-  dashboard: { label: 'Painel', render: renderDashboard },
-  study: { label: 'Estudar', render: renderStudy },
-  deck: { label: 'Baralho', render: renderBaralho },
-  speak: { label: 'Falar', render: renderFalar },
-  hanzi: { label: 'Hanzi', render: renderHanzi },
-  cards: { label: 'Criar cartões', render: renderCards },
-  activities: { label: 'Registrar', render: renderActivities },
-  history: { label: 'Histórico', render: renderHistory },
-  settings: { label: 'Configurações', render: renderSettings },
-  pack: { label: 'Pacote do dia', render: renderPack },
-  placement: { label: 'Nivelamento', render: renderPlacement, hidden: true },
-  onboarding: { label: 'Início', render: renderOnboarding, hidden: true },
+  dashboard: { label: 'Hoje', aba: 'dashboard', render: renderDashboard },
+  deck: { label: 'Cartões', aba: 'deck', render: renderBaralho },
+  study: { label: 'Praticar', aba: 'study', render: renderStudy },
+  history: { label: 'Progresso', aba: 'history', render: renderHistory },
+  mais: { label: 'Mais', aba: 'mais', render: renderMais },
+  pack: { label: 'Pacote do dia', aba: 'study', render: renderPack },
+  speak: { label: 'Falar', aba: 'study', render: renderFalar },
+  hanzi: { label: 'Hanzi', aba: 'study', render: renderHanzi },
+  cards: { label: 'Criar cartões', aba: 'mais', render: renderCards },
+  activities: { label: 'Registrar', aba: 'mais', render: renderActivities },
+  settings: { label: 'Configurações', aba: 'mais', render: renderSettings },
+  placement: { label: 'Teste de nível', aba: 'dashboard', render: renderPlacement },
+  onboarding: { label: 'Início', aba: 'dashboard', render: renderOnboarding },
+};
+const ABAS = ['dashboard', 'deck', 'study', 'history', 'mais'];
+const ICONES = {
+  dashboard: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+  deck: '<rect x="4" y="7" width="12" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v11"/>',
+  study: '<path d="m4 20 1-5L16 4l4 4L9 19z"/><path d="m13 7 4 4"/>',
+  history: '<path d="M5 20v-7M12 20V5M19 20v-10"/>',
+  mais: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
 };
 
 /**
@@ -197,14 +208,15 @@ function ctx() {
 function renderNav() {
   const nav = document.getElementById('nav');
   clear(nav);
-  for (const [key, def] of Object.entries(VIEWS)) {
-    if (def.hidden) continue;
-    nav.append(
-      h('button', {
-        class: `nav-item${current.view === key ? ' active' : ''}`,
-        onClick: () => go(key),
-      }, def.label),
-    );
+  const ativa = VIEWS[current.view].aba;
+  for (const key of ABAS) {
+    nav.append(h('button', {
+      class: `nav-item${ativa === key ? ' active' : ''}`,
+      'aria-current': ativa === key ? 'page' : null,
+      onClick: () => go(key),
+    },
+    h('span', { class: 'nav-icone', html: `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[key]}</svg>` }),
+    h('span', {}, VIEWS[key].label)));
   }
 }
 
@@ -215,17 +227,26 @@ function render() {
   // Gravação de comparação esquecida aberta não pode segurar o microfone ao trocar de tela.
   soltarMicrofone();
 
-  // Onboarding é obrigatório antes de qualquer outra tela, exceto Configurações
-  // (num aparelho novo é lá que se cola a chave ou se restaura um backup) e
-  // Baralho, que já vem com as palavras do curso e pode ser aberto sozinho.
-  if (!state.profile.onboardingDone && !['onboarding', 'settings', 'deck'].includes(current.view)) {
+  // A tela de entrada vem antes de tudo, exceto Configurações (num aparelho novo é lá
+  // que se restaura uma cópia) e Cartões, que pode ser aberto sozinho pelo atalho.
+  if (precisaEntrar(state) && !['onboarding', 'settings', 'deck'].includes(current.view)) {
     current = { view: 'onboarding', params: {} };
     location.hash = '#/onboarding';
+  } else if (!precisaEntrar(state) && current.view === 'onboarding') {
+    current = { view: 'dashboard', params: {} };
+    location.hash = '#/dashboard';
   }
 
   // Modo foco: #/deck?foco=1 (ou o antigo #/vocab?foco=1) mostra só os flashcards, sem menu, rodapé nem avisos.
   ui.foco = current.view === 'deck' && current.params.foco === '1';
   document.body.classList.toggle('foco', ui.foco);
+
+  // Dentro de um exercício, cartão ou pergunta as abas somem: a tela toda é da tarefa.
+  const emTarefa = current.view === 'onboarding'
+    || (current.view === 'deck' && ['estudar', 'treino'].includes(current.params.modo))
+    || (current.view === 'study' && (activeSession(state) || current.params.exercise))
+    || (current.view === 'placement' && state.placementInProgress);
+  document.body.classList.toggle('sem-abas', Boolean(emTarefa));
 
   renderNav();
   clear(main);
@@ -293,17 +314,15 @@ function render() {
     banners.append(h('div', { class: 'banner' },
       'Você está vendo DADOS DE DEMONSTRAÇÃO fictícios. Apague tudo em Configurações para começar de verdade.'));
   }
-  if (state.profile.onboardingDone && !state.profile.placementDone && current.view !== 'placement') {
-    banners.append(h('div', { class: 'banner' },
-      'Você ainda não concluiu o nivelamento. Até lá, as habilidades aparecem como não avaliadas. ',
-      h('button', { class: 'link', onClick: () => go('placement') }, 'Fazer agora')));
-  }
-
   if (ui.foco) {
     // Só o que é erro de verdade (nada será salvo) sobrevive no modo foco.
     for (const b of [...banners.children]) if (!b.classList.contains('banner-error')) b.remove();
   }
 
+  const { aba } = VIEWS[current.view];
+  if (aba !== current.view && !emTarefa) {
+    main.append(h('button', { class: 'voltar', onClick: () => go(aba) }, `‹ ${VIEWS[aba].label}`));
+  }
   try {
     main.append(VIEWS[current.view].render(ctx()));
   } catch (err) {
@@ -399,7 +418,7 @@ async function registrarServiceWorker() {
   if (precisaSincronizar(store.state)) commit((s) => sincronizarCartoes(s), { silent: true });
   current = parseHash();
   render();
-  if (ui.incorporacao) avisarIncorporacao(ctx(), ui.incorporacao);
+  if (ui.incorporacao && !precisaEntrar(store.state)) avisarIncorporacao(ctx(), ui.incorporacao);
   syncTodayPack();
   sincronizarCaixa(ctx(), { automatico: true });
   // No iPhone o app instalado volta do fundo sem recarregar: sincroniza ao reaparecer.

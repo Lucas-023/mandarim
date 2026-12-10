@@ -92,17 +92,6 @@ export function buildRecommendations(state, { now = Date.now() } = {}) {
       priority: 'alta',
     });
   }
-  const hardFootball = recentConvs.filter((c) => c.context === 'futebol' && c.perceivedDifficulty >= 4);
-  if (hardFootball.length >= 1) {
-    add({
-      key: 'football_focus',
-      title: 'Bloco de expressões de futebol',
-      why: `${hardFootball.length} conversa(s) de futebol registrada(s) com dificuldade alta percebida.`,
-      action: { view: 'study', params: { exercise: 'vocab', tags: ['futebol'] } },
-      priority: 'media',
-    });
-  }
-
   const pending = state.cardDrafts.filter((d) => d.status === 'pending');
   if (pending.length) {
     add({
@@ -125,7 +114,7 @@ export function buildRecommendations(state, { now = Date.now() } = {}) {
   }
 
   // Falar é o objetivo principal e nenhum exercício escrito treina a boca.
-  const querConversar = state.profile.goals.some((g) => ['conversar_simples', 'futebol'].includes(g.id) && g.priority <= 3);
+  const querConversar = state.profile.goals.some((g) => g.id === 'conversar_simples' && g.priority <= 3);
   const fala = resumoFala(state);
   if (querConversar && fala.hoje === 0 && (state.packs || []).length) {
     add({

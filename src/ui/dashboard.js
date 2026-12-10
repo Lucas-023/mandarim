@@ -1,225 +1,92 @@
-/** Painel principal. */
-import { h, card, button, bar, badge, emptyNote, formatDateTime } from './dom.js';
-import { totalXp, xpMilestone, dailyGoal, computeStreak, dayKey } from '../core/xp.js';
-import { estimateAllSkills } from '../core/skills.js';
-import { latestAttempt } from '../core/placement.js';
-import { buildRecommendations, dismissRecommendation } from '../core/recommendations.js';
-import { achievementStatus } from '../core/achievements.js';
-import { minutesStudied } from '../core/activities.js';
-import { renderSkillRow, renderPlanCard } from './placement.js';
+/**
+ * "Hoje": o que fazer agora, e nada mais. Números e relatórios ficam em Progresso.
+ * Cada tarefa mostra se já foi feita; a primeira por fazer vem destacada.
+ */
+import { h, card, bar } from './dom.js';
+import { dailyGoal, computeStreak, dayKey } from '../core/xp.js';
+import { latestAttempt, progressOf } from '../core/placement.js';
 import { latestPack } from '../core/packs.js';
-import { scheduleStats, seenGrammarIds } from '../core/schedule.js';
-import { assessmentStatus, lastAssessment } from '../core/assessment.js';
-import { reviewStats } from '../core/ankiConnect.js';
-import { formatDateTime as fmt } from './dom.js';
-import { grammarProgress, nextGrammarPoints } from '../core/content/grammar.js';
-import { resumoBaralho } from './baralho.js';
-import { estatisticas } from '../core/baralho.js';
+import { assessmentStatus } from '../core/assessment.js';
+import { estatisticas, fila } from '../core/baralho.js';
 import { resumoFala, MINIMO_FRASES_XP } from '../core/fala.js';
+
+function tarefa({ feito, titulo, detalhe, ir }, destaque) {
+  return h('button', { class: `linha tarefa${feito ? ' tarefa-feita' : ''}${destaque ? ' tarefa-agora' : ''}`, onClick: ir },
+    h('span', { class: 'tarefa-marca', 'aria-label': feito ? 'feito' : 'por fazer' }, feito ? '✓' : ''),
+    h('span', { class: 'linha-texto' }, h('strong', {}, titulo), h('small', { class: 'hint' }, detalhe)),
+    h('span', { class: 'linha-seta' }, '›'));
+}
+
+function lista(tarefas) {
+  const agora = tarefas.findIndex((t) => !t.feito);
+  return tarefas.map((t, i) => tarefa(t, i === agora));
+}
 
 export function renderDashboard(ctx) {
   const { state } = ctx;
-  const wrap = h('div', { class: 'stack' });
-  const xp = totalXp(state);
-  const milestone = xpMilestone(xp);
+  const hoje = dayKey();
   const goal = dailyGoal(state);
   const streak = computeStreak(state);
-  const attempt = latestAttempt(state);
-  const today = dayKey();
+  const teste = latestAttempt(state);
+  const est = estatisticas(state);
+  const f = fila(state);
+  const wrap = h('div', { class: 'stack' });
 
-  const itemsToday = state.exerciseResults
-    .filter((r) => dayKey(r.at) === today)
-    .reduce((n, r) => n + r.total, 0);
-  const newCardsToday = state.cardDrafts.filter(
-    (d) => (d.status === 'approved' || d.status === 'exported') && dayKey(d.updatedAt || d.createdAt) === today,
-  ).length;
-  const minutes = minutesStudied(state, 7);
+  wrap.append(h('div', { class: 'ola' },
+    h('h1', {}, state.profile.name ? `你好, ${state.profile.name}!` : '你好!'),
+    h('p', { class: 'hint' },
+      `${streak.streak} ${streak.streak === 1 ? 'dia seguido' : 'dias seguidos'} · ${goal.earned} de ${goal.goal} XP hoje`),
+    bar(goal.percent)));
 
-  wrap.append(h('div', { class: 'hero' },
-    h('div', {},
-      h('h1', {}, state.profile.name ? `你好, ${state.profile.name}!` : '你好!'),
-      h('p', { class: 'hint' },
-        attempt
-          ? `Nível estimado: ${attempt.result.overall.label} (nivelamento de ${formatDateTime(attempt.finishedAt)})`
-          : 'Nível ainda não estimado — faça o nivelamento.')),
-    h('div', { class: 'stats' },
-      stat('XP total', xp, `Nível ${milestone.level} · ${milestone.into}/${milestone.needed} até o próximo marco`),
-      stat('Sequência', `${streak.streak} dia(s)`, streak.activeToday ? 'Atividade registrada hoje' : 'Nada registrado hoje ainda'),
-      stat('Meta de hoje', `${goal.earned}/${goal.goal} XP`, goal.met ? 'Meta cumprida' : `Faltam ${goal.remaining} XP`),
-      stat('Tempo (7 dias)', `${minutes.total} min`, `${minutes.sessions} min de estudo · ${minutes.conversations} min de conversa`))));
+  // ---- Primeiros passos: somem quando os dois estão feitos.
+  const jaEstudou = (state.deck?.registro || []).length > 0;
+  const parcial = state.placementInProgress ? progressOf(state.placementInProgress) : null;
+  const primeiros = !teste || !jaEstudou;
+  if (primeiros) {
+    wrap.append(card('Primeiros passos',
+      ...lista([
+        { feito: true, titulo: 'Entrar no app', detalhe: 'Pronto, sua conta está aberta', ir: () => {} },
+        {
+          feito: Boolean(teste),
+          titulo: parcial ? 'Continuar o teste de nível' : 'Fazer o teste de nível',
+          detalhe: teste ? teste.result?.overall?.label || 'Feito' : parcial ? `Parou em ${parcial.answered} de ${parcial.total}` : '10 minutos, 15 perguntas. Pode deixar para depois',
+          ir: () => ctx.go('placement'),
+        },
+        { feito: jaEstudou, titulo: 'Estudar os primeiros cartões', detalhe: 'As palavras das suas lições', ir: () => ctx.go('deck', { modo: 'estudar' }) },
+      ])));
+  }
 
-  wrap.append(card('Progresso de hoje',
-    bar(goal.percent, `${goal.percent}% da meta diária`),
-    h('div', { class: 'grid-2' },
-      stat('Itens de exercício respondidos hoje', itemsToday, 'Registrado pelo próprio app'),
-      stat('Cartões novos aprovados hoje', newCardsToday, 'Aprovados ou exportados hoje'),
-      stat('Cartões revisados no baralho hoje', estatisticas(state).respondidosHoje, 'Respostas registradas no baralho do app'),
-      stat('Frases faladas em voz alta hoje', resumoFala(state).hoje, `Autoavaliação, não nota · ${MINIMO_FRASES_XP} por dia dão XP`),
-      // O Anki de verdade só é lido no computador (AnkiConnect); no celular é ruído.
-      ctx.store.mode === 'server' || state.settings.usesAnki || state.ankiStats ? renderAnkiStat(ctx) : null),
-  ));
-
-  // Reavaliação periódica
+  // ---- Para hoje
+  const pacote = latestPack(state);
+  const pacoteHoje = pacote?.pack.date === hoje ? pacote.pack : null;
+  const faltam = f.contagem.novos + f.contagem.aprendendo + f.contagem.revisao;
+  const exercicioFeito = state.exerciseResults.some((r) => dayKey(r.at) === hoje);
+  const fala = resumoFala(state);
   const aval = assessmentStatus(state);
-  const ultimaAval = lastAssessment(state);
-  wrap.append(card('Reavaliação',
-    h('p', { class: 'hint' },
-      aval.reason +
-      (ultimaAval ? ` Última: ${ultimaAval.correct}/${ultimaAval.total} em ${fmt(ultimaAval.at)}.` : '')),
-    h('p', { class: 'hint' },
-      'A reavaliação usa itens diferentes dos da anterior, entre o que você já estudou — ' +
-      'familiaridade com a mesma questão não é progresso.'),
-    h('div', { class: 'actions' },
-      button(aval.due ? 'Fazer a reavaliação agora' : 'Fazer uma reavaliação de qualquer forma',
-        () => ctx.go('study', { exercise: 'assessment' }),
-        { kind: aval.due ? 'primary' : 'ghost' }),
-      state.assessments?.length || state.placementAttempts.length > 1
-        ? button('Ver a evolução', () => ctx.go('history'), { kind: 'secondary' })
-        : null)));
+  const tarefas = [
+    {
+      feito: !f.proximo && est.respondidosHoje > 0,
+      titulo: 'Cartões',
+      detalhe: f.proximo ? `${faltam} para hoje · ${est.respondidosHoje} respondidos` : f.espera ? 'Os que faltam voltam daqui a pouco' : 'Em dia',
+      ir: () => ctx.go('deck', f.proximo ? { modo: 'estudar' } : {}),
+    },
+    pacoteHoje
+      ? { feito: exercicioFeito, titulo: 'Pacote do dia', detalhe: `${pacoteHoje.vocab.length} palavras, um diálogo e exercícios`, ir: () => ctx.go('pack', { date: pacoteHoje.date }) }
+      : { feito: exercicioFeito, titulo: 'Um exercício rápido', detalhe: '6 perguntas de vocabulário', ir: () => ctx.go('study', { exercise: 'vocab' }) },
+    state.packs?.length
+      ? { feito: fala.hoje >= MINIMO_FRASES_XP, titulo: 'Falar em voz alta', detalhe: `${Math.min(fala.hoje, MINIMO_FRASES_XP)} de ${MINIMO_FRASES_XP} frases`, ir: () => ctx.go('speak') }
+      : null,
+    teste && aval.due ? { feito: false, titulo: 'Reavaliação', detalhe: 'Ver o quanto você evoluiu', ir: () => ctx.go('study', { exercise: 'assessment' }) } : null,
+  ].filter(Boolean);
+  // Com primeiros passos por fazer, o destaque fica só neles.
+  wrap.append(card(tarefas.every((t) => t.feito) ? 'Tudo feito por hoje 🎉' : 'Para hoje',
+    ...(primeiros ? tarefas.map((t) => tarefa(t, false)) : lista(tarefas))));
 
-  // Revisão espaçada: o que precisa voltar hoje
-  const sched = scheduleStats(state, { today });
-  const seenGrammar = seenGrammarIds(state);
-  const gProgress = grammarProgress(seenGrammar);
-  const nextPoint = nextGrammarPoints(seenGrammar, { limit: 1 })[0];
-  wrap.append(card('Revisão e progressão',
-    h('div', { class: 'grid-2' },
-      stat('Devido hoje', sched.dueToday,
-        sched.overdue ? `${sched.overdue} em atraso` : 'nada atrasado'),
-      stat('Itens em acompanhamento', sched.total,
-        `${sched.words} palavras · ${sched.grammar} estruturas`),
-      stat('Consolidados', sched.mature, `intervalo de ${21}+ dias`),
-      stat('Problemáticos', sched.leeches, 'erros repetidos: precisam de outro ângulo')),
-    h('h4', {}, 'Currículo gramatical'),
-    bar(gProgress.percent, `${gProgress.done} de ${gProgress.total} estruturas apresentadas`),
-    nextPoint
-      ? h('p', { class: 'hint' }, `Próxima da fila: ${nextPoint.name} — ${nextPoint.pattern}`)
-      : h('p', { class: 'hint' }, 'Currículo gramatical concluído.'),
-    h('div', { class: 'actions' },
-      sched.dueToday
-        ? button(`Revisar ${Math.min(sched.dueToday, 10)} item(ns) agora`, () => ctx.go('study', { exercise: 'review' }))
-        : button('Nada devido — ver o pacote do dia', () => ctx.go('pack'), { kind: 'secondary' }),
-      button('Ajustar o que já domino', () => ctx.go('pack', { tab: 'gramatica' }), { kind: 'ghost' }))));
-
-  // Pacote do dia gerado por LLM
-  const baralho = resumoBaralho(ctx);
-  if (baralho) wrap.append(baralho);
-
-  const packEntry = latestPack(state);
-  if (packEntry) {
-    const pack = packEntry.pack;
-    const fresh = dayKey(packEntry.ingestedAt) === today;
-    wrap.append(card('Pacote do dia',
-      h('div', { class: 'row between' },
-        h('strong', {}, `${pack.date} · ${pack.focus.tags.join(', ')}`),
-        fresh ? badge('novo hoje', 'ok') : badge(pack.date, 'neutral')),
-      h('p', { class: 'hint' }, pack.focus.reason),
-      h('p', { class: 'hint' },
-        `${pack.vocab.length} palavras · ${pack.exercises.length} exercícios · ` +
-        `diálogo com ${pack.dialogue.lines.length} falas · gerado por ${pack.provenance?.backend || 'LLM'}`),
-      h('div', { class: 'actions' },
-        button('Abrir pacote', () => ctx.go('pack', { date: pack.date })),
-        button('Ir direto aos exercícios', () => ctx.go('study', { exercise: 'pack', date: pack.date }), { kind: 'secondary' }),
-        button('Conversa simulada', () => ctx.go('speak', { modo: 'conversa', date: pack.date }), { kind: 'secondary' }))));
+  if (teste) {
+    wrap.append(h('p', { class: 'hint centro' }, `Seu nível: ${teste.result?.overall?.label || '—'}. `,
+      h('button', { class: 'link', onClick: () => ctx.go('placement', { report: 'latest' }) }, 'Ver resultado')));
   } else {
-    wrap.append(card('Pacote do dia',
-      h('p', { class: 'hint' }, 'Nenhum pacote gerado ainda. O gerador monta um por dia a partir dos seus erros recentes.'),
-      h('div', { class: 'actions' }, button('Ver como funciona', () => ctx.go('pack'), { kind: 'secondary' }))));
+    wrap.append(h('p', { class: 'hint centro' }, 'Nível ainda não estimado: aparece depois do teste.'));
   }
-
-  // Próximas recomendações
-  const recs = buildRecommendations(state);
-  const recCard = card('O que estudar agora');
-  if (!recs.length) recCard.append(emptyNote('Sem recomendações pendentes. Bom momento para registrar uma conversa real.'));
-  for (const rec of recs.slice(0, 4)) {
-    recCard.append(h('div', { class: 'rec' },
-      h('div', { class: 'row between' },
-        h('strong', {}, rec.title),
-        badge(rec.priority, rec.priority === 'alta' ? 'warn' : 'neutral')),
-      h('p', { class: 'hint' }, `Por quê: ${rec.why}`),
-      h('div', { class: 'actions' },
-        button('Fazer', () => ctx.go(rec.action.view, rec.action.params || {}), { kind: 'primary' }),
-        button('Ignorar', () => ctx.commit(() => dismissRecommendation(state, rec.id)), { kind: 'ghost' }))));
-  }
-  wrap.append(recCard);
-
-  const skillCard = card('Habilidades');
-  skillCard.append(h('p', { class: 'hint' },
-    'Estimativa interna (0–100) calculada a partir das atividades registradas. Não é medida oficial de proficiência. ' +
-    'XP não influencia estes valores.'));
-  for (const est of estimateAllSkills(state)) skillCard.append(renderSkillRow(est));
-  wrap.append(skillCard);
-
-  wrap.append(card('Acesso rápido',
-    h('div', { class: 'quick' },
-      button('Começar estudo de hoje', () => ctx.go('study')),
-      button('Revisar vocabulário', () => ctx.go('study', { exercise: 'vocab' }), { kind: 'secondary' }),
-      button('Criar flashcards de um texto', () => ctx.go('cards'), { kind: 'secondary' }),
-      button('Praticar a fala', () => ctx.go('speak'), { kind: 'secondary' }),
-      button('Conversa simulada', () => ctx.go('speak', { modo: 'conversa' }), { kind: 'secondary' }),
-      button('Registrar conversa real', () => ctx.go('activities', { tab: 'conversation' }), { kind: 'secondary' }),
-      button('Exercício de escuta', () => ctx.go('study', { exercise: 'listening' }), { kind: 'secondary' }),
-      button('Histórico e recomendações', () => ctx.go('history'), { kind: 'secondary' }))));
-
-  if (state.plan) wrap.append(renderPlanCard(state.plan));
-
-  const recent = state.exerciseResults.slice(-5).reverse();
-  wrap.append(card('Resultados recentes de exercícios',
-    recent.length
-      ? h('table', { class: 'table' },
-          h('thead', {}, h('tr', {}, h('th', {}, 'Quando'), h('th', {}, 'Tipo'), h('th', {}, 'Acertos'))),
-          h('tbody', {}, ...recent.map((r) => h('tr', {},
-            h('td', {}, formatDateTime(r.at)),
-            h('td', {}, r.kind),
-            h('td', {}, `${r.correct}/${r.total}`)))))
-      : emptyNote('Nenhum exercício registrado ainda.')));
-
-  const achievements = achievementStatus(state);
-  wrap.append(card('Conquistas',
-    h('div', { class: 'chips' }, ...achievements.map((a) =>
-      h('span', { class: `chip${a.unlocked ? ' chip-on' : ''}`, title: `${a.description}${a.at ? ` — ${formatDateTime(a.at)}` : ''}` },
-        `${a.unlocked ? '✓ ' : ''}${a.title}`)))));
-
   return wrap;
-}
-
-/**
- * Revisões feitas dentro do Anki. Só mostra número se o add-on respondeu;
- * caso contrário diz exatamente por que não há dado.
- */
-function renderAnkiStat(ctx) {
-  const { state } = ctx;
-  const cache = state.ankiStats;
-  const valor = cache?.ok ? cache.today : cache?.unsupported ? 'indisponível' : state.settings.usesAnki ? 'não lido' : 'não configurado';
-  const dica = cache?.ok
-    ? `Lido do Anki em ${fmt(cache.fetchedAt)}.`
-    : cache?.error
-      ? `Sem dado: ${cache.error}.`
-      : 'Precisa do Anki aberto com o AnkiConnect. Nada é estimado se a leitura falhar.';
-
-  const bloco = h('div', { class: 'stat' },
-    h('span', { class: 'stat-value' }, String(valor)),
-    h('span', { class: 'stat-label' }, 'Revisões no Anki hoje'),
-    h('small', { class: 'hint' }, dica),
-    h('button', {
-      class: 'link',
-      onClick: async () => {
-        ctx.toast('Consultando o Anki…', 'info');
-        const res = await reviewStats({ url: state.settings.ankiConnectUrl });
-        ctx.commit((s) => {
-          s.ankiStats = res.ok
-            ? { ok: true, today: res.today, byDay: res.byDay, fetchedAt: res.fetchedAt }
-            : { ok: false, unsupported: Boolean(res.unsupported), error: res.error, fetchedAt: new Date().toISOString() };
-        });
-        ctx.toast(res.ok ? `Anki: ${res.today} revisão(ões) hoje.` : `Anki: ${res.error}`, res.ok ? 'success' : 'warn');
-      },
-    }, 'Ler do Anki agora'));
-  return bloco;
-}
-
-function stat(label, value, hint = '') {
-  return h('div', { class: 'stat' },
-    h('span', { class: 'stat-value' }, String(value)),
-    h('span', { class: 'stat-label' }, label),
-    hint ? h('small', { class: 'hint' }, hint) : null);
 }

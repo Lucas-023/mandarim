@@ -1,8 +1,8 @@
 /** Nivelamento: etapas, adaptação de dificuldade e relatório diagnóstico. */
-import { h, card, button, bar, badge, emptyNote, formatDateTime } from './dom.js';
+import { h, card, dobra, button, bar, badge, emptyNote, formatDateTime } from './dom.js';
 import {
   startPlacement, nextQuestion, submitAnswer, finishPlacement, progressOf,
-  STAGE_PLAN, TOTAL_ITEMS, latestAttempt,
+  STAGE_PLAN, TOTAL_ITEMS, latestAttempt, ordemDasOpcoes,
 } from '../core/placement.js';
 import { UNAVAILABLE_STAGES } from '../core/content/questions.js';
 import { buildInitialPlan } from '../core/plan.js';
@@ -21,26 +21,23 @@ export function renderPlacement(ctx) {
 function renderIntro(ctx) {
   const { commit, state } = ctx;
   const wrap = h('div', { class: 'stack' });
-  wrap.append(card('Nivelamento inicial',
-    h('p', {}, 'O nível que você declarou é só um ponto de partida. Este teste aplica ' +
-      `${TOTAL_ITEMS} itens curtos, começa fácil e ajusta a dificuldade conforme suas respostas.`),
-    h('ul', { class: 'tight' },
-      ...STAGE_PLAN.map((s) => h('li', {}, `Etapa ${s.stage} — ${s.label}: ${s.limit} itens`)),
-      h('li', {}, 'Etapa B inclui uma autoavaliação de vocabulário (não conta como prova de domínio).')),
-    h('div', { class: 'callout' },
-      h('strong', {}, 'O que esta versão não avalia: '),
-      h('ul', { class: 'tight' },
-        ...UNAVAILABLE_STAGES.map((s) => h('li', {}, `Etapa ${s.stage} — ${s.label}: ${s.reason}`)))),
-    h('p', { class: 'hint' }, 'Você pode pausar e retomar: as respostas ficam salvas.'),
+  wrap.append(card('Teste de nível',
+    h('p', {}, `São ${TOTAL_ITEMS} perguntas curtas, uns 10 minutos. Começa fácil e vai ajustando.`),
+    h('p', {}, h('strong', {}, 'Não sabe? Toque em "Não sei". '), 'Chutar faz o resultado sair errado.'),
+    h('p', { class: 'hint' }, 'Dá para pausar e voltar depois: as respostas ficam salvas.'),
     h('div', { class: 'actions' },
-      button('Começar o nivelamento', () => {
+      button('Começar o teste', () => {
         ctx.ui.placementRestart = false;
         ctx.ui.placementFeedback = null;
         commit((s) => startPlacement(s, s.profile.questionnaire || {}));
       }),
       state.placementAttempts.length
-        ? button('Ver último relatório', () => ctx.go('placement', { report: 'latest' }), { kind: 'ghost' })
+        ? button('Ver último resultado', () => ctx.go('placement', { report: 'latest' }), { kind: 'ghost' })
         : null),
+    h('details', {}, h('summary', {}, 'O que o teste mede e o que não mede'),
+      h('ul', { class: 'tight' },
+        ...STAGE_PLAN.map((s) => h('li', {}, `Etapa ${s.stage} — ${s.label}: ${s.limit} itens`)),
+        ...UNAVAILABLE_STAGES.map((s) => h('li', {}, `Etapa ${s.stage} — ${s.label}: ${s.reason}`)))),
   ));
   return wrap;
 }
@@ -54,7 +51,7 @@ function renderQuestion(ctx) {
   const prog = progressOf(attempt);
   wrap.append(h('div', { class: 'card' },
     h('div', { class: 'row between' },
-      h('strong', {}, `Nivelamento — ${prog.answered} de ${prog.total}`),
+      h('strong', {}, `Teste de nível — ${prog.answered} de ${prog.total}`),
       badge(`dificuldade ${attempt.difficulty}/3`, 'neutral')),
     bar(prog.percent),
     h('div', { class: 'actions' },
@@ -153,8 +150,8 @@ function renderQuestion(ctx) {
       button('Enviar resposta', () => send(ta.value)),
       button('Não sei responder', () => send(''), { kind: 'ghost' })));
   } else {
-    qCard.append(h('div', { class: 'options' }, ...question.options.map((opt, i) =>
-      h('button', { class: 'option', onClick: () => send(i) }, opt))));
+    qCard.append(h('div', { class: 'options' }, ...ordemDasOpcoes(attempt, question).map((i) =>
+      h('button', { class: 'option', onClick: () => send(i) }, question.options[i]))));
     qCard.append(h('div', { class: 'actions' },
       button('Não sei', () => send(-1), { kind: 'ghost' })));
   }
@@ -187,11 +184,12 @@ function renderReport(ctx, attempt) {
   const wrap = h('div', { class: 'stack' });
   if (!result) return emptyNote('Esta tentativa não tem resultado registrado.');
 
-  wrap.append(card('Resultado do nivelamento',
+  wrap.append(card('Resultado do teste de nível',
     h('p', { class: 'hint' }, `Tentativa de ${formatDateTime(attempt.finishedAt)} · banco de questões ${attempt.version}`),
     h('h3', {}, result.overall.label),
     h('p', {}, result.overall.explanation),
-    h('p', { class: 'hint' }, `${result.answeredCount} itens pontuados. Estimativa diagnóstica interna — não é certificação oficial do HSK.`)));
+    h('p', { class: 'hint' }, `${result.answeredCount} itens pontuados. Estimativa diagnóstica interna — não é certificação oficial do HSK.`),
+    h('div', { class: 'actions' }, button('Pronto, ir para Hoje', () => ctx.go('dashboard')))));
 
   wrap.append(card('Resultados por habilidade', ...result.skills.map(renderSkillRow)));
 
@@ -218,8 +216,8 @@ function renderReport(ctx, attempt) {
   if (state.plan) wrap.append(renderPlanCard(state.plan));
 
   wrap.append(h('div', { class: 'actions' },
-    button('Ir para o painel', () => ctx.go('dashboard')),
-    button('Refazer o nivelamento', () => {
+    button('Ir para Hoje', () => ctx.go('dashboard')),
+    button('Refazer o teste', () => {
       ctx.ui.placementRestart = true;
       ctx.go('placement');
       ctx.render();
@@ -228,7 +226,7 @@ function renderReport(ctx, attempt) {
 }
 
 export function renderPlanCard(plan) {
-  return card('Plano recomendado para a primeira semana',
+  return dobra('Plano recomendado para a primeira semana',
     h('p', { class: 'hint' },
       `Nível considerado: ${plan.levelLabel} · ${plan.minutesPerDay} min/dia · meta de ${plan.dailyGoalXp} XP/dia · ` +
       `apoio de pinyin: ${plan.supportLevel.replace('_', ' ')}`),

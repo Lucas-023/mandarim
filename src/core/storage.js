@@ -6,6 +6,8 @@
  */
 
 export const SCHEMA_VERSION = 1;
+/** Versão da tela de início. Conta anterior à 2 vê o convite para recomeçar (recomecar.js). */
+export const VERSAO_INICIO = 2;
 export const STORAGE_KEY = 'mandarin-quest:state';
 
 /** Estado inicial — vazio de propósito: nada é estimado antes de haver evidência. */
@@ -20,12 +22,12 @@ export function emptyState(now = new Date().toISOString()) {
       goals: [
         { id: 'ouvir_cotidiano', priority: 1 },
         { id: 'conversar_simples', priority: 2 },
-        { id: 'futebol', priority: 3 },
-        { id: 'revisao_consistente', priority: 4 },
-        { id: 'corrigir_dificuldades', priority: 5 },
+        { id: 'revisao_consistente', priority: 3 },
+        { id: 'corrigir_dificuldades', priority: 4 },
       ],
       minutesPerDay: 20,
       onboardingDone: false,
+      versaoInicio: VERSAO_INICIO,
       placementDone: false,
     },
     settings: {
@@ -121,6 +123,11 @@ export function migrate(state) {
     }
   }
   merged.profile = { ...base.profile, ...(state?.profile || {}) };
+  if (state?.profile && state.profile.versaoInicio === undefined) merged.profile.versaoInicio = 1;
+  // Objetivo retirado do app em 2026-12-10.
+  merged.profile.goals = merged.profile.goals.filter((g) => g.id !== 'futebol');
+  // Nivelamento pela metade com o banco de questões antigo não tem como continuar.
+  if (merged.placementInProgress && merged.placementInProgress.version === 'v1') merged.placementInProgress = null;
   merged.settings = { ...base.settings, ...(state?.settings || {}) };
   merged.schemaVersion = SCHEMA_VERSION;
   return merged;

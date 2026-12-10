@@ -73,7 +73,6 @@ test('conversa com lacuna gera recomendação explicada e dispensável', () => {
   const gap = recs.find((r) => r.id.startsWith('conv_gap_'));
   assert.ok(gap);
   assert.match(gap.why, /com que frequência eu jogo/);
-  assert.ok(recs.some((r) => r.id === 'football_focus'));
   dismissRecommendation(s, gap.id);
   assert.ok(!buildRecommendations(s).some((r) => r.id === gap.id));
 });

@@ -126,7 +126,7 @@ export function buildReadingExercise(state, { count = 4, difficulty = null, seed
  * Exercício de produção escrita: o usuário formula uma frase usando a palavra
  * pedida. Corrigido por critérios explícitos, com confiança baixa declarada.
  */
-export function buildProductionExercise(state, { count = 2, tags = ['conversa', 'futebol'], seed = Date.now() } = {}) {
+export function buildProductionExercise(state, { count = 2, tags = ['conversa', 'cotidiano'], seed = Date.now() } = {}) {
   const rng = makeRng(seed);
   const pool = pickPool({ tags }).filter((e) => e.hz.length >= 2);
   const items = shuffle(pool, rng)

@@ -12,7 +12,7 @@ import { buildInitialPlan } from '../src/core/plan.js';
 
 /** Responde o nivelamento inteiro com uma estratégia dada. */
 function run(state, answerFor) {
-  startPlacement(state, { minutesPerDay: '15 a 20 minutos', mainGoal: 'Futebol e convivência' });
+  startPlacement(state, { minutesPerDay: '15 a 20 minutos' });
   let q;
   let guard = 0;
   while ((q = nextQuestion(state.placementInProgress)) && guard++ < 50) {
@@ -23,7 +23,7 @@ function run(state, answerFor) {
 
 const allCorrect = (q) => {
   if (q.type === 'self_report') return ['你好', '谢谢', '足球'];
-  if (q.type === 'open') return '我叫 Lucas，我是巴西人。我每周踢足球两次，请说慢一点，一起踢足球吧，周末怎么样？';
+  if (q.type === 'open') return '我叫 Lucas，我是巴西人。我每天六点起床，请说慢一点，周末一起吃饭吧，怎么样？';
   return q.answer;
 };
 const allWrong = (q) => {
@@ -107,8 +107,8 @@ test('respostas abertas são corrigidas por critérios visíveis', () => {
 });
 
 test('resposta aberta em pinyin é aceita', () => {
-  const q = QUESTIONS_BY_ID.get('e2');
-  const g = gradeAnswer(q, 'wo mei zhou ti zuqiu liang ci');
+  const q = QUESTIONS_BY_ID.get('e2b');
+  const g = gradeAnswer(q, 'wo mei tian liu dian qi chuang');
   assert.equal(g.correct, true);
 });
 
@@ -130,19 +130,19 @@ test('nível não é afirmado sem itens suficientes', () => {
 
 test('dificuldades são agrupadas por tema', () => {
   const s = emptyState();
-  const { attempt } = run(s, (q) => (['b2', 'b6', 'b8'].includes(q.id) ? allWrong(q) : allCorrect(q)));
+  const { attempt } = run(s, (q) => (['b2b', 'b6b', 'b8b'].includes(q.id) ? allWrong(q) : allCorrect(q)));
   const tags = difficultiesByTag(attempt.responses);
-  const futebol = tags.find((t) => t.tag === 'futebol');
-  assert.ok(futebol.misses >= 2);
+  const tema = tags.find((t) => t.tag === 'cotidiano');
+  assert.ok(tema.misses >= 2);
 });
 
 test('o plano inicial deriva do resultado e declara o que não foi avaliado', () => {
   const s = emptyState();
   const { result } = run(s, allCorrect);
-  const plan = buildInitialPlan(result, { questionnaire: { minutesPerDay: '30 minutos', mainGoal: 'Futebol e convivência' } });
+  const plan = buildInitialPlan(result, { questionnaire: { minutesPerDay: '30 minutos' } });
   assert.equal(plan.minutesPerDay, 30);
   assert.equal(plan.dailyGoalXp, 80);
-  assert.ok(plan.focusTags.includes('futebol'));
+  assert.ok(plan.focusTags.includes('conversa'));
   assert.ok(plan.items.every((i) => i.why));
   assert.ok(plan.notAssessed.includes('Compreensão auditiva'));
   assert.ok(plan.caveats.some((c) => /Compreensão auditiva/.test(c)));

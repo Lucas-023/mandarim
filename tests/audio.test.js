@@ -115,10 +115,10 @@ test('exercício de escuta não revela o texto no enunciado', () => {
 
 test('a escuta prioriza o que está devido no agendador', () => {
   const s = emptyState();
-  introduceItems(s, [{ ref: '足球' }, { ref: '谢谢' }], { at: '2026-01-01T08:00:00' });
+  introduceItems(s, [{ ref: '苹果' }, { ref: '谢谢' }], { at: '2026-01-01T08:00:00' });
   const ex = buildListeningExercise(s, { count: 2, today: '2026-02-01', seed: 1 });
   const refs = ex.items.map((i) => i.ref);
-  assert.ok(refs.includes('足球') && refs.includes('谢谢'));
+  assert.ok(refs.includes('苹果') && refs.includes('谢谢'));
 });
 
 test('ditado aceita caracteres, pinyin com tom e pinyin sem tom', () => {

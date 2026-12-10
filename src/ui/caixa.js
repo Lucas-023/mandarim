@@ -2,7 +2,7 @@
  * Interface da caixa postal: o pacote do dia vem do computador (plano do
  * Claude) por um repositório privado do GitHub. Lógica em core/caixaPostal.js.
  */
-import { h, card, button, field } from './dom.js';
+import { h, dobra as card, button, field } from './dom.js';
 import {
   lerConfigCaixa, gravarConfigCaixa, anotarNaConfig, normalizarRepo, repoSugerido,
   clienteGitHub, testarCaixa, sincronizar,

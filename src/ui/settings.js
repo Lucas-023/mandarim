@@ -1,6 +1,8 @@
 /** Configurações: objetivos, tempo, idioma, integrações e privacidade. */
-import { h, card, button, field, select, downloadText } from './dom.js';
+import { h, card as cartao, dobra as card, button, field, select, downloadText } from './dom.js';
 import { GOAL_LABELS } from './onboarding.js';
+import { recomecar, guardarCopia, lerCopia } from '../core/recomecar.js';
+import { VERSAO_INICIO } from '../core/storage.js';
 import { DEFAULT_XP_RULES, XP_LABELS, xpRules } from '../core/xp.js';
 import { suggestedDailyXp } from '../core/plan.js';
 import { buildDemoState } from '../core/demoData.js';
@@ -16,6 +18,38 @@ import { cartaoCaixa } from './caixa.js';
 export function renderSettings(ctx) {
   const { state, commit } = ctx;
   const wrap = h('div', { class: 'stack' });
+
+  wrap.append(cartao('Configurações', h('p', { class: 'hint' }, 'Toque num item para abrir. Nada aqui é obrigatório para estudar.')));
+
+  // --- Recomeço ---
+  const copia = lerCopia();
+  const trocarEstado = (novo, aviso) => {
+    ctx.store.state = novo;
+    restoreLexicon(ctx.store.state);
+    ctx.store.save();
+    ctx.toast(aviso, 'success');
+    ctx.go('dashboard');
+    ctx.render();
+  };
+  wrap.append(card('Recomeçar do zero',
+    h('p', {}, 'Zera nível, XP, histórico e pacotes. As palavras de todas as lições voltam para os cartões, como novas. ',
+      'Uma cópia do que existe hoje fica guardada neste aparelho.'),
+    h('div', { class: 'actions' },
+      button('Recomeçar do zero', () => {
+        const guardou = guardarCopia(ctx.store.state);
+        if (!confirm(guardou
+          ? 'Recomeçar do zero? Dá para desfazer aqui mesmo, depois.'
+          : 'ATENÇÃO: não consegui guardar uma cópia neste aparelho. Recomeçar mesmo assim, sem poder desfazer?')) return;
+        trocarEstado(recomecar(ctx.store.state), 'Conta zerada. Bom começo!');
+      }, { kind: 'danger' }),
+      copia
+        ? button('Desfazer: voltar ao que era antes', () => {
+            if (!confirm('Voltar à conta de antes do recomeço? O que você estudou depois dele será perdido.')) return;
+            const antigo = migrate(copia);
+            antigo.profile.versaoInicio = VERSAO_INICIO;
+            trocarEstado(antigo, 'Conta anterior de volta.');
+          }, { kind: 'ghost' })
+        : null)));
 
   // --- Objetivos ---
   const goals = [...state.profile.goals];

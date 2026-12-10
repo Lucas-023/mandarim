@@ -21,7 +21,8 @@ export const ACHIEVEMENTS = [
     id: 'first_cards',
     title: 'Primeiros cartões criados',
     description: 'Você aprovou cartões gerados a partir de material real.',
-    check: (state) => state.cardDrafts.filter((d) => d.status === 'approved' || d.status === 'exported').length >= 1,
+    // As palavras do curso entram sozinhas: não são mérito de ninguém.
+    check: (state) => state.cardDrafts.some((d) => (d.status === 'approved' || d.status === 'exported') && !(d.tags || []).includes('curso')),
   },
   {
     id: 'first_export',
@@ -34,15 +35,6 @@ export const ACHIEVEMENTS = [
     title: 'Sete dias de consistência',
     description: 'Sete dias consecutivos com atividade registrada.',
     check: (state) => computeStreak(state).longest >= 7,
-  },
-  {
-    id: 'football_vocab',
-    title: 'Primeiro bloco de futebol',
-    description: 'Dez ou mais cartões de futebol aprovados.',
-    check: (state) =>
-      state.cardDrafts.filter(
-        (d) => (d.tags || []).includes('futebol') && (d.status === 'approved' || d.status === 'exported'),
-      ).length >= 10,
   },
   {
     id: 'dialog_no_pinyin',

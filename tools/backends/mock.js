@@ -11,30 +11,30 @@ export async function generate({ briefing }) {
     date: briefing.date,
     focus: {
       reason: 'Pacote de demonstração gerado localmente, sem modelo de linguagem.',
-      tags: ['futebol', 'conversa'],
+      tags: ['cotidiano', 'conversa'],
       level: 1,
     },
     vocab: [
       {
-        hz: '接球', py: 'jiē qiú', pt: 'receber a bola', level: 2, tags: ['futebol'], status: 'novo',
-        example: { hz: '他接球很稳。', py: 'Tā jiē qiú hěn wěn.', pt: 'Ele recebe a bola com firmeza.' },
+        hz: '地铁', py: 'dìtiě', pt: 'metrô', level: 2, tags: ['cotidiano'], status: 'novo',
+        example: { hz: '我坐地铁去学校。', py: 'Wǒ zuò dìtiě qù xuéxiào.', pt: 'Vou para a escola de metrô.' },
       },
       {
         hz: '多久一次', py: 'duō jiǔ yí cì', pt: 'com que frequência', level: 2, tags: ['tempo', 'conversa'], status: 'novo',
-        example: { hz: '你多久踢一次球？', py: 'Nǐ duō jiǔ tī yí cì qiú?', pt: 'Com que frequência você joga bola?' },
+        example: { hz: '你多久去一次超市？', py: 'Nǐ duō jiǔ qù yí cì chāoshì?', pt: 'Com que frequência você vai ao supermercado?' },
       },
     ],
     dialogue: {
-      title: 'Depois do jogo',
-      context: 'Dois colegas conversando no vestiário.',
+      title: 'Na saída do trabalho',
+      context: 'Dois colegas conversando no elevador.',
       lines: [
-        { speaker: 'A', hz: '你多久踢一次球？', py: 'Nǐ duō jiǔ tī yí cì qiú?', pt: 'Com que frequência você joga?' },
-        { speaker: 'B', hz: '我每周踢两次。', py: 'Wǒ měi zhōu tī liǎng cì.', pt: 'Eu jogo duas vezes por semana.' },
+        { speaker: 'A', hz: '你多久去一次超市？', py: 'Nǐ duō jiǔ qù yí cì chāoshì?', pt: 'Com que frequência você vai ao supermercado?' },
+        { speaker: 'B', hz: '我每周去两次。', py: 'Wǒ měi zhōu qù liǎng cì.', pt: 'Eu vou duas vezes por semana.' },
       ],
       questions: [
         {
           prompt: 'O que B respondeu?',
-          options: ['Que joga duas vezes por semana', 'Que não joga', 'Que jogou ontem', 'Que quer aprender'],
+          options: ['Que vai duas vezes por semana', 'Que não vai', 'Que foi ontem', 'Que vai amanhã'],
           answer: 0,
           rationale: '每周两次 = duas vezes por semana.',
         },
@@ -43,18 +43,18 @@ export async function generate({ briefing }) {
     exercises: [
       {
         type: 'cloze', skill: 'grammar', difficulty: 2, tags: ['tempo'], targets: ['gram:frequencia-ci'],
-        prompt: 'Complete: 我每周踢 ___ 次足球。', promptHz: '我每周踢 ___ 次足球。',
+        prompt: 'Complete: 我每周去 ___ 次超市。', promptHz: '我每周去 ___ 次超市。',
         options: ['两', '二', '双', '俩'], answer: 0,
         rationale: 'Antes de classificador usa-se 两, não 二.',
       },
       {
         type: 'production', skill: 'writing', difficulty: 2, tags: ['conversa'], targets: ['gram:frequencia-ci', '多久一次'],
-        prompt: 'Responda em mandarim com que frequência você joga futebol.',
+        prompt: 'Responda em mandarim com que frequência você vai ao supermercado.',
         rubric: {
           minLength: 6,
           criteria: [
             { id: 'freq', label: 'Indicou frequência (每周 / měi zhōu)', any: ['每周', 'mei zhou'] },
-            { id: 'verbo', label: 'Usou 踢 / tī', any: ['踢', 'ti'] },
+            { id: 'verbo', label: 'Usou 去 / qù', any: ['去', 'qu'] },
           ],
         },
       },
@@ -63,21 +63,21 @@ export async function generate({ briefing }) {
       { a: { hz: '四', py: 'sì', pt: 'quatro' }, b: { hz: '十', py: 'shí', pt: 'dez' }, note: 'Tom 4 descendente contra tom 2 ascendente.' },
     ],
     fieldPhrases: [
-      { hz: '好球！', py: 'Hǎo qiú!', pt: 'Boa bola!', when: 'quando um colega acerta um passe' },
+      { hz: '没问题！', py: 'Méi wèntí!', pt: 'Sem problema!', when: 'ao aceitar um pedido' },
     ],
     roleplay: {
-      title: 'Depois do jogo',
-      situation: 'Um colega novo puxa conversa na saída do campo.',
+      title: 'Na saída do trabalho',
+      situation: 'Um colega novo puxa conversa na saída do trabalho.',
       turns: [
         {
-          partner: { hz: '你经常踢足球吗？', py: 'Nǐ jīngcháng tī zúqiú ma?', pt: 'Você joga futebol com frequência?' },
-          task: 'Diga que joga duas vezes por semana.',
+          partner: { hz: '你经常去超市吗？', py: 'Nǐ jīngcháng qù chāoshì ma?', pt: 'Você vai sempre ao supermercado?' },
+          task: 'Diga que vai duas vezes por semana.',
           answers: [
-            { hz: '我每周踢两次。', py: 'Wǒ měi zhōu tī liǎng cì.', pt: 'Jogo duas vezes por semana.' },
+            { hz: '我每周去两次。', py: 'Wǒ měi zhōu qù liǎng cì.', pt: 'Vou duas vezes por semana.' },
           ],
         },
         {
-          partner: { hz: '周末一起踢吧！', py: 'Zhōumò yìqǐ tī ba!', pt: 'Vamos jogar juntos no fim de semana!' },
+          partner: { hz: '周末一起吃饭吧！', py: 'Zhōumò yìqǐ chī fàn ba!', pt: 'Vamos comer juntos no fim de semana!' },
           task: 'Aceite o convite.',
           answers: [
             { hz: '好啊！', py: 'Hǎo a!', pt: 'Beleza!' },

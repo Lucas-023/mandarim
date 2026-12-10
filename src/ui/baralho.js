@@ -2,7 +2,7 @@
  * Tela do Baralho: o "Anki" dentro do app. Lógica em core/baralho.js e
  * core/fsrs.js; aqui só desenho e teclado (Espaço mostra/Bom, 1–4 notas, Z desfaz).
  */
-import { h, card, button, field, badge, bar, emptyNote, formatDate } from './dom.js';
+import { h, card, dobra, button, field, badge, bar, emptyNote, formatDate } from './dom.js';
 import {
   MODELOS, ORDEM_MODELOS, NOTAS, configBaralho, fila, previsoes, responder, desfazer,
   sincronizarCartoes, precisaSincronizar, suspender, esquecer, salvarConfig, estatisticas,
@@ -12,6 +12,7 @@ import { incorporarCurso, precisaIncorporarCurso } from '../core/curso.js';
 import {
   FILTROS_TREINO, ORIGENS_TREINO, montarTreino, responderTreino, treinoDosErros, salvarTreino, treinoAtual, faltamNoTreino,
 } from '../core/treino.js';
+import { LICOES } from '../core/content/vocabLicoes.js';
 import { saveDrafts, editDraft, setDraftStatus, pinyinFor } from '../core/flashcards.js';
 import { uid } from '../core/storage.js';
 import { speakButton, playAudio, canSpeak } from './audio.js';
@@ -69,14 +70,16 @@ function renderInicio(ctx) {
   const pendentes = state.cardDrafts.filter((d) => d.status === 'pending').length;
 
   const temAlgo = Boolean(f.proximo);
-  wrap.append(card('Baralho',
-    h('p', { class: 'hint' }, 'Novos · aprendendo · para revisar hoje'),
-    contagens(f.contagem),
+  const c = f.contagem;
+  wrap.append(card('Cartões de hoje',
     est.total === 0
       ? h('div', { class: 'callout' },
           'O baralho está vazio. Ele se enche com as palavras do curso, com o que chega no pacote do dia ',
-          'e com os cartões que você aprova em "Criar cartões" ou adiciona aqui.')
+          'e com os cartões que você adiciona.')
       : null,
+    est.total > 0 ? h('div', { class: 'contas-rotulo' },
+      ...[['novos', 'novos'], ['aprendendo', 'aprendendo'], ['revisao', 'para revisar']].map(([k, rotulo]) =>
+        h('div', {}, h('span', { class: 'baralho-conta', style: `color:${COR[k]}` }, String(c[k])), h('small', { class: 'hint' }, rotulo)))) : null,
     !temAlgo && est.total > 0
       ? h('p', {}, f.espera
           ? `Por agora acabou. Um cartão em aprendizado volta às ${hora(f.espera)}.`
@@ -84,8 +87,7 @@ function renderInicio(ctx) {
       : null,
     h('div', { class: 'actions' },
       button('Estudar agora', () => ctx.go('deck', { modo: 'estudar' }), { disabled: !temAlgo }),
-      button('Adicionar cartão', () => ctx.go('deck', { modo: 'adicionar' }), { kind: 'secondary' }),
-      button('Navegar cartões', () => ctx.go('deck', { modo: 'navegar' }), { kind: 'secondary' })),
+      !temAlgo && est.novos ? button('+10 novos hoje', () => maisNovos(ctx), { kind: 'secondary' }) : null),
     pendentes
       ? h('p', { class: 'hint' }, `${pendentes} cartão(ões) aguardando sua aprovação. `,
           h('button', { class: 'link', onClick: () => ctx.go('cards') }, 'Revisar e aprovar'),
@@ -93,16 +95,46 @@ function renderInicio(ctx) {
       : null,
     ctx.ui.foco ? h('div', { class: 'actions' }, button('Abrir o app completo', () => ctx.go('dashboard'), { kind: 'ghost' })) : null));
 
+  wrap.append(renderLicoes(ctx));
+  wrap.append(card('Meus cartões',
+    h('div', { class: 'actions' },
+      button('Ver todos', () => ctx.go('deck', { modo: 'navegar' }), { kind: 'secondary' }),
+      button('Adicionar cartão', () => ctx.go('deck', { modo: 'adicionar' }), { kind: 'secondary' }))));
   wrap.append(renderIntensivo(ctx));
   wrap.append(renderEstatisticas(est));
   wrap.append(renderOpcoes(ctx));
   return wrap;
 }
 
+/** Treino livre por lição do curso: quantas vezes quiser, sem mexer no agendamento. */
+function renderLicoes(ctx) {
+  const porLicao = new Map();
+  for (const d of ctx.state.cardDrafts) {
+    if (d.status !== 'approved' && d.status !== 'exported') continue;
+    const n = Number((d.tags || []).map((t) => /^licao-(\d+)$/.exec(t)?.[1]).find(Boolean));
+    if (n) porLicao.set(n, (porLicao.get(n) || 0) + 1);
+  }
+  const andamento = treinoAtual(ctx.state);
+  const treinar = (licao) => iniciarTreino(ctx, { quais: 'todas', origem: 'curso', licao, direcao: 'misturado' });
+  return card('Palavras do curso, por lição',
+    h('p', { class: 'hint' }, 'Toque numa lição para treinar todas as palavras dela, quantas vezes quiser. Não atrapalha os cartões de hoje.'),
+    andamento?.fila?.length
+      ? h('div', { class: 'callout' }, `Treino em andamento: faltam ${faltamNoTreino(andamento)} de ${andamento.total}. `,
+          button('Continuar treino', () => ctx.go('deck', { modo: 'treino' })))
+      : null,
+    h('div', { class: 'licoes' }, ...LICOES.filter((l) => porLicao.has(l.numero)).map((l) =>
+      h('button', { class: 'licao', onClick: () => treinar(l.numero) },
+        h('strong', {}, `Lição ${l.numero}`),
+        h('span', { class: 'mono-zh' }, l.titulo),
+        h('small', { class: 'hint' }, `${porLicao.get(l.numero)} palavras`)))),
+    porLicao.size ? h('div', { class: 'actions' },
+      button(`Treinar todas (${[...porLicao.values()].reduce((a, b) => a + b, 0)} palavras)`, () => treinar(null), { kind: 'secondary' })) : null);
+}
+
 function renderEstatisticas(est) {
   const stat = (valor, rotulo) => h('div', { class: 'stat' }, h('span', { class: 'stat-value' }, String(valor)), h('span', { class: 'stat-label' }, rotulo));
   const maxPrev = Math.max(1, ...est.previsao.map((p) => p.n));
-  return card('Estatísticas',
+  return dobra('Estatísticas',
     h('div', { class: 'stats' },
       stat(est.respondidosHoje, 'respondidos hoje'),
       stat(est.respondidosHoje ? `${Math.round((1 - est.errosHoje / est.respondidosHoje) * 100)}%` : '—', 'acertos hoje'),
@@ -135,8 +167,7 @@ function renderOpcoes(ctx) {
     type: 'text', value: cfg[chave].join(' '), inputmode: 'numeric',
     onInput: (e) => { rascunho[chave] = e.target.value.split(/[\s,]+/).map(Number).filter((n) => n > 0); },
   });
-  return h('details', { class: 'card' },
-    h('summary', {}, h('strong', {}, 'Opções do baralho')),
+  return dobra('Opções do baralho',
     field('Cartões novos por dia', numero('novosPorDia', 0, 200), 'Cada palavra nova vira até 3 cartões, um por dia. 10–20 é sustentável.'),
     field('Máximo de revisões por dia', numero('revisoesPorDia', 10, 9999)),
     field('Retenção desejada',
@@ -346,7 +377,7 @@ function renderIntensivo(ctx) {
   const opcao = (chave, valores) => h('select', { onChange: (e) => { escolha[chave] = e.target.value; } },
     ...valores.map(([v, rotulo]) => h('option', { value: v, selected: v === escolha[chave] }, rotulo)));
   const emAndamento = andamento?.fila?.length;
-  return card('Treino livre e intensivo',
+  return dobra('Mais jeitos de treinar',
     h('p', {}, h('strong', {}, 'Treino livre. '),
       'Passa pelos cartões quantas vezes quiser, embaralhados; o que você errar volta até acertar. ',
       'Não mexe no agendamento: pode repetir à vontade, durante o dia, sem bagunçar as revisões.'),
@@ -354,11 +385,6 @@ function renderIntensivo(ctx) {
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'De onde'), opcao('origem', Object.entries(ORIGENS_TREINO))),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Direção'),
       opcao('direcao', [['misturado', 'Misturado'], ['reconhecer', '汉字 → português'], ['produzir', 'português → 汉字']])),
-    emAndamento
-      ? h('div', { class: 'callout' },
-          `Treino livre em andamento: faltam ${faltamNoTreino(andamento)} de ${andamento.total}. `,
-          button('Continuar treino', () => ctx.go('deck', { modo: 'treino' })))
-      : null,
     h('div', { class: 'actions' },
       button(emAndamento ? 'Começar outro treino' : 'Começar treino livre', () => iniciarTreino(ctx, escolha),
         { kind: emAndamento ? 'secondary' : 'primary' })),
@@ -536,7 +562,7 @@ function camposCartao(valores) {
     campo('back', 'Significado em português'),
     campo('example', 'Exemplo em chinês (opcional)', { attrs: { lang: 'zh-CN', class: 'mono-zh' } }),
     campo('exampleTranslation', 'Tradução do exemplo (opcional)'),
-    campo('tags', 'Etiquetas (opcional)', { dica: 'Separadas por espaço, ex.: futebol conversa' }),
+    campo('tags', 'Etiquetas (opcional)', { dica: 'Separadas por espaço, ex.: comida conversa' }),
   ];
   const ler = () => {
     const v = Object.fromEntries(lista.map((c) => [c.nome, c.el.value.trim()]));
@@ -595,18 +621,3 @@ function renderAdicionar(ctx) {
       }),
       button('Voltar ao baralho', () => ctx.go('deck'), { kind: 'ghost' }))));
 }
-
-/** Resumo para o painel principal. */
-export function resumoBaralho(ctx) {
-  const { state } = ctx;
-  if (!(state.deck?.cartoes || []).length && !state.cardDrafts.some((d) => d.status === 'approved' || d.status === 'exported')) return null;
-  const f = fila(state);
-  const est = estatisticas(state);
-  return card('Baralho',
-    contagens(f.contagem),
-    h('p', { class: 'hint' }, `${est.respondidosHoje} cartão(ões) respondido(s) hoje · ${est.total} no baralho.`),
-    h('div', { class: 'actions' },
-      button(f.proximo ? 'Estudar baralho' : 'Abrir baralho', () => ctx.go('deck', f.proximo ? { modo: 'estudar' } : {}),
-        { kind: f.proximo ? 'primary' : 'secondary' })));
-}
-

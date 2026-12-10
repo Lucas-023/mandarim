@@ -5,6 +5,14 @@ import {
   segment, splitUnits, pinyinFor, glossFor, generateDrafts, saveDrafts,
   setDraftStatus, editDraft, removeDraft, approvedCards, normalizeFront, estimateDifficulty,
 } from '../src/core/flashcards.js';
+import { registerEntries } from '../src/core/content/lexicon.js';
+
+// O diálogo é o da especificação; estas palavras saíram do léxico do app (2026-12-10).
+registerEntries([
+  { hz: '足球', py: 'zúqiú', pt: 'futebol', level: 1, tags: ['esporte'] },
+  { hz: '踢足球', py: 'tī zúqiú', pt: 'jogar futebol', level: 1, tags: ['esporte'] },
+  { hz: '踢', py: 'tī', pt: 'chutar', level: 1, tags: ['esporte'] },
+], { source: 'teste' });
 
 const DIALOG = `A: 你周末有什么计划？
 B: 我想和朋友一起踢足球。
@@ -58,7 +66,7 @@ test('gera cartões de frase e de palavra a partir do diálogo da especificaçã
   assert.equal(tiZuqiu.pinyin, 'tī zúqiú');
   assert.equal(tiZuqiu.back, 'jogar futebol');
   assert.equal(tiZuqiu.example, '我想和朋友一起踢足球。');
-  assert.ok(tiZuqiu.tags.includes('futebol'));
+  assert.ok(tiZuqiu.tags.includes('esporte'));
 });
 
 test('sugestões nascem pendentes e nada é salvo sem pedido explícito', () => {

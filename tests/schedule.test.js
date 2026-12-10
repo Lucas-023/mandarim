@@ -182,12 +182,12 @@ test('o exercício de revisão usa só o que está devido e cobra recuperação 
   t.after(resetRegistry);
   const s = emptyState();
   registerEntries([{ hz: '休息', py: 'xiūxi', pt: 'descansar', level: 2, tags: ['cotidiano'] }], { source: 'teste' });
-  introduceItems(s, [{ ref: '休息' }, { ref: '足球' }], em(addDays(HOJE, -10)));
+  introduceItems(s, [{ ref: '休息' }, { ref: '苹果' }], em(addDays(HOJE, -10)));
   introduceItems(s, [{ ref: '谢谢' }], em(HOJE)); // ainda não devido
 
   const ex = buildReviewExercise(s, { count: 10, today: HOJE, seed: 3 });
   const refs = ex.items.map((i) => i.ref);
-  assert.ok(refs.includes('休息') && refs.includes('足球'));
+  assert.ok(refs.includes('休息') && refs.includes('苹果'));
   assert.ok(!refs.includes('谢谢'), 'item não devido não entra na revisão');
   assert.ok(ex.items.every((i) => i.options.length === 4 && i.targets.length === 1));
   assert.ok(ex.items.every((i) => /Como se diz/.test(i.prompt)), 'atrasado vira recuperação ativa');
@@ -196,25 +196,25 @@ test('o exercício de revisão usa só o que está devido e cobra recuperação 
 
 test('sem nada devido, o exercício de revisão vem vazio em vez de inventar itens', () => {
   const s = emptyState();
-  introduceItems(s, [{ ref: '足球' }], em(HOJE));
+  introduceItems(s, [{ ref: '苹果' }], em(HOJE));
   assert.equal(buildReviewExercise(s, { today: HOJE }).items.length, 0);
 });
 
 test('revisar pelo exercício de revisão empurra o item para o futuro', (t) => {
   t.after(resetRegistry);
   const s = emptyState();
-  introduceItems(s, [{ ref: '足球' }], em(addDays(HOJE, -3)));
+  introduceItems(s, [{ ref: '苹果' }], em(addDays(HOJE, -3)));
   const ex = buildReviewExercise(s, { count: 1, today: HOJE, seed: 1 });
   gradeExercise(s, ex, { [ex.items[0].id]: ex.items[0].answer }, em(HOJE));
-  const item = getItem(s, '足球');
+  const item = getItem(s, '苹果');
   assert.ok(item.due > HOJE, 'depois de acertar, só volta depois');
   assert.equal(dueItems(s, { today: HOJE }).length, 0);
 });
 
 test('item consolidado é aquele com intervalo longo', () => {
   const s = emptyState();
-  introduceItems(s, [{ ref: '足球' }], em(HOJE));
-  const item = getItem(s, '足球');
+  introduceItems(s, [{ ref: '苹果' }], em(HOJE));
+  const item = getItem(s, '苹果');
   item.intervalDays = MATURE_DAYS + 5;
   assert.equal(scheduleStats(s, { today: HOJE }).mature, 1);
 });
