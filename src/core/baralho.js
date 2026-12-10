@@ -32,6 +32,8 @@ export const MODELOS = {
   ouvir: { nome: 'Ouvir', descricao: 'áudio → significado' },
 };
 export const ORDEM_MODELOS = ['reconhecer', 'produzir', 'ouvir'];
+/** Ordem em que os cartões novos da mesma palavra saem, um por dia. */
+const ORDEM_NOVOS = ['reconhecer', 'ouvir', 'produzir'];
 export const NOTAS = { 1: 'Errei', 2: 'Difícil', 3: 'Bom', 4: 'Fácil' };
 
 export const CONFIG_PADRAO = Object.freeze({
@@ -42,7 +44,7 @@ export const CONFIG_PADRAO = Object.freeze({
   passosReaprender: [10],
   /** Padrão do Anki: 36500 dias (100 anos). */
   intervaloMaximo: 36500,
-  modelos: { reconhecer: true, produzir: true, ouvir: false },
+  modelos: { reconhecer: true, produzir: true, ouvir: true },
   /** Minutos que se pode adiantar um cartão em aprendizado quando nada mais resta. */
   adiantarAprendizado: 20,
   audioAoMostrar: true,
@@ -115,6 +117,18 @@ export function sincronizarCartoes(state, { agora = new Date() } = {}) {
   const antes = deck.cartoes.length;
   deck.cartoes = deck.cartoes.filter((c) => vivos.has(c.draftId));
   return { criados, removidos: antes - deck.cartoes.length };
+}
+
+/**
+ * O tipo "ouvir" nasceu desligado e passou a vir ligado (2026-12-10, aceito pelo aluno).
+ * Quem salvou as opções antes disso tem `ouvir: false` guardado: liga uma vez só;
+ * se ele desligar depois, fica desligado.
+ */
+export const precisaLigarOuvir = (state) => !state.deck?.ouvirLigado;
+export function ligarOuvir(state) {
+  const deck = garantirBaralho(state);
+  if (deck.config.modelos?.ouvir === false) deck.config.modelos = { ...deck.config.modelos, ouvir: true };
+  deck.ouvirLigado = true;
 }
 
 export function precisaSincronizar(state) {
@@ -258,11 +272,39 @@ function respondidosHoje(state, hoje) {
 }
 
 /**
- * Próximo cartão e as contagens do topo (novos · aprendendo · revisão).
- * Ordem: aprendizado vencido primeiro; depois revisões e novos intercalados.
+ * Ordem das palavras novas: as postas à mão; o vocabulário oficial, da lição mais recente
+ * para a primeira (a aula está na última: pedido do aluno em 2026-12-10); pacotes; os
+ * extras dos slides; e, no fim, os pares de som da lição 7.
  */
-export function fila(state, { agora = new Date() } = {}) {
-  const cfg = configBaralho(state);
+function prioridadeNovo(rascunho) {
+  const tags = rascunho.tags || [];
+  if (!tags.includes('curso')) return String(rascunho.source || '').startsWith('pacote') ? 1000 : -1;
+  const licao = Number(tags.map((t) => /^licao-(\d+)$/.exec(t)?.[1]).find(Boolean)) || 0;
+  const base = tags.includes('pronuncia') ? 3000 : tags.includes('extra') ? 2000 : 500;
+  return base - licao;
+}
+
+/** Alterna as duas listas, começando por `a` (ou por `b`). */
+function alternar(a, b, comecarPorB) {
+  const [x, y] = comecarPorB ? [b, a] : [a, b];
+  const saida = [];
+  for (let i = 0; i < Math.max(x.length, y.length); i += 1) {
+    if (i < x.length) saida.push(x[i]);
+    if (i < y.length) saida.push(y[i]);
+  }
+  return saida;
+}
+
+/**
+ * Próximo cartão e as contagens do topo (novos · aprendendo · revisão).
+ * Ordem: aprendizado vencido primeiro; depois revisões e novos intercalados. Entre os
+ * novos, alterna palavra inédita com outro tipo de palavra já começada: sem isso o
+ * "ouvir" só apareceria depois de todas as palavras terem sido apresentadas.
+ * @param semAudio o navegador não tem voz em chinês: os cartões "ouvir" ficam de fora
+ */
+export function fila(state, { agora = new Date(), semAudio = false } = {}) {
+  const base = configBaralho(state);
+  const cfg = semAudio ? { ...base, modelos: { ...base.modelos, ouvir: false } } : base;
   const hoje = dayKey(agora);
   const rascunhos = new Map(rascunhosNoBaralho(state).map((r) => [r.id, r]));
   const cartoes = (state.deck?.cartoes || []).filter((c) => rascunhos.has(c.draftId) && cfg.modelos[c.modelo] && !c.suspenso);
@@ -293,10 +335,20 @@ export function fila(state, { agora = new Date() } = {}) {
     .slice(0, Math.max(0, cfg.revisoesPorDia - revisoesFeitas));
 
   const novosFeitos = hojeReg.filter((r) => r.estadoAntes === 'novo').length;
-  const ordemModelo = (m) => ORDEM_MODELOS.indexOf(m);
-  const novos = pegar(cartoes
+  const ordemModelo = (m) => ORDEM_NOVOS.indexOf(m);
+  const prioridade = new Map([...rascunhos].map(([id, r]) => [id, prioridadeNovo(r)]));
+  const comecadas = new Set(cartoes.filter((c) => c.estado !== 'novo').map((c) => c.draftId));
+  const candidatos = pegar(cartoes
     .filter((c) => c.estado === 'novo')
-    .sort((a, b) => a.criadoEm.localeCompare(b.criadoEm) || ordemModelo(a.modelo) - ordemModelo(b.modelo)))
+    .sort((a, b) => prioridade.get(a.draftId) - prioridade.get(b.draftId)
+      || ordemModelo(a.modelo) - ordemModelo(b.modelo)
+      || a.criadoEm.localeCompare(b.criadoEm)
+      || String(rascunhos.get(a.draftId).createdAt || '').localeCompare(String(rascunhos.get(b.draftId).createdAt || ''))));
+  const novos = alternar(
+    candidatos.filter((c) => !comecadas.has(c.draftId)),
+    candidatos.filter((c) => comecadas.has(c.draftId)),
+    novosFeitos % 2 === 1,
+  )
     .slice(0, Math.max(0, cfg.novosPorDia + novosExtrasHoje(state, hoje) - novosFeitos));
 
   const contagem = {
@@ -413,7 +465,7 @@ export function desfazer(state) {
   const ultima = deck.registro[deck.registro.length - 1];
   if (!ultima?.anterior) return null;
   const i = deck.cartoes.findIndex((c) => c.id === ultima.cartaoId);
-  if (i !== -1) deck.cartoes[i] = ultima.anterior;
+  if (i !== -1) deck.cartoes[i] = { ...ultima.anterior, alteradoEm: new Date().toISOString() };
   if (ultima.agendaAnterior) state.schedule.items[ultima.agendaAnterior.ref] = ultima.agendaAnterior.item;
   deck.registro.pop();
   return ultima;
@@ -427,12 +479,12 @@ function editarCartao(state, cartaoId, mudar) {
   return c || null;
 }
 
-export const suspender = (state, id, valor = true) => editarCartao(state, id, (c) => { c.suspenso = valor; });
+export const suspender = (state, id, valor = true) => editarCartao(state, id, (c) => { c.suspenso = valor; c.alteradoEm = new Date().toISOString(); });
 
 /** Volta o cartão a novo, apagando o agendamento (o histórico de respostas fica). */
 export function esquecer(state, id) {
   return editarCartao(state, id, (c) => {
-    Object.assign(c, { estado: 'novo', due: null, s: null, d: null, passo: 0, intervaloDias: 0, sanguessuga: false });
+    Object.assign(c, { estado: 'novo', due: null, s: null, d: null, passo: 0, intervaloDias: 0, sanguessuga: false, alteradoEm: new Date().toISOString() });
   });
 }
 

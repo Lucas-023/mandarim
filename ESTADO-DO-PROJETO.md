@@ -5,7 +5,7 @@
 > Leia este arquivo antes de mexer em qualquer coisa. `CLAUDE.md` é a especificação original
 > (o "contrato"); `README.md` é o manual de uso; este arquivo é o histórico de decisões.
 >
-> Última atualização: 2026-12-10. Testes: **342 passando** (`npm test`).
+> Última atualização: 2026-12-10. Testes: **355 passando** (`npm test`).
 
 ---
 
@@ -32,7 +32,7 @@ Conteúdo:       524 entradas no léxico base (122 à mão + 402 do curso) · 48
 ```bash
 npm start                      # servidor local (recomendado no PC): http://127.0.0.1:8000
 HOST=0.0.0.0 npm start         # + acessível pelo celular na mesma Wi-Fi (exige chave)
-npm test                       # 342 testes, ~4s, sem rede
+npm test                       # 355 testes, ~4s, sem rede
 npm run generate               # gera o pacote do dia (backend claude-code)
 npm run generate:dry           # mostra o prompt exato, sem chamar modelo nenhum
 npm run generate:mock          # pacote falso, para testar interface
@@ -104,6 +104,7 @@ src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   lexchi.js             teste "Existe?" no formato LexCHI, com as palavras do aluno (sem proficiência)
   fala.js               prática de fala: fila de frases, autoavaliação, conversa simulada (sem proficiência)
   caixaPostal.js        celular ↔ computador por repositório privado do GitHub (pedidos, pacotes, erros)
+  progresso.js          progresso entre aparelhos (opcional) pelo mesmo repositório privado: baixa, mescla, envia
   session.js            sessão de exercício persistida (sobrevive a fechar o app)
   xp.js                 XP idempotente, meta diária, sequência, marcos
   skills.js             estimativa por habilidade a partir de evidências
@@ -131,6 +132,7 @@ src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   content/grammar.js    50 estruturas em ordem de progressão
   content/palavrasReais.js  GERADO (scripts/gerar-palavras-reais.mjs): 33 mil palavras de 2 caracteres do CC-CEDICT, CC BY-SA 4.0; carregado sob demanda
   content/componentes.js  GERADO (scripts/gerar-componentes.mjs): IDS + radical de 4074 caracteres, LGPL-3
+  content/frasesCurso.js  uma frase de exemplo por palavra do curso (446), só com palavras das lições
   content/vocabLicoes.js  484 palavras das lições 1–10 do curso (1–5 de vocab.png; 6–10 dos slides), com pinyin e tradução
 
 src/ui/                 telas (dom.js, dashboard = "Hoje", mais, onboarding = entrada, placement, study, cards, pack,
@@ -140,7 +142,7 @@ tools/caixaPostal.js    atende a caixa postal: pedido do celular → claude -p �
 tools/backends/         claude-code (padrão, testado), api (SDK oficial, NÃO testado), mock
 scripts/                timer systemd, semear demonstração, montar publicação, gerar componentes e palavras reais
 .github/workflows/      publicação automática no GitHub Pages
-tests/                  23 arquivos, 342 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
+tests/                  24 arquivos, 355 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
 data/                   SEUS DADOS (fora do git): state.json, packs/, media/, outbox/, backups/
 ```
 
@@ -642,6 +644,31 @@ em primeiro em vários pacotes; `packToExercise` embaralha. (c) `packToExercise`
 `dictation`: a escuta do pacote vinha muda.
 **Se mudar:** tirar o embaralhamento volta a inflar a proficiência; recomeçar sem perguntar apaga dados.
 
+### 3.33 Ouvir ligado, frases, ordem pela lição atual e progresso entre aparelhos (2026-12-10)
+
+O usuário pediu opinião sincera e aceitou: ligar o áudio, frases em vez de palavra solta, começar
+pela lição da aula, manter o treino livre ("meio infinito") e usar também no computador.
+- **`ouvir` vem ligado** (3 cartões por palavra). `ligarOuvir` liga uma vez só em quem tinha salvo as
+  opções antigas (`deck.ouvirLigado`). Navegador sem voz chinesa: `fila(..., {semAudio})` os esconde.
+- **Novos: lição mais recente primeiro** (`prioridadeNovo`): à mão → oficiais 10…1 → pacotes → extras
+  10…1 → pares de som. **Alterna** palavra inédita e irmão de palavra já começada (`alternar`): na ordem
+  antiga todo "ouvir" só viria depois das 484 palavras. Com 20 novos por dia, dá umas 10 palavras novas.
+- **Frases** (`frasesCurso.js`) escritas por modelo, não pelo livro; um teste garante que só usam
+  palavras da lista. `exemploCurso` distingue frase da lista do que o aluno escreveu ou apagou.
+- **"Praticar sem parar"**: treino livre com `escolha.semFim`; ao esvaziar, embaralha outra volta.
+- **Progresso entre aparelhos** (`progresso.js`): opcional, desligado, por aparelho (`progresso` na
+  config da caixa), porque manda o estado INTEIRO ao repositório privado (a §3.19 só manda o briefing).
+  Arquivo ilegível é erro, nunca vazio; envia com o sha lido e, em conflito, relê; exercício aberto
+  recusa a troca E o envio. `state.conta` (só o recomeço das Configurações a cria) substitui em vez de
+  mesclar; o recomeço da tela de entrada não, pois um navegador velho zeraria o celular.
+- `merge.js`: para o mesmo rascunho vale o `updatedAt` maior, e para o cartão o maior entre
+  `ultimaRevisao` e `alteradoEm`. Antes, editar ou excluir num aparelho não chegava ao outro.
+**Limites:** resposta desfeita depois de enviada continua no registro; o modo servidor (`npm start` e o
+atalho `npm run vocab`) não participa, é outra conta. No PC usa-se o site publicado. Ao fechar o app, o
+envio passa de 64 KB e vai sem `keepalive`; se for cortado, vai na próxima abertura. Testado com GitHub
+falso e no Chrome; ainda não contra o GitHub de verdade.
+**Se mudar:** enviar sem reler o sha, ou depois de recusar a troca, apaga o estudo do outro aparelho.
+
 ---
 
 ## 4. Histórico: o que foi feito em cada rodada
@@ -677,6 +704,7 @@ em primeiro em vários pacotes; `packToExercise` embaralha. (c) `packToExercise`
 | 27 | **Lição 8** (`17研第8课1+2.pptx`, 今天几号): 33 palavras novas como cartões novos (datas, dias da semana, 生日 下课 以后 准备 吃 饭 怎么样); 号 e 吃饭 passam da lição 7 para a 8, com as etiquetas do rascunho refeitas pela lista (334 → 335) | "adicione os novos slides" |
 | 28 | **Lições 8 (parte 3), 9 e 10 (texto 1)** dos slides: 119 palavras novas; textos antigos corrigidos (`antes`); briefing: `MAX_SEEN` 1000 e cota do último tema (335 → 336) | "atualize com os novos slides" |
 | 29 | **Interface nova** (5 abas embaixo, "Hoje" com o que fazer, entrada de um botão), **recomeço da conta** com desfazer, cartões por lição, futebol removido, banco de questões v2; corrigido o nivelamento em que a certa era sempre a 1ª (336 → 342) | foto do iPhone: "essa aba superior ocupa um terço da tela", "tudo muito confuso", "esqueça essas coisas de futebol" |
+| 30 | **Ouvir** ligado, **frase** em cada palavra do curso, novos pela **lição mais recente**, "Praticar sem parar" e **progresso entre celular e computador** (opcional); corrigido o pinyin automático ao adicionar ou editar cartão (342 → 355) | "acha que esse app está bem desenhado?"; "manter o baralho... treino meio infinito"; "usar isso tudo no computador" |
 
 ---
 

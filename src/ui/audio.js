@@ -51,6 +51,14 @@ export function chineseVoice() {
   return cachedVoice;
 }
 
+/** Dá para tocar cartão de ouvir? Lista de vozes ainda vazia conta como sim (carrega depois). */
+export function temVozChinesa() {
+  const s = speech();
+  if (!s) return false;
+  const vozes = typeof s.getVoices === 'function' ? s.getVoices() || [] : [];
+  return !vozes.length || Boolean(chineseVoice());
+}
+
 /** Diagnóstico para a interface: o que está disponível e o que falta. */
 export function audioStatus() {
   if (!canSpeak()) {

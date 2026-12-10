@@ -153,6 +153,13 @@ export function clienteGitHub({ repo, token, fetch: buscar = globalThis.fetch })
       if (!r.ok) return r;
       return { ok: true, existe: true, sha: r.corpo.sha, texto: deBase64(r.corpo.content || '') };
     },
+    /** Grava só se o arquivo ainda é o do `sha` lido (undefined = não existia). Conflito volta com status 409/422. */
+    gravarSe(caminho, texto, mensagem, sha) {
+      const corpo = JSON.stringify({ message: mensagem, content: paraBase64(texto), ...(sha ? { sha } : {}) });
+      return chamar(caminhoConteudo(caminho), {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: corpo, keepalive: corpo.length < 60000,
+      });
+    },
     /**
      * Cria ou substitui um arquivo. Se o sha estiver velho (o computador acabou
      * de escrever), relê e tenta uma vez mais.

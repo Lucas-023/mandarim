@@ -27,7 +27,7 @@ import { renderBaralho, avisarIncorporacao } from './ui/baralho.js';
 import { renderFalar } from './ui/falar.js';
 import { renderHanzi } from './ui/hanzi.js';
 import { soltarMicrofone } from './ui/recorder.js';
-import { sincronizarCartoes, precisaSincronizar } from './core/baralho.js';
+import { sincronizarCartoes, precisaSincronizar, precisaLigarOuvir, ligarOuvir } from './core/baralho.js';
 import { incorporarCurso, precisaIncorporarCurso } from './core/curso.js';
 import { sincronizarCaixa, agendarEnvio, descarregarEnvio } from './ui/caixa.js';
 
@@ -414,6 +414,7 @@ async function registrarServiceWorker() {
   restoreLexicon(store.state);
   // Palavras do curso (e o progresso da antiga aba Vocabulário) entram no baralho.
   if (precisaIncorporarCurso(store.state)) ui.incorporacao = commit((s) => incorporarCurso(s), { silent: true });
+  if (precisaLigarOuvir(store.state)) commit((s) => ligarOuvir(s), { silent: true });
   // Cartões aprovados antes de o baralho existir entram nele já na abertura.
   if (precisaSincronizar(store.state)) commit((s) => sincronizarCartoes(s), { silent: true });
   current = parseHash();

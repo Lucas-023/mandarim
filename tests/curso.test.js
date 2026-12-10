@@ -12,7 +12,7 @@ const {
 const {
   montarTreino, responderTreino, treinoDosErros, salvarTreino, treinoAtual, VOLTA_APOS, origemDe,
 } = await import('../src/core/treino.js');
-const { emptyState, Store, memoryBackend } = await import('../src/core/storage.js');
+const { emptyState: vazio, Store, memoryBackend } = await import('../src/core/storage.js');
 const { mergeStates } = await import('../src/core/merge.js');
 const { buildBriefing } = await import('../src/core/briefing.js');
 const { estimateAllSkills } = await import('../src/core/skills.js');
@@ -20,6 +20,8 @@ const { removeDraft } = await import('../src/core/flashcards.js');
 const { dayKey } = await import('../src/core/xp.js');
 const { renderBaralho } = await import('../src/ui/baralho.js');
 
+/** Os testes daqui contam dois cartões por palavra; o "ouvir" tem teste próprio. */
+const emptyState = () => { const s = vazio(); s.deck.config = { modelos: { ouvir: false } }; return s; };
 const INICIO = new Date(2026, 10, 9, 9, 0, 0);
 const minutos = (d, n) => new Date(d.getTime() + n * 60000);
 const dias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };

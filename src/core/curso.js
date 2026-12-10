@@ -35,6 +35,7 @@
  * Nada aqui é proficiência nem dá XP.
  */
 import { LICOES, PALAVRAS, ULTIMA_LICAO_SABIDA } from './content/vocabLicoes.js';
+import { FRASES } from './content/frasesCurso.js';
 import { normalizeFront } from './flashcards.js';
 import { garantirBaralho, configBaralho, sincronizarCartoes, idCartao } from './baralho.js';
 import { memoriaInicial } from './fsrs.js';
@@ -75,6 +76,17 @@ function textosAtualizados(d, p) {
   return Object.keys(novo).length ? novo : null;
 }
 
+/**
+ * Frase de exemplo da lista (frasesCurso.js). Só preenche exemplo vazio ou troca o que a
+ * própria lista pôs (`exemploCurso`); o que o aluno escreveu ou apagou fica.
+ */
+function exemploAtualizado(d, p) {
+  const f = p.pronuncia ? null : FRASES.get(p.hanzi);
+  if (!f || d.exemploCurso === f.zh) return null;
+  const daLista = d.exemploCurso ? d.example === d.exemploCurso : !d.example;
+  return daLista ? { example: f.zh, exampleTranslation: f.pt, exemploCurso: f.zh } : null;
+}
+
 /** Rascunhos do curso cuja lição ou tipo mudou na lista desde que foram criados. */
 function rascunhosDesatualizados(state) {
   const fora = [];
@@ -83,7 +95,8 @@ function rascunhosDesatualizados(state) {
     const p = PALAVRA_POR_FRENTE.get(normalizeFront(d.front));
     if (!p) continue;
     const tags = etiquetasAtualizadas(d, p);
-    const textos = textosAtualizados(d, p);
+    const mudou = { ...textosAtualizados(d, p), ...exemploAtualizado(d, p) };
+    const textos = Object.keys(mudou).length ? mudou : null;
     if (tags || textos) fora.push({ d, p, tags, textos });
   }
   return fora;

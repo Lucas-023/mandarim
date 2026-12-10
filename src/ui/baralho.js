@@ -15,7 +15,7 @@ import {
 import { LICOES } from '../core/content/vocabLicoes.js';
 import { saveDrafts, editDraft, setDraftStatus, pinyinFor } from '../core/flashcards.js';
 import { uid } from '../core/storage.js';
-import { speakButton, playAudio, canSpeak } from './audio.js';
+import { speakButton, playAudio, canSpeak, temVozChinesa } from './audio.js';
 
 const COR = { novos: 'var(--accent-soft)', aprendendo: 'var(--warn)', revisao: 'var(--ok)' };
 /** Como o Anki: tempo de resposta acima disso conta como distração, não como esforço. */
@@ -65,7 +65,7 @@ function hora(iso) {
 function renderInicio(ctx) {
   const { state } = ctx;
   const wrap = h('div', { class: 'stack' });
-  const f = fila(state);
+  const f = fila(state, { semAudio: !temVozChinesa() });
   const est = estatisticas(state);
   const pendentes = state.cardDrafts.filter((d) => d.status === 'pending').length;
 
@@ -117,7 +117,7 @@ function renderLicoes(ctx) {
   const andamento = treinoAtual(ctx.state);
   const treinar = (licao) => iniciarTreino(ctx, { quais: 'todas', origem: 'curso', licao, direcao: 'misturado' });
   return card('Palavras do curso, por lição',
-    h('p', { class: 'hint' }, 'Toque numa lição para treinar todas as palavras dela, quantas vezes quiser. Não atrapalha os cartões de hoje.'),
+    h('p', { class: 'hint' }, 'Toque numa lição para treinar as palavras dela, ou em "Praticar sem parar" para misturar tudo, sem fim. Não atrapalha os cartões de hoje.'),
     andamento?.fila?.length
       ? h('div', { class: 'callout' }, `Treino em andamento: faltam ${faltamNoTreino(andamento)} de ${andamento.total}. `,
           button('Continuar treino', () => ctx.go('deck', { modo: 'treino' })))
@@ -128,7 +128,7 @@ function renderLicoes(ctx) {
         h('span', { class: 'mono-zh' }, l.titulo),
         h('small', { class: 'hint' }, `${porLicao.get(l.numero)} palavras`)))),
     porLicao.size ? h('div', { class: 'actions' },
-      button(`Treinar todas (${[...porLicao.values()].reduce((a, b) => a + b, 0)} palavras)`, () => treinar(null), { kind: 'secondary' })) : null);
+      button('Praticar sem parar', () => iniciarTreino(ctx, { quais: 'todas', origem: 'todas', direcao: 'misturado', semFim: true }), { kind: 'secondary', title: 'Todos os cartões, embaralhados; ao acabar, começa outra volta' })) : null);
 }
 
 function renderEstatisticas(est) {
@@ -211,13 +211,16 @@ function renderOpcoes(ctx) {
 
 function exemplo(r) {
   if (!r.example) return null;
+  const py = pinyinFor(r.example);
   return h('div', { class: 'baralho-exemplo' },
     h('span', { class: 'mono-zh' }, r.example), ' ',
     canSpeak() ? speakButton(r.example, { label: '▶', kind: 'ghost' }) : null,
+    py.confidence === 'alta' ? h('div', { class: 'baralho-pinyin' }, py.pinyin) : null,
     r.exampleTranslation ? h('div', { class: 'hint' }, r.exampleTranslation) : null);
 }
 
-function frente(cartao, r) {
+/** `vez` identifica esta aparição do cartão: o "ouvir" toca sozinho uma vez por aparição. */
+function frente(cartao, r, vez) {
   if (cartao.modelo === 'produzir') {
     return h('div', { class: 'baralho-frente' },
       h('div', { class: 'baralho-texto' }, r.back),
@@ -228,7 +231,7 @@ function frente(cartao, r) {
     return h('div', { class: 'baralho-frente' },
       canSpeak()
         ? h('div', { class: 'actions audio-row' },
-            speakButton(r.front, { label: '▶ Ouvir', kind: 'primary' }),
+            speakButton(r.front, { label: '▶ Ouvir', kind: 'primary', autoPlay: true, autoKey: vez }),
             speakButton(r.front, { label: '🐢 Devagar', rate: 0.7 }))
         : h('p', { class: 'hint' }, 'Sem voz em chinês neste navegador: desligue o tipo "Ouvir" nas opções.'),
       h('div', { class: 'hint' }, 'O que significa?'));
@@ -256,7 +259,7 @@ function verso(cartao, r) {
 
 function renderEstudo(ctx) {
   const { state, ui } = ctx;
-  const f = fila(state);
+  const f = fila(state, { semAudio: !temVozChinesa() });
   const wrap = h('div', { class: 'stack' });
   const ultima = state.deck?.registro?.at(-1);
   const podeDesfazer = Boolean(ultima?.anterior);
@@ -332,7 +335,7 @@ function renderEstudo(ctx) {
     h('div', { class: 'baralho-topo' },
       contagens(f.contagem, destaque),
       h('span', { class: 'hint' }, `${MODELOS[cartao.modelo].nome}`, cartao.sanguessuga ? ' · ' : '', cartao.sanguessuga ? badge('problemático', 'warn') : '')),
-    atual.resposta ? verso(cartao, r) : frente(cartao, r),
+    atual.resposta ? verso(cartao, r) : frente(cartao, r, `${cartao.id}:${atual.inicio}`),
     atual.resposta
       ? h('div', { class: 'baralho-notas' },
           ...[1, 2, 3, 4].map((n) => h('button', {
@@ -358,7 +361,7 @@ function maisNovos(ctx) {
 }
 
 function iniciarTreino(ctx, escolha) {
-  const treino = montarTreino(ctx.state, escolha);
+  const treino = montarTreino(ctx.state, { ...escolha, semAudio: !temVozChinesa() });
   if (!treino.total) {
     const msg = { dificeis: 'Nenhum cartão errado ainda. 👏', hoje: 'Você ainda não estudou nenhum cartão hoje.' }[escolha.quais];
     ctx.toast(msg || 'Nenhum cartão com esse filtro.', 'info');
@@ -384,7 +387,7 @@ function renderIntensivo(ctx) {
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Quais cartões'), opcao('quais', Object.entries(FILTROS_TREINO))),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'De onde'), opcao('origem', Object.entries(ORIGENS_TREINO))),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Direção'),
-      opcao('direcao', [['misturado', 'Misturado'], ['reconhecer', '汉字 → português'], ['produzir', 'português → 汉字']])),
+      opcao('direcao', [['misturado', 'Misturado'], ['reconhecer', '汉字 → português'], ['ouvir', 'áudio → significado'], ['produzir', 'português → 汉字']])),
     h('div', { class: 'actions' },
       button(emAndamento ? 'Começar outro treino' : 'Começar treino livre', () => iniciarTreino(ctx, escolha),
         { kind: emAndamento ? 'secondary' : 'primary' })),
@@ -441,7 +444,13 @@ function renderTreino(ctx) {
     ctx.render();
   };
   const marcar = (acertou) => {
-    ctx.commit((s) => responderTreino(treinoAtual(s), acertou), { silent: true });
+    ctx.commit((s) => {
+      const feito = responderTreino(treinoAtual(s), acertou);
+      // Sem fim: acabou a volta, embaralha tudo e começa outra.
+      if (!feito.fila.length && feito.escolha?.semFim) {
+        salvarTreino(s, { ...montarTreino(s, { ...feito.escolha, semAudio: !temVozChinesa() }), escolha: feito.escolha, volta: (feito.volta || 1) + 1 });
+      }
+    }, { silent: true });
     ui.treinoVirado = null;
     ctx.render();
   };
@@ -456,10 +465,10 @@ function renderTreino(ctx) {
   const feitas = t.total - faltamNoTreino(t);
   wrap.append(h('section', { class: 'card baralho-cartao' },
     h('div', { class: 'baralho-topo' },
-      h('span', { class: 'hint' }, `Treino livre · ${feitas}/${t.total} · ${t.respondidas} respostas`),
+      h('span', { class: 'hint' }, `${t.escolha?.semFim ? `Sem parar${t.volta > 1 ? `, volta ${t.volta}` : ''}` : 'Treino livre'} · ${feitas}/${t.total} · ${t.respondidas} respostas`),
       h('span', { class: 'hint' }, MODELOS[atual.modelo]?.nome || '')),
     bar((feitas / t.total) * 100),
-    virado ? verso(cartao, r) : frente(cartao, r),
+    virado ? verso(cartao, r) : frente(cartao, r, `treino:${r.id}:${t.volta || 1}:${t.respondidas}`),
     virado
       ? h('div', { class: 'baralho-notas' },
           h('button', { class: 'btn baralho-nota baralho-nota-1', onClick: () => marcar(false), title: 'Tecla 1' },
@@ -567,7 +576,7 @@ function camposCartao(valores) {
   const ler = () => {
     const v = Object.fromEntries(lista.map((c) => [c.nome, c.el.value.trim()]));
     v.tags = v.tags ? v.tags.split(/[\s,]+/).filter(Boolean) : [];
-    if (!v.pinyin && v.front) v.pinyin = pinyinFor(v.front) || '';
+    if (!v.pinyin && v.front) v.pinyin = pinyinFor(v.front).pinyin || '';
     return v;
   };
   return { linhas: lista.map((c) => c.linha), ler };
@@ -595,7 +604,7 @@ function renderAdicionar(ctx) {
   return h('div', { class: 'stack' }, card('Adicionar cartão',
     h('p', { class: 'hint' },
       'Uma ideia por cartão: uma palavra ou uma frase curta que você realmente ouviu ou quer dizer. ',
-      'Cada uma vira um cartão por tipo ligado (reconhecer, produzir…).'),
+      'Cada uma vira um cartão por tipo ligado (reconhecer, produzir, ouvir).'),
     ...linhas,
     h('div', { class: 'actions' },
       button('Adicionar', () => {

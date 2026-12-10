@@ -15,7 +15,12 @@ export const CHAVE_COPIA = 'mandarin-quest:antes-do-recomeco';
 /** São 484 palavras: 15 por dia (o padrão) levaria dois meses. */
 const NOVOS_POR_DIA = 20;
 
-export function recomecar(antigo, { nome, agora = new Date() } = {}) {
+/**
+ * @param contaNova recomeço pedido nas Configurações: com a sincronia ligada, zera também
+ *   os outros aparelhos (progresso.js). O da tela de entrada não: lá pode ser só um
+ *   navegador antigo, que apagaria o progresso do celular.
+ */
+export function recomecar(antigo, { nome, agora = new Date(), contaNova = false } = {}) {
   const novo = emptyState(agora.toISOString());
   novo.profile.name = (nome ?? antigo?.profile?.name ?? '').trim();
   novo.profile.onboardingDone = true;
@@ -24,6 +29,8 @@ export function recomecar(antigo, { nome, agora = new Date() } = {}) {
   novo.deck.config = { novosPorDia: NOVOS_POR_DIA };
   // Sem isto, a caixa postal (ou o servidor) devolveria os pacotes antigos ao baralho zerado.
   if (antigo?.packs?.length) novo.recomecadoEm = dayKey(agora);
+  if (contaNova) novo.conta = agora.toISOString();
+  else if (antigo?.conta) novo.conta = antigo.conta;
   incorporarCurso(novo, { agora, tudoNovo: true });
   return novo;
 }

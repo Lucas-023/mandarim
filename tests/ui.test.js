@@ -563,11 +563,11 @@ test('no aparelho, configurações oferecem receber pacotes do computador e dize
   const ctx = makeCtx(emptyState());
   ctx.store.mode = 'device';
   const texto = renderSettings(ctx).textContent;
-  assert.match(texto, /Receber pacotes do computador/);
+  assert.match(texto, /Ligar celular e computador/);
   assert.match(texto, /repositório PRIVADO/);
-  assert.match(texto, /Histórico completo, cartões e gravações não saem/);
+  assert.match(texto, /só saem do aparelho se você ligar a opção/);
   ctx.store.mode = 'server';
-  assert.doesNotMatch(renderSettings(ctx).textContent, /Receber pacotes do computador/);
+  assert.doesNotMatch(renderSettings(ctx).textContent, /Ligar celular e computador/);
 });
 
 test('caixa postal: token colado no campo do repositório é explicado, não chamado de "inválido"', async () => {
@@ -614,7 +614,7 @@ test('baralho vazio explica de onde vêm os cartões', () => {
 test('baralho: aprovado entra sozinho, pendente é apontado para aprovação', () => {
   const ctx = makeCtx(estadoComBaralho());
   const view = renderBaralho(ctx);
-  assert.equal(ctx.state.deck.cartoes.length, 2, 'reconhecer + produzir do aprovado');
+  assert.equal(ctx.state.deck.cartoes.length, 3, 'reconhecer, ouvir e produzir do aprovado');
   assert.match(view.textContent, /1 cartão\(ões\) aguardando sua aprovação/);
   view.find(byButton('Estudar agora')).click();
   assert.deepEqual(ctx.navigations.at(-1), { view: 'deck', params: { modo: 'estudar' } });

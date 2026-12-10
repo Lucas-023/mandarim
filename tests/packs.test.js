@@ -262,7 +262,7 @@ test('ingerir um pacote acrescenta léxico e põe palavras e frases no baralho c
   assert.ok(state.cardDrafts.every((d) => !d.tags.includes('futebol')), 'futebol de pacote antigo não vira cartão');
   for (const d of state.cardDrafts) {
     const cs = state.deck.cartoes.filter((c) => c.draftId === d.id);
-    assert.equal(cs.length, 2, `${d.front}: reconhecer + produzir`);
+    assert.equal(cs.length, 3, `${d.front}: reconhecer, ouvir e produzir`);
     assert.ok(cs.every((c) => c.estado === 'novo'), 'entram como desconhecidos');
   }
   assert.ok(state.cardDrafts.every((d) => d.needsReview && /gerad/i.test(d.reviewNotes.join(' '))));

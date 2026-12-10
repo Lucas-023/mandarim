@@ -7,9 +7,17 @@ import {
   lerConfigCaixa, gravarConfigCaixa, anotarNaConfig, normalizarRepo, repoSugerido,
   clienteGitHub, testarCaixa, sincronizar,
 } from '../core/caixaPostal.js';
+import { sincronizarProgresso } from '../core/progresso.js';
+import { restoreLexicon } from '../core/packs.js';
+import { guardarCopia } from '../core/recomecar.js';
+import { incorporarCurso, precisaIncorporarCurso } from '../core/curso.js';
+import { sincronizarCartoes, ligarOuvir, precisaLigarOuvir } from '../core/baralho.js';
 import { ingestPack } from '../core/packs.js';
+import { VERSAO_INICIO } from '../core/storage.js';
 import { mascararChave } from '../core/secrets.js';
 
+/** Entre envios do progresso enquanto se estuda (sair do app envia na hora). */
+const INTERVALO_PROGRESSO_MS = 3 * 60 * 1000;
 /** Entre sincronias automáticas (abrir o app, voltar a ele). */
 const INTERVALO_AUTOMATICO_MS = 5 * 60 * 1000;
 let emAndamento = null;
@@ -17,6 +25,37 @@ let emAndamento = null;
 export function caixaConfigurada() {
   const cfg = lerConfigCaixa();
   return Boolean(cfg?.repo && cfg?.token);
+}
+
+/** Aparelho no meio de um exercício ou teste: trocar o estado por baixo perderia a tela. */
+const ocupado = (s) => Boolean(s.activeSession || s.placementInProgress);
+
+/**
+ * Mescla o progresso com o dos outros aparelhos, se o aluno ligou isso aqui.
+ * Só depois da entrada: conta que ainda vai recomeçar não pode ir para a nuvem.
+ */
+async function trocarProgresso(ctx, cliente, cfg) {
+  const { store } = ctx;
+  if (!cfg.progresso || !store || store.mode === 'server' || store.state.demo) return null;
+  if ((store.state.profile.versaoInicio ?? 1) < VERSAO_INICIO || ocupado(store.state)) return null;
+  const r = await sincronizarProgresso(cliente, {
+    lerEstado: () => store.state,
+    aplicar(novo, { substituiu }) {
+      if (ocupado(store.state)) return false;
+      if (substituiu) guardarCopia(store.state);
+      store.state = novo;
+      restoreLexicon(novo);
+      if (precisaIncorporarCurso(novo)) incorporarCurso(novo, { tudoNovo: true });
+      if (precisaLigarOuvir(novo)) ligarOuvir(novo);
+      sincronizarCartoes(novo);
+      store.save();
+      return true;
+    },
+  });
+  anotarNaConfig(r.ok
+    ? { progressoEm: new Date().toISOString(), erroProgresso: null }
+    : { erroProgresso: r.error });
+  return r;
 }
 
 /**
@@ -42,7 +81,9 @@ export async function sincronizarCaixa(ctx, { automatico = false, forcar = false
   emAndamento = (async () => {
     anotarNaConfig({ ultimaTentativa: new Date().toISOString() });
     const cliente = clienteGitHub({ repo: cfg.repo, token: cfg.token });
-    const r = await sincronizar(ctx.state, cliente, { digestsEnviados: cfg.digests || {} });
+    const troca = await trocarProgresso(ctx, cliente, cfg);
+    if (troca && !troca.ok && !automatico) ctx.toast(`Progresso não sincronizou: ${troca.error}`, 'error');
+    const r = await sincronizar(ctx.store?.state || ctx.state, cliente, { digestsEnviados: cfg.digests || {} });
     if (!r.ok) {
       anotarNaConfig({ ultimoErro: r.error });
       if (!automatico) ctx.toast(`Sincronia falhou: ${r.error}`, 'error');
@@ -73,7 +114,10 @@ export async function sincronizarCaixa(ctx, { automatico = false, forcar = false
     if (r.recusados.length && !automatico) {
       ctx.toast(`Pacote de ${r.recusados[0].date} recusado pela validação.`, 'error');
     }
-    if (novos || !automatico) ctx.render();
+    // Cartão aberto na tela não é redesenhado por baixo do dedo.
+    if (novos || troca?.recebeu || !automatico) {
+      if (!troca?.recebeu || ctx.params?.modo !== 'estudar') ctx.render();
+    }
     return r;
   })();
   try {
@@ -96,7 +140,9 @@ let envioPendente = null;
 export function agendarEnvio(obterCtx) {
   if (!caixaConfigurada()) return;
   clearTimeout(envioPendente?.timer);
-  envioPendente = { obterCtx, timer: setTimeout(descarregarEnvio, ESPERA_ENVIO_MS) };
+  const ultimo = Date.parse(lerConfigCaixa()?.progressoEm || '') || 0;
+  const espera = lerConfigCaixa()?.progresso ? Math.max(ESPERA_ENVIO_MS, ultimo + INTERVALO_PROGRESSO_MS - Date.now()) : ESPERA_ENVIO_MS;
+  envioPendente = { obterCtx, timer: setTimeout(descarregarEnvio, Math.min(espera, INTERVALO_PROGRESSO_MS)) };
 }
 
 export function descarregarEnvio() {
@@ -129,6 +175,8 @@ export function cartaoCaixa(ctx) {
     ? h('div', { class: 'hint' },
         h('div', {}, `Repositório: ${cfg.repo} · token ${mascararChave(cfg.token)}`),
         h('div', {}, `Última sincronia: ${quando(cfg.ultimaSincronia)}`),
+        h('div', {}, cfg.progresso ? `Progresso entre aparelhos: ligado (${quando(cfg.progressoEm)})` : 'Progresso entre aparelhos: desligado'),
+        cfg.erroProgresso ? h('div', { class: 'banner banner-error' }, `Progresso: ${cfg.erroProgresso}`) : null,
         cfg.ultimoErro ? h('div', { class: 'banner banner-error' }, `Último problema: ${cfg.ultimoErro}`) : null,
         cfg.erroDoComputador
           ? h('div', { class: 'banner banner-error' },
@@ -137,20 +185,25 @@ export function cartaoCaixa(ctx) {
           : null)
     : h('div', { class: 'hint' }, 'Não configurado neste aparelho.');
 
-  return card('Receber pacotes do computador (plano do Claude)',
+  const campoProgresso = h('input', { type: 'checkbox', checked: Boolean(cfg?.progresso) });
+
+  return card('Ligar celular e computador',
     h('p', { class: 'hint' },
       'O computador gera o pacote do dia pelo seu plano do Claude (sem chave de API e sem custo extra) ' +
       'e o entrega por um repositório PRIVADO do GitHub. Este aparelho envia o pedido e busca o pacote ' +
       'sozinho ao abrir o app, de qualquer lugar com internet.'),
     h('p', { class: 'hint' },
       'O que vai ao GitHub: o mesmo resumo que vai ao modelo (nível, itens errados, temas fracos, palavras ' +
-      'devidas e, se ativado, as lacunas das conversas). Histórico completo, cartões e gravações não saem ' +
-      'do aparelho. O token fica só neste navegador e não entra no arquivo exportado.'),
+      'devidas e, se ativado, as lacunas das conversas). Histórico completo e cartões só saem do aparelho se ' +
+      'você ligar a opção abaixo; gravações nunca saem. O token fica só neste navegador e não entra no arquivo exportado.'),
     status,
     field('Repositório privado', campoRepo,
       'Formato dono/nome, ex.: Lucas-023/mandarim-dados. Precisa ser privado — repositório público é recusado.'),
     field('Token do GitHub', campoToken,
       'Token "fine-grained" com acesso SÓ a este repositório e permissão "Contents: Read and write".'),
+    h('label', { class: 'check' }, campoProgresso, ' Usar o mesmo progresso em todos os meus aparelhos'),
+    h('small', { class: 'hint' }, 'Ligue no celular e no computador, com o mesmo repositório. Envia TODO o seu progresso (cartões, respostas, ' +
+      'conversas registradas e nível) para esse repositório privado. Gravações e chaves não vão.'),
     h('div', { class: 'actions' },
       button('Guardar e testar', async () => {
         const digitado = campoRepo.value;
@@ -170,7 +223,7 @@ export function cartaoCaixa(ctx) {
         ctx.toast('Testando o acesso ao repositório…', 'info');
         const teste = await testarCaixa(clienteGitHub({ repo, token }));
         if (!teste.ok) return ctx.toast(`Não deu: ${teste.error}`, 'error');
-        gravarConfigCaixa({ repo, token });
+        gravarConfigCaixa({ ...(cfg?.repo === repo ? cfg : {}), repo, token, progresso: Boolean(campoProgresso.checked) });
         ctx.toast(`Acesso confirmado a ${teste.nome}. Sincronizando…`, 'success');
         await sincronizarCaixa(ctx);
         ctx.render();

@@ -389,7 +389,7 @@ Uma vez só:
    npm run caixa:timer                                                     # confere a cada 30 min
    loginctl enable-linger $USER     # para o timer rodar mesmo sem você logado
    ```
-4. **No celular**, dentro do app instalado: Configurações → **Receber pacotes do computador** → repositório
+4. **No celular**, dentro do app instalado: Configurações → **Ligar celular e computador** → repositório
    `SEU-USUARIO/mandarim-dados` e o token → *Guardar e testar*. Repositório público é recusado.
 
 Daí em diante: ao abrir o app, o celular busca pacotes novos; e sempre que seus dados mudam (fim de
@@ -426,7 +426,15 @@ os dois aparelhos veem o **mesmo** estado, mas o computador precisa estar ligado
 não funciona, porque o navegador só libera o microfone em HTTPS ou localhost (no arranjo A, com
 HTTPS, a gravação funciona no celular).
 
-### Juntando os dois aparelhos
+### Mesmo progresso no celular e no computador
+
+No computador, abra <https://lucas-023.github.io/mandarim/> no Chrome. Em **cada** aparelho: Mais → **Usar
+no celular e no computador** → repositório privado e token (o do arranjo A2) → marque **Usar o mesmo
+progresso em todos os meus aparelhos** → *Guardar e testar*. Sincroniza ao abrir, durante o estudo e ao
+sair. Isso envia todo o progresso ao seu repositório privado. `npm start` e `npm run vocab` abrem uma
+conta separada, que não entra na sincronia.
+
+### Juntando os dois aparelhos à mão
 
 Se você usa o computador **e** o celular no arranjo A, cada um tem seu histórico. Em Configurações →
 Privacidade e dados → **Juntar dois aparelhos**: exporte o JSON de um lado e carregue no outro. A

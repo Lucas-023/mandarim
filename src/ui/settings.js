@@ -13,6 +13,7 @@ import { lerChaveApi, gravarChaveApi, mascararChave } from '../core/secrets.js';
 import { verificarChave, MODELO_PADRAO } from '../core/llmBrowser.js';
 import { espacoEmDisco, pedirArmazenamentoPersistente } from '../core/idbStore.js';
 import { gerarNoAparelho } from './geracao.js';
+import { anotarNaConfig } from '../core/caixaPostal.js';
 import { cartaoCaixa } from './caixa.js';
 
 export function renderSettings(ctx) {
@@ -38,15 +39,16 @@ export function renderSettings(ctx) {
       button('Recomeçar do zero', () => {
         const guardou = guardarCopia(ctx.store.state);
         if (!confirm(guardou
-          ? 'Recomeçar do zero? Dá para desfazer aqui mesmo, depois.'
+          ? 'Recomeçar do zero? Se a sincronia entre aparelhos estiver ligada, vale para todos. Dá para desfazer aqui mesmo, depois.'
           : 'ATENÇÃO: não consegui guardar uma cópia neste aparelho. Recomeçar mesmo assim, sem poder desfazer?')) return;
-        trocarEstado(recomecar(ctx.store.state), 'Conta zerada. Bom começo!');
+        trocarEstado(recomecar(ctx.store.state, { contaNova: true }), 'Conta zerada. Bom começo!');
       }, { kind: 'danger' }),
       copia
         ? button('Desfazer: voltar ao que era antes', () => {
             if (!confirm('Voltar à conta de antes do recomeço? O que você estudou depois dele será perdido.')) return;
             const antigo = migrate(copia);
             antigo.profile.versaoInicio = VERSAO_INICIO;
+            antigo.conta = new Date().toISOString();
             trocarEstado(antigo, 'Conta anterior de volta.');
           }, { kind: 'ghost' })
         : null)));
@@ -230,7 +232,13 @@ export function renderSettings(ctx) {
   ));
 
   // --- Pacotes vindos do computador (plano do Claude), sem chave no aparelho ---
-  if (ctx.store.mode !== 'server') wrap.append(cartaoCaixa(ctx));
+  if (ctx.store.mode !== 'server') {
+    const aparelhos = cartaoCaixa(ctx);
+    if (ctx.params?.abrir === 'aparelhos') {
+      aparelhos.setAttribute('open', '');
+      wrap.prepend(aparelhos);
+    } else wrap.append(aparelhos);
+  }
 
   // --- Geração no próprio aparelho ---
   const chaveAtual = lerChaveApi();
@@ -462,6 +470,8 @@ export function renderSettings(ctx) {
       }, { kind: 'ghost' }),
       button('Apagar tudo', () => {
         if (!confirm('Apagar perfil, nivelamentos, XP, cartões e histórico? Esta ação não pode ser desfeita.')) return;
+        // Senão a sincronia traria tudo de volta da nuvem na próxima abertura.
+        anotarNaConfig({ progresso: false });
         ctx.store.reset();
         ctx.toast('Todos os dados foram apagados.', 'success');
         ctx.go('onboarding');

@@ -3,6 +3,7 @@
  * Cada tarefa mostra se já foi feita; a primeira por fazer vem destacada.
  */
 import { h, card, bar } from './dom.js';
+import { temVozChinesa } from './audio.js';
 import { dailyGoal, computeStreak, dayKey } from '../core/xp.js';
 import { latestAttempt, progressOf } from '../core/placement.js';
 import { latestPack } from '../core/packs.js';
@@ -29,7 +30,7 @@ export function renderDashboard(ctx) {
   const streak = computeStreak(state);
   const teste = latestAttempt(state);
   const est = estatisticas(state);
-  const f = fila(state);
+  const f = fila(state, { semAudio: !temVozChinesa() });
   const wrap = h('div', { class: 'stack' });
 
   wrap.append(h('div', { class: 'ola' },

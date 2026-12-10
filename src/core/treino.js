@@ -16,7 +16,7 @@ import { garantirBaralho, configBaralho } from './baralho.js';
 import { dayKey } from './xp.js';
 
 const NO_BARALHO = new Set(['approved', 'exported']);
-const DIRECOES = ['reconhecer', 'produzir'];
+const DIRECOES = ['reconhecer', 'ouvir', 'produzir'];
 
 /** Quantos cartões depois o errado volta (perto para fixar, longe para não decorar a posição). */
 export const VOLTA_APOS = 4;
@@ -44,9 +44,10 @@ export function origemDe(rascunho) {
  * @param quais 'todas' | 'hoje' (respondidas hoje no estudo normal) | 'estudadas' | 'dificeis'
  * @param origem 'todas' | 'curso' | 'pacotes' | 'outras'
  * @param licao número da lição do curso, ou null para todas
- * @param direcao 'reconhecer' | 'produzir' | 'misturado'
+ * @param semAudio sem voz em chinês: o misturado não sorteia "ouvir"
+ * @param direcao 'reconhecer' | 'ouvir' | 'produzir' | 'misturado'
  */
-export function montarTreino(state, { quais = 'todas', origem = 'todas', licao = null, direcao = 'misturado', agora = new Date(), aleatorio = Math.random } = {}) {
+export function montarTreino(state, { quais = 'todas', origem = 'todas', licao = null, direcao = 'misturado', semAudio = false, agora = new Date(), aleatorio = Math.random } = {}) {
   const cfg = configBaralho(state);
   const cartoes = (state.deck?.cartoes || []).filter((c) => !c.suspenso);
   const porRascunho = new Map();
@@ -70,7 +71,7 @@ export function montarTreino(state, { quais = 'todas', origem = 'todas', licao =
     if (quais === 'dificeis') return erradas.has(d.id) || cs.some((c) => c.lapsos > 0);
     return true;
   });
-  const ligadas = DIRECOES.filter((m) => cfg.modelos[m]);
+  const ligadas = DIRECOES.filter((m) => cfg.modelos[m] && !(semAudio && m === 'ouvir'));
   const sortear = () => (ligadas.length ? ligadas[Math.floor(aleatorio() * ligadas.length)] : 'reconhecer');
   const fila = rascunhos.map((d) => ({
     draftId: d.id,

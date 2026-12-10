@@ -15,6 +15,7 @@
  *  - Agendamento: por item, fica o registro revisado mais recentemente.
  *  - Baralho: respostas por união; cada cartão fica com a versão respondida
  *    por último; cartões de rascunho duplicado passam para o que ficou.
+ *  - Mesmo cartão editado, excluído ou suspenso num dos lados: vale a mudança mais recente.
  *  - Campos que não são lista (perfil, configurações, plano): fica o do estado
  *    alterado por último, pelo `updatedAt`.
  *  - Sessão em andamento: fica a mais recente.
@@ -51,6 +52,20 @@ function ordenarPorData(lista, campo = 'at') {
 /**
  * @returns {{state: object, relatorio: object}}
  */
+/** Entre duas versões do mesmo rascunho, a mexida por último (`updatedAt`); sem data, a primeira. */
+function rascunhosMaisRecentes(a = [], b = []) {
+  const mapa = new Map(a.map((d) => [d.id, d]));
+  for (const d of b) {
+    const atual = mapa.get(d.id);
+    if (!atual || String(d.updatedAt || '') > String(atual.updatedAt || '')) mapa.set(d.id, d);
+  }
+  return [...mapa.values()];
+}
+
+const maiorTexto = (x, y) => (String(x || '') >= String(y || '') ? x : y) || null;
+/** Quando o cartão mudou pela última vez: resposta, suspensão, "esquecer" ou desfazer. */
+const mudouEm = (c) => maiorTexto(c.ultimaRevisao, c.alteradoEm) || '';
+
 export function mergeStates(aBruto, bBruto) {
   const a = migrate(aBruto);
   const b = migrate(bBruto);
@@ -82,6 +97,8 @@ export function mergeStates(aBruto, bBruto) {
     resultado[campo] = campo === 'packs' ? ordenarPorData(lista, 'ingestedAt') : ordenarPorData(lista);
     relatorio.adicionados[campo] = novos;
   }
+
+  resultado.cardDrafts = ordenarPorData(rascunhosMaisRecentes(a.cardDrafts, b.cardDrafts));
 
   // Cartões: um por frente, mantendo o mais avançado.
   const porFrente = new Map();
@@ -143,7 +160,7 @@ export function mergeStates(aBruto, bBruto) {
       if (!atual) {
         cartoes.set(c.id, c);
         if (estado === b) cartoesNovos += 1;
-      } else if (String(c.ultimaRevisao || '') > String(atual.ultimaRevisao || '')) {
+      } else if (mudouEm(c) > mudouEm(atual)) {
         cartoes.set(c.id, c);
       }
     }
@@ -154,6 +171,7 @@ export function mergeStates(aBruto, bBruto) {
     // O retrato para desfazer só vale no aparelho onde a resposta foi dada.
     registro: ordenarPorData(registro.lista).map(({ anterior, agendaAnterior, ...r }) => r),
     config: recente.deck?.config || antigo.deck?.config || {},
+    ...(a.deck?.ouvirLigado || b.deck?.ouvirLigado ? { ouvirLigado: true } : {}),
     // Palavras do curso já incorporadas (ver curso.js): união, para uma excluída não voltar.
     ...(a.deck?.cursoIncluido || b.deck?.cursoIncluido
       ? { cursoIncluido: [...new Set([...(a.deck?.cursoIncluido || []), ...(b.deck?.cursoIncluido || [])])] }
@@ -196,6 +214,10 @@ export function mergeStates(aBruto, bBruto) {
 
   resultado.createdAt = [a.createdAt, b.createdAt].filter(Boolean).sort()[0] || recente.createdAt;
   resultado.updatedAt = new Date().toISOString();
+  for (const campo of ['conta', 'recomecadoEm']) {
+    const v = maiorTexto(a[campo], b[campo]);
+    if (v) resultado[campo] = v;
+  }
   resultado.demo = Boolean(a.demo && b.demo);
   // Campos escalares vêm do estado alterado por último; registramos qual foi.
   for (const campo of ['profile', 'settings', 'plan', 'workspace', 'ankiStats']) {

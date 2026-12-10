@@ -24,6 +24,7 @@ function rascunho(id, front, extra = {}) {
 
 function estadoCom(...rascunhos) {
   const s = emptyState();
+  s.deck.config = { modelos: { ouvir: false } };
   s.cardDrafts.push(...rascunhos);
   sincronizarCartoes(s, { agora: INICIO });
   return s;
@@ -234,13 +235,13 @@ test('fila respeita o limite de novos por dia e não mostra irmãos no mesmo dia
 
 test('aprendizado vencido vem antes; o que vence em até 20 min é adiantado; depois disso, espera', () => {
   const s = estadoCom(rascunho('a', '踢球'));
-  salvarConfig(s, { novosPorDia: 1, modelos: { produzir: false } });
+  salvarConfig(s, { novosPorDia: 1, modelos: { produzir: false, ouvir: false } });
   responder(s, 'a:reconhecer', 3, { agora: INICIO }); // próximo passo em 10 min
   assert.equal(fila(s, { agora: minutos(INICIO, 1) }).proximo?.id, 'a:reconhecer', 'adiantado: nada mais a fazer');
 
   salvarConfig(s, { passos: [1, 60] });
   const s2 = estadoCom(rascunho('b', '传球'));
-  salvarConfig(s2, { passos: [1, 60], novosPorDia: 1, modelos: { produzir: false } });
+  salvarConfig(s2, { passos: [1, 60], novosPorDia: 1, modelos: { produzir: false, ouvir: false } });
   responder(s2, 'b:reconhecer', 3, { agora: INICIO });
   const f = fila(s2, { agora: minutos(INICIO, 1) });
   assert.equal(f.proximo, null);
@@ -308,7 +309,8 @@ test('desfazer restaura o cartão, o registro e o agendador do pacote', () => {
   const cartaoAntes = { ...s.deck.cartoes.find((c) => c.id === 'a:reconhecer') };
   responder(s, 'a:reconhecer', 1, { agora: INICIO });
   assert.ok(desfazer(s));
-  assert.deepEqual(s.deck.cartoes.find((c) => c.id === 'a:reconhecer'), cartaoAntes);
+  const { alteradoEm, ...cartaoDepois } = s.deck.cartoes.find((c) => c.id === 'a:reconhecer');
+  assert.deepEqual(cartaoDepois, cartaoAntes);
   assert.deepEqual(getItem(s, '踢球'), itemAntes);
   assert.equal(s.deck.registro.length, 0);
   assert.equal(desfazer(s), null, 'nada mais para desfazer');
@@ -316,7 +318,7 @@ test('desfazer restaura o cartão, o registro e o agendador do pacote', () => {
 
 test('estatísticas: retenção só conta revisões de cartões formados', () => {
   const s = estadoCom(rascunho('a', '踢球'), rascunho('b', '传球'));
-  salvarConfig(s, { modelos: { produzir: false } });
+  salvarConfig(s, { modelos: { produzir: false, ouvir: false } });
   responder(s, 'a:reconhecer', 4, { agora: INICIO });
   responder(s, 'b:reconhecer', 4, { agora: INICIO });
   assert.equal(estatisticas(s, { agora: INICIO }).retencaoPeriodo, null);
