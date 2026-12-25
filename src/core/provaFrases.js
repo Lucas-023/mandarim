@@ -13,6 +13,11 @@ const MAIOR = Math.max(...LER.map((p) => p.hanzi.length));
 const ehHanzi = (c) => /[\u4e00-\u9fff]/.test(c);
 /** Juntas dizem outra coisa: ter visto as partes não basta. */
 const OPACAS = new Set(['东西', '买东西', '大家', '一下', '一下儿', '有时候']);
+/** Trocáveis entre si: sem a tradução na tela, os dois caberiam na lacuna (他们/她们, 几点/九点). */
+const TROCAVEIS = [
+  '你您我他她它咱', '一二三四五六七八九十两几百千万半每多这那哪', '早晚上下中前后今明昨每', '吃喝', '买卖', '开关', '来去回',
+  '有没不还', '看听说读写', '大小老', '男女', '爸妈哥弟姐妹', '东南西北左右前后里外上下旁',
+];
 const INTERVALOS = [0, 1, 2, 3, 4];
 
 /** Divide pela menor quantidade de sobras e, no empate, de palavras (写|作业, não 写作|业). */
@@ -54,8 +59,16 @@ export function liberadas(estado) {
   return TODAS_FRASES.filter((f) => f.partes.every(legivel));
 }
 
+const ehUnico = (zh, ch) => zh.split(ch).length === 2;
+/** Lacuna só dentro de palavra de 2+ caracteres: é a palavra que decide a resposta, já que a tradução não aparece. */
+const lacunas = (f) => f.partes.flatMap((x, i) => (x.palavra && x.hz.length > 1 ? [...x.hz].map((ch, j) => ({ ch, i, j, hz: x.hz })) : []))
+  // Caractere que já aparece em outro ponto da frase se entregaria.
+  .filter((a) => ehUnico(f.zh, a.ch));
+const tambemCabe = (a, c) => POR_HANZI.has(a.hz.slice(0, a.j) + c + a.hz.slice(a.j + 1))
+  || TROCAVEIS.some((g) => g.includes(a.ch) && g.includes(c));
+
 /** Uma rodada: as marcadas para hoje, depois as nunca lidas (inéditas antes), depois as mais antigas. */
-export function rodada(estado, hoje, n = 10, aleatorio = Math.random) {
+export function rodada(estado, hoje, n = 10, aleatorio = Math.random, tipo = 'frases') {
   const reg = estado.frases || {};
   const grupo = (f) => {
     const r = reg[f.zh];
@@ -63,7 +76,7 @@ export function rodada(estado, hoje, n = 10, aleatorio = Math.random) {
     if (!r) return f.inedita ? 1 : 2;
     return r.ultimo === hoje ? 4 : 3;
   };
-  const lista = sortear(liberadas(estado), Infinity, aleatorio);
+  const lista = sortear(liberadas(estado).filter((f) => tipo !== 'lacuna' || lacunas(f).length), Infinity, aleatorio);
   return lista.sort((a, b) => grupo(a) - grupo(b)
     || String(reg[a.zh]?.ultimo || '').localeCompare(String(reg[b.zh]?.ultimo || ''))).slice(0, n).map((f) => f.zh);
 }
@@ -83,14 +96,14 @@ export function responderFrase(estado, zh, certo, travou, hoje) {
 export function questao(estado, zh, aleatorio = Math.random) {
   const f = fraseDe(zh);
   const conhecidos = new Set(Object.keys(estado.cartoes).filter((id) => id.startsWith('ler:')).flatMap((id) => [...id.slice(4)]));
-  // Caractere que já aparece em outro ponto da frase se entregaria.
-  const alvos = f.partes.flatMap((x, i) => (x.palavra ? [...x.hz].map((ch, j) => ({ ch, i, j, hz: x.hz })) : []))
-    .filter((a) => [...zh].filter((c) => c === a.ch).length === 1)
-    .map((a) => ({ ...a, op: parecidos(a.ch, { pool: [...conhecidos].filter((c) => !zh.includes(c)), aleatorio }) }));
+  const alvos = lacunas(f).map((a) => {
+    const pool = [...conhecidos].filter((c) => !zh.includes(c) && !tambemCabe(a, c));
+    return { ...a, pool, op: parecidos(a.ch, { pool, aleatorio }) };
+  });
   if (!alvos.length) return null;
   const maximo = Math.max(...alvos.map((a) => a.op.length));
   const alvo = sortear(alvos.filter((a) => a.op.length === maximo), 1, aleatorio)[0];
-  const outros = sortear([...conhecidos].filter((c) => !zh.includes(c) && !alvo.op.includes(c)), 3 - alvo.op.length, aleatorio);
+  const outros = sortear(alvo.pool.filter((c) => !alvo.op.includes(c)), 3 - alvo.op.length, aleatorio);
   return { zh, ch: alvo.ch, hz: alvo.hz, i: alvo.i, j: alvo.j, opcoes: sortear([alvo.ch, ...alvo.op, ...outros], 4, aleatorio) };
 }
 

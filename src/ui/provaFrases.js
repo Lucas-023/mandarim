@@ -7,7 +7,7 @@ import { LER } from '../core/prova.js';
 const ouvir = (zh) => playAudio(zh, { rate: 0.8 });
 
 export function abrirFrases(ctx, tipo) {
-  const lista = rodada(ctx.estado, ctx.hoje(), 10);
+  const lista = rodada(ctx.estado, ctx.hoje(), 10, Math.random, tipo);
   ctx.sessao = { tipo, lista, total: lista.length, certas: 0, virado: false, travou: new Set(), questao: null, escolha: null, antes: null };
   ctx.render();
 }
@@ -140,13 +140,13 @@ function lacuna(root, ctx) {
     return h('li', {}, h('span', { class: 'mono-zh frase-nota' }, ch), ` ${p.hanzi === ch ? '' : `em ${p.hanzi}: `}${p.pinyin}, ${p.pt}`);
   };
   moldura(root, ctx, h('section', { class: 'card prova-cartao' },
-    h('div', { class: 'prova-frente' }, h('div', { class: 'frase-zh mono-zh' }, s.escolha ? f.zh : comLacuna), h('div', { class: 'frase-pt' }, f.pt)),
+    h('div', { class: 'prova-frente' }, h('div', { class: 'frase-zh mono-zh' }, s.escolha ? f.zh : comLacuna)),
     h('div', { class: 'hanzi-opcoes' }, ...q.opcoes.map((ch, i) => h('button', {
       class: `option hanzi-opcao mono-zh${s.escolha && ch === q.ch ? ' hanzi-certo' : ''}${s.escolha === ch && !certo ? ' hanzi-errado' : ''}`,
       disabled: Boolean(s.escolha), onClick: () => escolher(ctx, ch),
     }, h('span', { class: 'option-key' }, i + 1), ch))),
     s.escolha ? h('div', { class: 'prova-verso' }, h('strong', {}, certo ? 'Certo ✓' : `Era ${q.ch}, não ${s.escolha}. Compare os dois:`),
-      certo ? null : h('ul', { class: 'frase-comparar' }, nota(q.ch), nota(s.escolha)), palavras(f)) : null,
+      certo ? null : h('ul', { class: 'frase-comparar' }, nota(q.ch), nota(s.escolha)), h('div', { class: 'frase-pt' }, f.pt), palavras(f)) : null,
     s.escolha ? button('Seguir', () => seguir(ctx, certo), { title: 'Espaço' }) : null));
 }
 

@@ -55,6 +55,11 @@ test('questão: 4 opções diferentes, uma certa, e nenhuma outra já está na f
     if (!q) continue;
     assert.equal(new Set(q.opcoes).size, 4, f.zh);
     assert.deepEqual(q.opcoes.filter((c) => f.zh.includes(c)), [q.ch], f.zh);
+    assert.ok(q.hz.length > 1, f.zh);
+    for (const c of q.opcoes) {
+      if (c !== q.ch) assert.ok(!LER.some((p) => p.hanzi === q.hz.slice(0, q.j) + c + q.hz.slice(q.j + 1)), `${c} também cabe em ${q.hz}`);
+    }
+    if ('他她你您我'.includes(q.ch)) assert.equal(q.opcoes.filter((c) => '他她你您我'.includes(c)).length, 1, f.zh);
   }
 });
 
@@ -82,8 +87,11 @@ test('tela: marcar a que travou, desfazer, e escolher o caractere', () => {
   for (let i = 0; i < 10; i += 1) {
     const q = ctx.sessao.questao;
     assert.match(root.textContent, /＿/);
+    const { pt } = TODAS_FRASES.find((f) => f.zh === q.zh);
+    assert.ok(!root.textContent.includes(pt), 'tradução só depois da resposta');
     k(String(q.opcoes.indexOf(q.ch) + 1));
     assert.match(root.textContent, /Certo ✓/);
+    assert.ok(root.textContent.includes(pt));
     k(' ');
   }
   assert.ok(root.find(byButton('Mais 10')));

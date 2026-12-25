@@ -714,7 +714,8 @@ em outra branch e deixar só a parte nova. Ele escreve no **papel**; a tela most
 - **Errar na escrita abre "Fixar antes de seguir"** (peças, traços animados, cobrir e escrever) e a palavra volta 8 respostas depois.
 - **Progresso em `data/prova.json`** (rota `/api/prova`, backup diário), separado de `data/state.json`, que esta tela não toca.
 - **Frases** (`provaFrases.js`, pedido dele: "nas provas vêm várias palavras juntas"): "Ler frases" (clica na palavra que travou e
-  ela volta hoje em Ler) e "Qual é o certo?" (lacuna com 4 parecidos, via `parecidos`). Só libera frase com palavras já vistas em
+  ela volta hoje em Ler) e "Qual é o certo?" (lacuna com 4 parecidos, via `parecidos`; a tradução só
+  aparece depois da resposta, a pedido dele, e por isso a lacuna cai só em palavra de 2+ caracteres, sem opção que também caberia). Só libera frase com palavras já vistas em
   Ler; `OPACAS` barra as que enganam (东西 não é 东 + 西). São 383: 90 inéditas e maiores (`frasesLeitura.js`, escritas por modelo),
   que não aparecem no verso dos cartões, mais as de `frasesCurso.js` com 7+ caracteres. Progresso em `estado.frases`.
 - `npm run anki` gera os mesmos dois baralhos para o Anki. Usar os dois ao mesmo tempo dobra a revisão.
