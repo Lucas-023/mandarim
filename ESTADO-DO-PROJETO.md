@@ -5,7 +5,7 @@
 > Leia este arquivo antes de mexer em qualquer coisa. `CLAUDE.md` é a especificação original
 > (o "contrato"); `README.md` é o manual de uso; este arquivo é o histórico de decisões.
 >
-> Última atualização: 2026-12-25. Testes: **373 passando** (`npm test`).
+> Última atualização: 2026-12-25. Testes: **375 passando** (`npm test`).
 
 > **ATÉ 2027-01-11 O APP É OUTRO:** `index.html` carrega `src/prova.js`, uma tela só de ler e escrever
 > o vocabulário do curso (§3.35). O app completo está na branch **`app-completo`** (commit `83216d0`).
@@ -36,7 +36,7 @@ Conteúdo:       620 entradas no léxico base (122 à mão + 498 do curso) · 59
 ```bash
 npm start                      # servidor local (recomendado no PC): http://127.0.0.1:8000
 HOST=0.0.0.0 npm start         # + acessível pelo celular na mesma Wi-Fi (exige chave)
-npm test                       # 373 testes, ~4s, sem rede
+npm test                       # 375 testes, ~4s, sem rede
 npm run csv                    # grava vocabulario-curso.csv com as palavras das lições
 npm run anki                   # grava anki/ler.txt e anki/escrever.txt para importar no Anki
 npm run generate               # gera o pacote do dia (backend claude-code)
@@ -153,7 +153,7 @@ tools/caixaPostal.js    atende a caixa postal: pedido do celular → claude -p �
 tools/backends/         claude-code (padrão, testado), api (SDK oficial, NÃO testado), mock
 scripts/                timer systemd, semear demonstração, montar publicação, gerar componentes e palavras reais
 .github/workflows/      publicação automática no GitHub Pages
-tests/                  26 arquivos, 373 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
+tests/                  26 arquivos, 375 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
 data/                   SEUS DADOS (fora do git): state.json, packs/, media/, outbox/, backups/
 ```
 
@@ -709,6 +709,8 @@ em outra branch e deixar só a parte nova. Ele escreve no **papel**; a tela most
   respostas no 1º dia e pico de uns 480 em 04/01. A primeira versão (novas até 07/01, intervalos até 7 dias) deixava as
   últimas palavras com 2 ou 3 contatos; ele reclamou, com razão. `ajustarAgenda` adianta o que já estava marcado.
 - **"Treinar de novo"**: repete o já visto sem limite. Acertar não muda a agenda; errar conta como erro.
+  Em Ler há "Muito fácil" (tecla 3; no treino, vale até antes de conferir): `cartao.facil` tira a palavra dos 3 a 5 treinos
+  seguintes (`estado.treinos` conta), sem mexer na revisão marcada. "Acertei" no treino ou errar em qualquer lugar tira a marca.
 - **HTTP 401 ao gravar**: aba aberta antes de o servidor subir com `HOST=0.0.0.0` fica sem a chave. O progresso fica no
   localStorage daquela origem; abrir a MESMA origem com `?key=` recupera, e ao carregar o app envia ao arquivo o que faltou.
 - **Errar na escrita abre "Fixar antes de seguir"** (peças, traços animados, cobrir e escrever) e a palavra volta 8 respostas depois.

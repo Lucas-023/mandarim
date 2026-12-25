@@ -9,6 +9,7 @@ import { installDom, byButton, byButtonLike } from './helpers/dom-shim.js';
 import {
   LER, ESCREVER, RETA_FINAL, estadoVazio, metaNovas, adiantar, fila, proximo, responder, desfazer, resumo,
   calendario, ajustarAgenda, treinar, errosDeHoje, escreviveis, corrigirDitado, firme,
+  marcarFacil, contarTreino, faceis,
 } from '../src/core/prova.js';
 import { TRACOS } from '../src/core/content/tracos.js';
 import { carregar, gravador, CHAVE } from '../src/core/provaDados.js';
@@ -191,4 +192,61 @@ test('servidor grava prova.json sem criar nem mexer em state.json', async () => 
     proc.kill('SIGKILL');
     await fs.rm(dir, { recursive: true, force: true });
   }
+});
+
+test('muito fácil: fica fora de 3 a 5 treinos, sem mudar a revisão marcada; errar tira a marca', () => {
+  const e = estadoVazio();
+  const ids = LER.slice(0, 40).map((p) => `ler:${p.hanzi}`);
+  for (const id of ids) responder(e, id, true, D);
+  const vence = e.cartoes[ids[0]].vence;
+  contarTreino(e);
+  for (const id of ids) marcarFacil(e, id);
+  assert.equal(e.cartoes[ids[0]].vence, vence);
+  assert.deepEqual(faceis(e, 'ler'), { marcadas: 40, fora: 40 });
+  const fora = new Map(ids.map((id) => [id, 0]));
+  for (let i = 0; i < 6; i += 1) {
+    const lista = treinar(e, 'ler', D);
+    for (const id of ids) if (!lista.includes(id)) fora.set(id, fora.get(id) + 1);
+    contarTreino(e);
+  }
+  assert.deepEqual([...new Set(fora.values())].sort(), [3, 4, 5]);
+  marcarFacil(e, ids[0]);
+  responder(e, ids[0], false, D);
+  assert.ok(treinar(e, 'ler', D).includes(ids[0]));
+});
+
+test('tela: muito fácil no treino pula sem virar, desfaz, e some do treino seguinte', () => {
+  const root = document.createElement('main');
+  const ctx = { estado: estadoVazio(), sessao: null, tracos: {}, hoje: () => D, salvar() {}, render: () => renderProva(root, ctx) };
+  const k = (key) => tecla(ctx, { key, preventDefault() {} });
+  const [a, b] = LER.map((p) => `ler:${p.hanzi}`);
+  responder(ctx.estado, a, true, D);
+  responder(ctx.estado, b, true, D);
+  const antes = structuredClone(ctx.estado.cartoes);
+  ctx.render();
+  const abrir = () => root.find(byButton('Treinar de novo')).click();
+  abrir();
+  const id = ctx.sessao.atual;
+  k('3');
+  assert.ok(ctx.estado.cartoes[id].facil);
+  assert.equal(ctx.estado.cartoes[id].vence, antes[id].vence);
+  k('z');
+  assert.deepEqual(ctx.estado.cartoes, antes);
+  assert.equal(ctx.sessao.atual, id);
+  k(' ');
+  root.find(byButtonLike('Muito fácil')).click();
+  k('Escape');
+  assert.match(root.textContent, /1 muito fácil fica fora do próximo treino/);
+  abrir();
+  assert.deepEqual(ctx.sessao.treino, [a, b].filter((x) => x !== id));
+  k('Escape');
+  // Na revisão do dia ele só aparece depois de conferir.
+  ctx.sessao = { tipo: 'cartoes', modo: 'ler', virado: false, praticar: null, voltas: [] };
+  ctx.render();
+  const nova = ctx.sessao.atual;
+  k('3');
+  assert.equal(ctx.estado.cartoes[nova], undefined);
+  k(' ');
+  k('3');
+  assert.ok(ctx.estado.cartoes[nova].facil && ctx.estado.cartoes[nova].certos === 1);
 });

@@ -424,9 +424,11 @@ body.sem-abas .nav { display: none; }
 .prova-pinyin { font-size: 1.25rem; color: var(--text-dim); }
 .prova-frase { font-size: 1.15rem; }
 .prova-notas { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.prova-notas.tres { grid-template-columns: 1fr 1fr 1fr; }
 .prova-notas .btn { display: flex; flex-direction: column; align-items: center; color: #fff; border: none; }
 .prova-errei { background: #b83a36; }
 .prova-acertei { background: #237a52; }
+.prova-facil { background: #2f62a8; }
 .prova-tracos { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; text-align: center; }
 .traco-caixa { display: block; width: 8rem; height: 8rem; padding: 0; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
 .traco-caixa svg { display: block; width: 100%; height: 100%; }

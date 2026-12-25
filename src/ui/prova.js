@@ -10,6 +10,7 @@ import { pecas } from '../core/hanzi.js';
 import {
   DIA_FINAL, FIM_NOVAS, diasEntre, metaNovas, adiantar, fila, proximo, responder, desfazer, resumo,
   calendario, maisErradas, errosDeHoje, escreviveis, sortear, corrigirDitado, palavraDe, treinar,
+  marcarFacil, contarTreino, faceis,
 } from '../core/prova.js';
 
 const NOMES = { escrever: 'Escrever', ler: 'Ler' };
@@ -57,6 +58,7 @@ function blocoModo(ctx, modo, hoje) {
   const r = resumo(estado, modo);
   const revisar = f.revisoes.length + f.refazer.length;
   const meta = metaNovas(estado, modo, hoje);
+  const { fora } = faceis(estado, modo);
   return card(NOMES[modo],
     h('p', { class: 'hint' }, modo === 'escrever'
       ? 'Veja o português e o pinyin, escreva no caderno e só então confira.'
@@ -72,6 +74,7 @@ function blocoModo(ctx, modo, hoje) {
     r.vistas ? button('Treinar de novo', () => ir(ctx, {
       tipo: 'cartoes', modo, virado: false, praticar: null, voltas: [], treino: treinar(estado, modo, hoje),
     }), { kind: 'secondary', title: 'Repete o que você já viu, quantas vezes quiser' }) : null,
+    r.vistas && fora ? h('p', { class: 'hint' }, `${plural(fora, 'muito fácil fica', 'muito fáceis ficam')} fora do próximo treino.`) : null,
     bar((r.vistas / r.total) * 100),
     h('p', { class: 'hint', title: 'Firme: acertou de primeira em dois dias diferentes, sem errar no meio' },
       `${r.vistas} de ${r.total} vistas · ${plural(r.firmes, 'firme', 'firmes')}`));
@@ -112,12 +115,20 @@ function blocoCalendario(estado, hoje) {
 
 const falar = (p) => playAudio(p.hanzi, { rate: 0.85 });
 
-function avaliar(ctx, id, certo) {
+function avaliar(ctx, id, certo, facil = false) {
   const s = ctx.sessao;
-  if (s.treino) s.treino.shift();
+  if (s.treino) {
+    if (!s.contado && s.modo === 'ler') contarTreino(ctx.estado);
+    s.contado = true;
+    s.treino.shift();
+  }
   // No treino livre, acertar não adia a revisão marcada; errar conta como erro.
-  if (s.treino && certo) s.voltas.push({ id, soTreino: true });
-  else s.voltas.push(responder(ctx.estado, id, certo, ctx.hoje()));
+  if (s.treino && certo) {
+    s.voltas.push({ id, soTreino: true, cartao: { ...ctx.estado.cartoes[id] } });
+    // "Acertei" numa marcada: não era tão fácil assim, volta a todos os treinos.
+    delete ctx.estado.cartoes[id].facil;
+  } else s.voltas.push(responder(ctx.estado, id, certo, ctx.hoje()));
+  if (facil) marcarFacil(ctx.estado, id);
   if (s.treino && !certo) s.treino.splice(8, 0, id);
   s.virado = false;
   // Escrita errada: copiar e cobrir na hora, antes de seguir.
@@ -130,7 +141,8 @@ function voltarUma(ctx) {
   const s = ctx.sessao;
   const v = s?.voltas?.pop();
   if (!v) return;
-  if (!v.soTreino) desfazer(ctx.estado, v);
+  if (v.soTreino) ctx.estado.cartoes[v.id] = v.cartao;
+  else desfazer(ctx.estado, v);
   if (s.treino) {
     if (!v.soTreino) s.treino.splice(s.treino.indexOf(v.id), 1);
     s.treino.unshift(v.id);
@@ -167,6 +179,9 @@ function topo(ctx, texto) {
     button('Desfazer', () => voltarUma(ctx), { kind: 'ghost', disabled: !s.voltas?.length, title: 'Tecla Z' }));
 }
 
+/** No treino de leitura, a que ele sabe com certeza sai sem nem conferir. */
+const podePular = (s) => Boolean(s.treino) && s.modo === 'ler' && !s.virado;
+
 function cartao(root, ctx) {
   const s = ctx.sessao;
   const hoje = ctx.hoje();
@@ -194,15 +209,19 @@ function cartao(root, ctx) {
   root.append(h('div', { class: 'stack' },
     topo(ctx, `${s.treino ? 'Treino livre' : NOMES[s.modo]} · ${plural(restam, 'restante', 'restantes')}`),
     h('section', { class: 'card prova-cartao' },
-      h('div', { class: 'row between' }, badge(`Lição ${p.licao}`), nova ? badge('nova', 'warn') : null),
+      h('div', { class: 'row between' }, badge(`Lição ${p.licao}`), nova ? badge('nova', 'warn') : null,
+        s.treino && ctx.estado.cartoes[id].facil != null ? badge('muito fácil') : null),
       h('div', { class: 'prova-frente' }, ...frente),
       s.virado ? h('div', { class: 'prova-verso' }, ...verso) : null,
       canSpeak() && (escrita || s.virado) ? button('🔊 Ouvir', () => falar(p), { kind: 'ghost', title: 'Tecla A' }) : null,
       s.virado
-        ? h('div', { class: 'prova-notas' },
+        ? h('div', { class: `prova-notas${escrita ? '' : ' tres'}` },
           h('button', { class: 'btn prova-errei', onClick: () => avaliar(ctx, id, false) }, 'Errei', h('small', {}, 'tecla 1')),
-          h('button', { class: 'btn prova-acertei', onClick: () => avaliar(ctx, id, true) }, 'Acertei', h('small', {}, 'tecla 2')))
-        : button(escrita ? 'Já escrevi, conferir' : 'Já falei, conferir', () => virar(ctx, id), { title: 'Espaço' })),
+          h('button', { class: 'btn prova-acertei', onClick: () => avaliar(ctx, id, true) }, 'Acertei', h('small', {}, 'tecla 2')),
+          escrita ? null : h('button', { class: 'btn prova-facil', title: 'Aparece só de vez em quando no Treinar de novo', onClick: () => avaliar(ctx, id, true, true) },
+            'Muito fácil', h('small', {}, 'tecla 3')))
+        : button(escrita ? 'Já escrevi, conferir' : 'Já falei, conferir', () => virar(ctx, id), { title: 'Espaço' }),
+      podePular(s) ? button('Muito fácil, pular', () => avaliar(ctx, id, true, true), { kind: 'secondary', title: 'Tecla 3' }) : null),
     h('p', { class: 'hint' }, escrita
       ? 'Só vale "Acertei" se saiu completo e sem espiar. Não sabe? Tente uns 10 segundos e confira.'
       : 'Só vale "Acertei" se o som, com o tom, e o significado estavam certos.')));
@@ -269,5 +288,6 @@ export function tecla(ctx, ev) {
     return ev.preventDefault();
   }
   if (k === 'a' && (s.modo === 'escrever' || s.virado)) return usar(() => falar(palavraDe(id)));
+  if (k === '3' && s.modo === 'ler' && (s.virado || podePular(s))) return usar(() => avaliar(ctx, id, true, true));
   if (s.virado && (k === '1' || k === '2')) return usar(() => avaliar(ctx, id, k === '2'));
 }

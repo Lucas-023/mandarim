@@ -119,6 +119,7 @@ export function responder(estado, id, certo, hoje) {
     c.vence = vencimento(id, c.nivel, hoje);
   } else {
     c.nivel = 0;
+    delete c.facil;
     c.erros += 1;
     c.seguidos = 0;
     c.erradoEm = hoje;
@@ -152,10 +153,30 @@ export function ajustarAgenda(estado) {
   return mudou;
 }
 
-/** Treino livre: tudo o que já foi visto, as de hoje e as mais fracas primeiro. */
+/**
+ * "Muito fácil": fica fora dos próximos 3 a 5 treinos (varia por palavra, para não voltarem todas juntas).
+ * Só vale para o treino livre; a revisão marcada não muda. Errar tira a marca.
+ */
+export function marcarFacil(estado, id) {
+  estado.cartoes[id] = { ...estado.cartoes[id], facil: (estado.treinos || 0) + 4 + (hash(id) % 3) };
+}
+
+/** Chamado na primeira resposta de cada treino de Ler: abrir e sair não conta como treino feito. */
+export function contarTreino(estado) {
+  estado.treinos = (estado.treinos || 0) + 1;
+}
+
+/** Quantas estão marcadas e quantas ficam fora do próximo treino. */
+export function faceis(estado, modo) {
+  const marcadas = doModo(estado, modo).filter(([, c]) => c.facil != null);
+  return { marcadas: marcadas.length, fora: marcadas.filter(([, c]) => foraDoTreino(estado, c)).length };
+}
+const foraDoTreino = (estado, c) => c.facil != null && c.facil > (estado.treinos || 0) + 1;
+
+/** Treino livre: o que já foi visto, menos as muito fáceis em descanso; as de hoje e as mais fracas primeiro. */
 export function treinar(estado, modo, hoje) {
   const peso = (c) => (c.visto === hoje || c.erradoEm === hoje ? 0 : 1 + c.seguidos);
-  return sortear(doModo(estado, modo), Infinity).sort((a, b) => peso(a[1]) - peso(b[1])).map(([id]) => id);
+  return sortear(doModo(estado, modo).filter(([, c]) => !foraDoTreino(estado, c)), Infinity).sort((a, b) => peso(a[1]) - peso(b[1])).map(([id]) => id);
 }
 
 /** Firme = acertou de primeira em dois dias diferentes, sem errar no meio. */
