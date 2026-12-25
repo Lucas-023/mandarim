@@ -1,6 +1,7 @@
 /** Entrada do app até 11/01/2027. O app completo entra por src/app.js (branch app-completo). */
 import { h, clear } from './ui/dom.js';
 import { dayKey } from './core/xp.js';
+import { ajustarAgenda } from './core/prova.js';
 import { carregar, gravador } from './core/provaDados.js';
 import { renderProva, tecla } from './ui/prova.js';
 
@@ -10,7 +11,7 @@ function avisar(texto) {
   if (texto) banners.append(h('p', { class: 'banner banner-error' }, texto));
 }
 
-const { estado, servidor, aviso } = await carregar();
+const { estado, servidor, aviso, enviar } = await carregar();
 const ctx = {
   estado,
   sessao: null,
@@ -21,6 +22,7 @@ const ctx = {
 };
 const gravar = gravador({ servidor, avisar });
 avisar(aviso);
+if (ajustarAgenda(estado) || enviar) gravar(estado);
 document.addEventListener('keydown', (ev) => tecla(ctx, ev));
 // Aba deixada aberta de um dia para o outro: o início precisa mostrar o dia novo.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !ctx.sessao) ctx.render(); });

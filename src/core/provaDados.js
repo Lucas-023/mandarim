@@ -26,7 +26,9 @@ export async function carregar({ buscar = fetch, local = localStorage } = {}) {
     aviso = `Não li o arquivo de progresso (${err.message}). Usando a cópia deste navegador.`;
   }
   const maisNovo = [guardado, doArquivo].filter(Boolean).sort((a, b) => String(b.salvoEm).localeCompare(String(a.salvoEm)))[0];
-  return { estado: maisNovo || estadoVazio(), servidor, aviso };
+  // O navegador pode ter estudo que o arquivo não recebeu (servidor parado, chave faltando).
+  const enviar = servidor && Boolean(guardado) && maisNovo === guardado && guardado.salvoEm !== doArquivo?.salvoEm;
+  return { estado: maisNovo || estadoVazio(), servidor, aviso, enviar };
 }
 
 /** Grava na hora no navegador e enfileira no arquivo; só o estado mais recente importa. */
@@ -39,6 +41,7 @@ export function gravador({ servidor, avisar = () => {}, buscar = fetch, local = 
       pendente = null;
       try {
         const r = await buscar('/api/prova', { method: 'PUT', body: corpo, headers: { 'Content-Type': 'application/json' } });
+        if (r.status === 401) throw new Error('falta a chave: abra o endereço completo do terminal, com ?key=');
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         avisar(null);
       } catch (err) {

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { installDom, byButton, byButtonLike } from './helpers/dom-shim.js';
 import {
   LER, ESCREVER, RETA_FINAL, estadoVazio, metaNovas, adiantar, fila, proximo, responder, desfazer, resumo,
-  calendario, errosDeHoje, escreviveis, corrigirDitado, firme,
+  calendario, ajustarAgenda, treinar, errosDeHoje, escreviveis, corrigirDitado, firme,
 } from '../src/core/prova.js';
 import { TRACOS } from '../src/core/content/tracos.js';
 import { carregar, gravador, CHAVE } from '../src/core/provaDados.js';
@@ -33,11 +33,11 @@ test('listas: tudo para ler, só as oficiais para escrever, com traços de todas
   for (const p of ESCREVER) for (const c of p.hanzi) assert.ok(TRACOS[c]?.length, `sem traços: ${c}`);
 });
 
-test('as novas acabam até 7 de janeiro, mesmo perdendo dias', () => {
+test('as novas acabam até 4 de janeiro, mesmo perdendo dias', () => {
   const e = estadoVazio();
-  assert.equal(metaNovas(e, 'ler', D).vagas, 40);
-  assert.equal(metaNovas(e, 'escrever', D).vagas, 21);
-  for (const d of [D, '2026-12-29', '2027-01-03', '2027-01-07']) estudarDia(e, d);
+  assert.equal(metaNovas(e, 'ler', D).vagas, 51);
+  assert.equal(metaNovas(e, 'escrever', D).vagas, 27);
+  for (const d of [D, '2026-12-29', '2027-01-02', '2027-01-04']) estudarDia(e, d);
   assert.equal(resumo(e, 'ler').vistas, 554);
   assert.equal(resumo(e, 'escrever').vistas, 287);
 });
@@ -50,6 +50,30 @@ test('estudando todo dia, tudo volta entre 8 e 10 de janeiro, sem empilhar num d
   const por = RETA_FINAL.map((d) => Object.values(e.cartoes).filter((c) => c.vence === d).length);
   assert.equal(por.reduce((a, b) => a + b), 554 + 287);
   assert.ok(Math.max(...por) < 420, por.join('/'));
+});
+
+test('toda palavra é cobrada em pelo menos 3 dias diferentes antes do dia 11', () => {
+  let r = 7;
+  const acerta = () => { r = (r * 16807) % 2147483647; return r % 100 < 85; };
+  const e = estadoVazio();
+  const dias = new Map();
+  for (let d = D; d <= '2027-01-10'; d = addDays(d, 1)) {
+    estudarDia(e, d, acerta);
+    for (const [id, c] of Object.entries(e.cartoes)) if (c.ultimo === d) dias.set(id, (dias.get(id) || 0) + 1);
+  }
+  assert.ok(Math.min(...dias.values()) >= 3, `mínimo ${Math.min(...dias.values())}`);
+});
+
+test('agenda antiga é adiantada e o treino repete o que já foi visto', () => {
+  const e = estadoVazio();
+  const [a, b] = LER.map((p) => `ler:${p.hanzi}`);
+  responder(e, a, true, D);
+  Object.assign(e.cartoes[a], { nivel: 3, vence: '2026-12-29' });
+  assert.equal(ajustarAgenda(e), true);
+  assert.equal(e.cartoes[a].vence, '2026-12-28');
+  assert.equal(ajustarAgenda(e), false);
+  responder(e, b, false, '2026-12-26');
+  assert.deepEqual(treinar(e, 'ler', '2026-12-26'), [b, a]);
 });
 
 test('quem erra volta no mesmo dia e só fica firme em dias diferentes', () => {
@@ -71,7 +95,7 @@ test('quem erra volta no mesmo dia e só fica firme em dias diferentes', () => {
 test('desfazer devolve o estado exato', () => {
   const e = estadoVazio();
   adiantar(e, 'ler', D);
-  assert.equal(metaNovas(e, 'ler', D).vagas, 50);
+  assert.equal(metaNovas(e, 'ler', D).vagas, 61);
   const antes = structuredClone(e);
   const id = proximo(e, 'ler', D);
   desfazer(e, responder(e, id, false, D));
@@ -89,11 +113,11 @@ test('ditado: extra errado entra na escrita sem inflar o total', () => {
   assert.equal(resumo(e, 'escrever').total, 287);
 });
 
-test('calendário começa hoje e termina em 7 de janeiro', () => {
+test('calendário começa hoje e termina em 4 de janeiro', () => {
   const c = calendario(estadoVazio(), D);
   assert.equal(c[0].ler.ate, D);
-  assert.equal(c.at(-1).ler.ate, '2027-01-07');
-  assert.equal(c.at(-1).escrever.ate, '2027-01-07');
+  assert.equal(c.at(-1).ler.ate, '2027-01-04');
+  assert.equal(c.at(-1).escrever.ate, '2027-01-04');
 });
 
 test('tela: escrever sem ver a resposta, errar, praticar, desfazer', () => {
@@ -110,6 +134,22 @@ test('tela: escrever sem ver a resposta, errar, praticar, desfazer', () => {
   assert.match(root.textContent, /Fixar antes de seguir/);
   tecla(ctx, { key: 'z', preventDefault() {} });
   assert.deepEqual(ctx.estado.cartoes, {});
+  // Treino livre: acertar não mexe na agenda; errar mexe, e desfazer volta.
+  responder(ctx.estado, `escrever:${p.hanzi}`, true, D);
+  tecla(ctx, { key: 'Escape', preventDefault() {} });
+  root.find(byButton('Treinar de novo')).click();
+  const antes = structuredClone(ctx.estado);
+  tecla(ctx, { key: ' ', preventDefault() {} });
+  tecla(ctx, { key: '2', preventDefault() {} });
+  assert.deepEqual(ctx.estado, antes);
+  assert.match(root.textContent, /passou por todas/);
+  tecla(ctx, { key: 'z', preventDefault() {} });
+  tecla(ctx, { key: ' ', preventDefault() {} });
+  tecla(ctx, { key: '1', preventDefault() {} });
+  assert.equal(ctx.estado.cartoes[`escrever:${p.hanzi}`].nivel, 0);
+  tecla(ctx, { key: 'z', preventDefault() {} });
+  assert.deepEqual(ctx.estado, antes);
+  assert.deepEqual(ctx.sessao.treino, [`escrever:${p.hanzi}`]);
   tecla(ctx, { key: 'Escape', preventDefault() {} });
   assert.match(root.textContent, /Ditado no papel/);
 });
@@ -121,7 +161,7 @@ test('dados: vale a cópia mais nova; arquivo ilegível não é sobrescrito', as
   const resposta = (json, ok = true, status = 200) => async () => ({ ok, status, json });
   const velho = { ...estadoVazio(), salvoEm: '2026-12-25' };
   let r = await carregar({ local, buscar: resposta(async () => velho) });
-  assert.deepEqual([r.estado.contador, r.servidor], [9, true]);
+  assert.deepEqual([r.estado.contador, r.servidor, r.enviar], [9, true, true]);
   r = await carregar({ local, buscar: resposta(async () => { throw new Error('x'); }) });
   assert.equal(r.servidor, false);
   assert.ok(r.aviso);

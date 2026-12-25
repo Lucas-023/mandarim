@@ -8,7 +8,7 @@ import { caixaTracos } from './tracos.js';
 import { pecas } from '../core/hanzi.js';
 import {
   DIA_FINAL, FIM_NOVAS, diasEntre, metaNovas, adiantar, fila, proximo, responder, desfazer, resumo,
-  calendario, maisErradas, errosDeHoje, escreviveis, sortear, corrigirDitado, palavraDe,
+  calendario, maisErradas, errosDeHoje, escreviveis, sortear, corrigirDitado, palavraDe, treinar,
 } from '../core/prova.js';
 
 const NOMES = { escrever: 'Escrever', ler: 'Ler' };
@@ -40,7 +40,7 @@ function inicio(root, ctx) {
     h('section', { class: 'prova-topo' },
       h('h1', {}, titulo),
       h('p', { class: 'hint' }, hoje <= FIM_NOVAS
-        ? `Palavras novas até ${curta(FIM_NOVAS)}. De 08/01 a 10/01, só revisão e ditado.`
+        ? `Palavras novas até ${curta(FIM_NOVAS)}. Depois, só revisão e ditado até 10/01.`
         : 'Reta final: revisão e ditado misturado.')),
     h('div', { class: 'prova-modos' }, blocoModo(ctx, 'escrever', hoje), blocoModo(ctx, 'ler', hoje)),
     blocoDitado(ctx, hoje),
@@ -66,6 +66,9 @@ function blocoModo(ctx, modo, hoje) {
       : h('p', { class: 'prova-feito' }, 'Feito por hoje ✓'),
     !f.total && meta.faltam && hoje < DIA_FINAL
       ? button('Adiantar mais 10', () => { adiantar(estado, modo, hoje); ctx.salvar(); ctx.render(); }, { kind: 'secondary' }) : null,
+    r.vistas ? button('Treinar de novo', () => ir(ctx, {
+      tipo: 'cartoes', modo, virado: false, praticar: null, voltas: [], treino: treinar(estado, modo, hoje),
+    }), { kind: 'secondary', title: 'Repete o que você já viu, quantas vezes quiser' }) : null,
     bar((r.vistas / r.total) * 100),
     h('p', { class: 'hint', title: 'Firme: acertou de primeira em dois dias diferentes, sem errar no meio' },
       `${r.vistas} de ${r.total} vistas · ${plural(r.firmes, 'firme', 'firmes')}`));
@@ -108,7 +111,11 @@ const falar = (p) => playAudio(p.hanzi, { rate: 0.85 });
 
 function avaliar(ctx, id, certo) {
   const s = ctx.sessao;
-  s.voltas.push(responder(ctx.estado, id, certo, ctx.hoje()));
+  if (s.treino) s.treino.shift();
+  // No treino livre, acertar não adia a revisão marcada; errar conta como erro.
+  if (s.treino && certo) s.voltas.push({ id, soTreino: true });
+  else s.voltas.push(responder(ctx.estado, id, certo, ctx.hoje()));
+  if (s.treino && !certo) s.treino.splice(8, 0, id);
   s.virado = false;
   // Escrita errada: copiar e cobrir na hora, antes de seguir.
   s.praticar = !certo && s.modo === 'escrever' ? id : null;
@@ -120,7 +127,11 @@ function voltarUma(ctx) {
   const s = ctx.sessao;
   const v = s?.voltas?.pop();
   if (!v) return;
-  desfazer(ctx.estado, v);
+  if (!v.soTreino) desfazer(ctx.estado, v);
+  if (s.treino) {
+    if (!v.soTreino) s.treino.splice(s.treino.indexOf(v.id), 1);
+    s.treino.unshift(v.id);
+  }
   s.praticar = null;
   s.virado = false;
   ctx.salvar();
@@ -157,10 +168,10 @@ function cartao(root, ctx) {
   const s = ctx.sessao;
   const hoje = ctx.hoje();
   if (s.praticar) return praticar(root, ctx, palavraDe(s.praticar));
-  const id = proximo(ctx.estado, s.modo, hoje);
+  const id = s.treino ? s.treino[0] : proximo(ctx.estado, s.modo, hoje);
   if (!id) {
     s.atual = null;
-    root.append(h('div', { class: 'stack' }, topo(ctx, NOMES[s.modo]), card(`${NOMES[s.modo]}: feito por hoje ✓`,
+    root.append(h('div', { class: 'stack' }, topo(ctx, NOMES[s.modo]), card(s.treino ? 'Você passou por todas ✓' : `${NOMES[s.modo]}: feito por hoje ✓`,
       h('p', {}, s.modo === 'escrever' ? 'Se sobrar tempo à noite, faça o ditado dos erros de hoje.' : 'As que você errou já voltaram e saíram certas.'),
       button('Voltar ao início', () => ir(ctx, null)))));
     return;
@@ -169,7 +180,7 @@ function cartao(root, ctx) {
   const p = palavraDe(id);
   const nova = !ctx.estado.cartoes[id];
   const escrita = s.modo === 'escrever';
-  const f = fila(ctx.estado, s.modo, hoje);
+  const restam = s.treino ? s.treino.length : fila(ctx.estado, s.modo, hoje).total;
   const frente = escrita
     ? [h('div', { class: 'prova-pt' }, p.pt), h('div', { class: 'prova-pinyin' }, p.pinyin),
       h('div', { class: 'hint' }, plural([...p.hanzi].length, 'caractere', 'caracteres'))]
@@ -178,7 +189,7 @@ function cartao(root, ctx) {
     ? [desenhos(ctx, p), h('p', { class: 'hint' }, 'Clique num caractere para ver a ordem dos traços.'), ...detalhes(p)]
     : [h('div', { class: 'prova-pinyin' }, p.pinyin), h('div', { class: 'prova-pt' }, p.pt), ...detalhes(p)];
   root.append(h('div', { class: 'stack' },
-    topo(ctx, `${NOMES[s.modo]} · ${plural(f.total, 'restante', 'restantes')}`),
+    topo(ctx, `${s.treino ? 'Treino livre' : NOMES[s.modo]} · ${plural(restam, 'restante', 'restantes')}`),
     h('section', { class: 'card prova-cartao' },
       h('div', { class: 'row between' }, badge(`Lição ${p.licao}`), nova ? badge('nova', 'warn') : null),
       h('div', { class: 'prova-frente' }, ...frente),

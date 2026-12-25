@@ -10,10 +10,10 @@ import { FRASES } from './content/frasesCurso.js';
 import { addDays } from './xp.js';
 
 export const DIA_FINAL = '2027-01-11';
-export const FIM_NOVAS = '2027-01-07';
+export const FIM_NOVAS = '2027-01-04';
 export const RETA_FINAL = ['2027-01-08', '2027-01-09', '2027-01-10'];
 /** Dias até a próxima revisão, pelo nível depois de acertar. */
-const INTERVALOS = [0, 1, 2, 4, 7];
+const INTERVALOS = [0, 1, 2, 3, 4];
 /** Quem errou volta depois de tantas respostas. */
 const VOLTA_APOS = 8;
 
@@ -98,7 +98,7 @@ export function proximo(estado, modo, hoje) {
 function vencimento(id, nivel, hoje) {
   const d = addDays(hoje, INTERVALOS[nivel]);
   // O que passaria da data volta na reta final, espalhado para não cair tudo no dia 10.
-  if (hoje <= FIM_NOVAS && d > RETA_FINAL.at(-1)) return RETA_FINAL[hash(id) % RETA_FINAL.length];
+  if (hoje < RETA_FINAL[0] && d > RETA_FINAL.at(-1)) return RETA_FINAL[hash(id) % RETA_FINAL.length];
   return d;
 }
 
@@ -112,7 +112,7 @@ export function responder(estado, id, certo, hoje) {
   estado.contador += 1;
   if (certo) {
     // Acertar de primeira uma palavra nova é sinal de que já era conhecida.
-    c.nivel = Math.min(INTERVALOS.length - 1, antes ? c.nivel + 1 : 3);
+    c.nivel = Math.min(INTERVALOS.length - 1, antes ? c.nivel + 1 : 2);
     c.certos += 1;
     if (primeiraDoDia) c.seguidos += 1;
     c.volta = null;
@@ -140,6 +140,22 @@ export function desfazer(estado, volta) {
   if (volta.dia) estado.dias[volta.hoje] = volta.dia;
   else delete estado.dias[volta.hoje];
   estado.contador = volta.contador;
+}
+
+/** Traz para mais perto o que foi marcado quando os intervalos eram maiores. Devolve se mudou algo. */
+export function ajustarAgenda(estado) {
+  let mudou = false;
+  for (const [id, c] of Object.entries(estado.cartoes)) {
+    const d = vencimento(id, c.nivel, c.ultimo);
+    if (d < c.vence) { c.vence = d; mudou = true; }
+  }
+  return mudou;
+}
+
+/** Treino livre: tudo o que já foi visto, as de hoje e as mais fracas primeiro. */
+export function treinar(estado, modo, hoje) {
+  const peso = (c) => (c.visto === hoje || c.erradoEm === hoje ? 0 : 1 + c.seguidos);
+  return sortear(doModo(estado, modo), Infinity).sort((a, b) => peso(a[1]) - peso(b[1])).map(([id]) => id);
 }
 
 /** Firme = acertou de primeira em dois dias diferentes, sem errar no meio. */

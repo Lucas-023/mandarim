@@ -5,7 +5,7 @@
 > Leia este arquivo antes de mexer em qualquer coisa. `CLAUDE.md` é a especificação original
 > (o "contrato"); `README.md` é o manual de uso; este arquivo é o histórico de decisões.
 >
-> Última atualização: 2026-12-25. Testes: **365 passando** (`npm test`).
+> Última atualização: 2026-12-25. Testes: **367 passando** (`npm test`).
 
 > **ATÉ 2027-01-11 O APP É OUTRO:** `index.html` carrega `src/prova.js`, uma tela só de ler e escrever
 > o vocabulário do curso (§3.35). O app completo está na branch **`app-completo`** (commit `83216d0`).
@@ -36,7 +36,7 @@ Conteúdo:       620 entradas no léxico base (122 à mão + 498 do curso) · 59
 ```bash
 npm start                      # servidor local (recomendado no PC): http://127.0.0.1:8000
 HOST=0.0.0.0 npm start         # + acessível pelo celular na mesma Wi-Fi (exige chave)
-npm test                       # 365 testes, ~4s, sem rede
+npm test                       # 367 testes, ~4s, sem rede
 npm run csv                    # grava vocabulario-curso.csv com as palavras das lições
 npm run anki                   # grava anki/ler.txt e anki/escrever.txt para importar no Anki
 npm run generate               # gera o pacote do dia (backend claude-code)
@@ -152,7 +152,7 @@ tools/caixaPostal.js    atende a caixa postal: pedido do celular → claude -p �
 tools/backends/         claude-code (padrão, testado), api (SDK oficial, NÃO testado), mock
 scripts/                timer systemd, semear demonstração, montar publicação, gerar componentes e palavras reais
 .github/workflows/      publicação automática no GitHub Pages
-tests/                  25 arquivos, 365 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
+tests/                  25 arquivos, 367 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
 data/                   SEUS DADOS (fora do git): state.json, packs/, media/, outbox/, backups/
 ```
 
@@ -702,9 +702,14 @@ em outra branch e deixar só a parte nova. Ele escreve no **papel**; a tela most
   `src/app.js` e restaurar o `<nav id="nav">` (ou `git checkout app-completo -- index.html scripts/abrir-vocabulario.sh`).
 - **Ler: 554** palavras (tudo menos os 38 pares de pronúncia). **Escrever: 287** oficiais (276 caracteres, que bastam para
   escrever 384 das 554; os extras escrevíveis entram no ditado misturado).
-- **Agenda própria, não FSRS:** existe data final. Novas = o que falta ÷ dias até 07/01 (40 ler + 21 escrever), e se ajusta
-  se ele pular um dia. Intervalos 1, 2, 4, 7 dias; o que passaria do dia 10 é espalhado entre 08 e 10/01. Palavra nova
-  acertada de primeira já pula para 4 dias. Simulado com 85% de acerto: 100 respostas no 1º dia, uns 390 por dia na reta final.
+- **Agenda própria, não FSRS:** existe data final. Novas = o que falta ÷ dias até **04/01** (51 ler + 27 escrever), e se ajusta
+  se ele pular um dia. Intervalos 1, 2, 3, 4 dias; o que passaria do dia 10 é espalhado entre 08 e 10/01. Palavra nova
+  acertada de primeira volta em 2 dias. Simulado com 85% de acerto: cada palavra em 3 a 11 dias diferentes (média 5,4), 125
+  respostas no 1º dia e pico de uns 480 em 04/01. A primeira versão (novas até 07/01, intervalos até 7 dias) deixava as
+  últimas palavras com 2 ou 3 contatos; ele reclamou, com razão. `ajustarAgenda` adianta o que já estava marcado.
+- **"Treinar de novo"**: repete o já visto sem limite. Acertar não muda a agenda; errar conta como erro.
+- **HTTP 401 ao gravar**: aba aberta antes de o servidor subir com `HOST=0.0.0.0` fica sem a chave. O progresso fica no
+  localStorage daquela origem; abrir a MESMA origem com `?key=` recupera, e ao carregar o app envia ao arquivo o que faltou.
 - **Errar na escrita abre "Fixar antes de seguir"** (peças, traços animados, cobrir e escrever) e a palavra volta 8 respostas depois.
 - **Progresso em `data/prova.json`** (rota `/api/prova`, backup diário), separado de `data/state.json`, que esta tela não toca.
 - `npm run anki` gera os mesmos dois baralhos para o Anki. Usar os dois ao mesmo tempo dobra a revisão.
@@ -748,7 +753,7 @@ em outra branch e deixar só a parte nova. Ele escreve no **papel**; a tela most
 | 29 | **Interface nova** (5 abas embaixo, "Hoje" com o que fazer, entrada de um botão), **recomeço da conta** com desfazer, cartões por lição, futebol removido, banco de questões v2; corrigido o nivelamento em que a certa era sempre a 1ª (336 → 342) | foto do iPhone: "essa aba superior ocupa um terço da tela", "tudo muito confuso", "esqueça essas coisas de futebol" |
 | 30 | **Ouvir** ligado, **frase** em cada palavra do curso, novos pela **lição mais recente**, "Praticar sem parar" e **progresso entre celular e computador** (opcional); corrigido o pinyin automático ao adicionar ou editar cartão (342 → 355) | "acha que esse app está bem desenhado?"; "manter o baralho... treino meio infinito"; "usar isso tudo no computador" |
 | 31 | **Lições 10 (textos 2–3) e 11 (textos 1–2)** e revisão de todos os slides: 108 palavras novas com frase; `npm run csv` gera `vocabulario-curso.csv` (355 → 355) | "revise tudo para ter certeza que todas as palavras... e depois escreva um csv" |
-| 32 | **Tela única de ler e escrever** até 11/01/2027, app completo na branch `app-completo`, `npm run anki` (355 → 365) | "guarde tudo isso que tem de app hoje e coloque em outra branch e transforme o app nessa parte nova" |
+| 32 | **Tela única de ler e escrever** até 11/01/2027, app completo na branch `app-completo`, `npm run anki` (355 → 367) | "guarde tudo isso que tem de app hoje e coloque em outra branch e transforme o app nessa parte nova" |
 
 ---
 
