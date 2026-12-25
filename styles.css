@@ -450,3 +450,15 @@ body.sem-abas .nav { display: none; }
 .prova-resposta { display: inline-block; font-size: 1.7rem; min-width: 5rem; vertical-align: middle; }
 .prova-ditado .errada .prova-resposta { color: var(--error); }
 @media (prefers-reduced-motion: reduce) { .traco-anda, .traco-caixa text { animation-duration: .01s; } }
+.frase-zh { font-size: 2.2rem; line-height: 1.5; }
+.frase-pt { font-size: 1.15rem; }
+.frase-partes { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: .35rem; }
+.frase-palavra { display: flex; flex-direction: column; align-items: center; font: inherit; color: var(--text); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; padding: .3rem .55rem; }
+button.frase-palavra { cursor: pointer; }
+.frase-palavra .mono-zh, .frase-ponto { font-size: 1.4rem; }
+.frase-palavra small { color: var(--text-dim); }
+.frase-palavra.travou { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
+.frase-ponto { padding-top: .3rem; }
+.frase-comparar { list-style: none; margin: 0; padding: 0; text-align: left; }
+.frase-nota { font-size: 1.8rem; }
+.prova-notas .btn:disabled { opacity: .4; }

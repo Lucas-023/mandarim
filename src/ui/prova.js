@@ -5,6 +5,7 @@
 import { h, clear, card, bar, button, badge } from './dom.js';
 import { playAudio, canSpeak } from './audio.js';
 import { caixaTracos } from './tracos.js';
+import { blocoFrases, renderFrases, teclaFrases } from './provaFrases.js';
 import { pecas } from '../core/hanzi.js';
 import {
   DIA_FINAL, FIM_NOVAS, diasEntre, metaNovas, adiantar, fila, proximo, responder, desfazer, resumo,
@@ -20,6 +21,7 @@ export function renderProva(root, ctx) {
   const s = ctx.sessao;
   if (!s) return inicio(root, ctx);
   if (s.tipo === 'ditado') return ditado(root, ctx);
+  if (s.tipo === 'frases' || s.tipo === 'lacuna') return renderFrases(root, ctx);
   return cartao(root, ctx);
 }
 
@@ -43,6 +45,7 @@ function inicio(root, ctx) {
         ? `Palavras novas até ${curta(FIM_NOVAS)}. Depois, só revisão e ditado até 10/01.`
         : 'Reta final: revisão e ditado misturado.')),
     h('div', { class: 'prova-modos' }, blocoModo(ctx, 'escrever', hoje), blocoModo(ctx, 'ler', hoje)),
+    blocoFrases(ctx, hoje),
     blocoDitado(ctx, hoje),
     blocoErradas(estado),
     blocoCalendario(estado, hoje)));
@@ -249,8 +252,12 @@ function ditado(root, ctx) {
 
 export function tecla(ctx, ev) {
   const s = ctx.sessao;
-  if (!s || s.tipo !== 'cartoes' || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (!s || s.tipo === 'ditado' || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const k = ev.key.toLowerCase();
+  if (s.tipo !== 'cartoes') {
+    if (['escape', 'z', ' ', 'enter', 'a', '1', '2', '3', '4'].includes(k)) { ev.preventDefault(); teclaFrases(ctx, k); }
+    return;
+  }
   const usar = (fn) => { ev.preventDefault(); fn(); };
   if (k === 'escape') return usar(() => ir(ctx, null));
   if (k === 'z') return usar(() => voltarUma(ctx));

@@ -5,7 +5,7 @@
 > Leia este arquivo antes de mexer em qualquer coisa. `CLAUDE.md` é a especificação original
 > (o "contrato"); `README.md` é o manual de uso; este arquivo é o histórico de decisões.
 >
-> Última atualização: 2026-12-25. Testes: **367 passando** (`npm test`).
+> Última atualização: 2026-12-25. Testes: **373 passando** (`npm test`).
 
 > **ATÉ 2027-01-11 O APP É OUTRO:** `index.html` carrega `src/prova.js`, uma tela só de ler e escrever
 > o vocabulário do curso (§3.35). O app completo está na branch **`app-completo`** (commit `83216d0`).
@@ -36,7 +36,7 @@ Conteúdo:       620 entradas no léxico base (122 à mão + 498 do curso) · 59
 ```bash
 npm start                      # servidor local (recomendado no PC): http://127.0.0.1:8000
 HOST=0.0.0.0 npm start         # + acessível pelo celular na mesma Wi-Fi (exige chave)
-npm test                       # 367 testes, ~4s, sem rede
+npm test                       # 373 testes, ~4s, sem rede
 npm run csv                    # grava vocabulario-curso.csv com as palavras das lições
 npm run anki                   # grava anki/ler.txt e anki/escrever.txt para importar no Anki
 npm run generate               # gera o pacote do dia (backend claude-code)
@@ -105,6 +105,7 @@ src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   fsrs.js               FSRS-6: estabilidade, dificuldade, retenção, curto prazo, fuzz (o algoritmo do Anki atual)
   baralho.js            o "Anki" interno: cartões por rascunho aprovado, fila do dia, responder, desfazer, +novos hoje
   prova.js              ler e escrever até 11/01: listas, agenda com data final, ditado, calendário
+  provaFrases.js        frases para ler e lacuna entre parecidos (divide a frase, libera, agenda)
   provaDados.js         progresso dessa tela: data/prova.json + cópia no navegador
   recomecar.js          recomeço da conta (zera tudo, curso inteiro como novo) e cópia para desfazer
   curso.js              palavras das lições do curso → baralho (já sabidas) e migração da antiga aba Vocabulário
@@ -152,7 +153,7 @@ tools/caixaPostal.js    atende a caixa postal: pedido do celular → claude -p �
 tools/backends/         claude-code (padrão, testado), api (SDK oficial, NÃO testado), mock
 scripts/                timer systemd, semear demonstração, montar publicação, gerar componentes e palavras reais
 .github/workflows/      publicação automática no GitHub Pages
-tests/                  25 arquivos, 367 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
+tests/                  26 arquivos, 373 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
 data/                   SEUS DADOS (fora do git): state.json, packs/, media/, outbox/, backups/
 ```
 
@@ -712,6 +713,10 @@ em outra branch e deixar só a parte nova. Ele escreve no **papel**; a tela most
   localStorage daquela origem; abrir a MESMA origem com `?key=` recupera, e ao carregar o app envia ao arquivo o que faltou.
 - **Errar na escrita abre "Fixar antes de seguir"** (peças, traços animados, cobrir e escrever) e a palavra volta 8 respostas depois.
 - **Progresso em `data/prova.json`** (rota `/api/prova`, backup diário), separado de `data/state.json`, que esta tela não toca.
+- **Frases** (`provaFrases.js`, pedido dele: "nas provas vêm várias palavras juntas"): "Ler frases" (clica na palavra que travou e
+  ela volta hoje em Ler) e "Qual é o certo?" (lacuna com 4 parecidos, via `parecidos`). Só libera frase com palavras já vistas em
+  Ler; `OPACAS` barra as que enganam (东西 não é 东 + 西). São 383: 90 inéditas e maiores (`frasesLeitura.js`, escritas por modelo),
+  que não aparecem no verso dos cartões, mais as de `frasesCurso.js` com 7+ caracteres. Progresso em `estado.frases`.
 - `npm run anki` gera os mesmos dois baralhos para o Anki. Usar os dois ao mesmo tempo dobra a revisão.
 **Limites:** ele mesmo se corrige; não sincroniza entre aparelhos. No site publicado o progresso fica só no navegador.
 **Se mudar:** ao acrescentar palavra oficial, rodar `node --dns-result-order=ipv4first scripts/gerar-tracos.mjs` (um teste acusa a falta).
@@ -753,7 +758,7 @@ em outra branch e deixar só a parte nova. Ele escreve no **papel**; a tela most
 | 29 | **Interface nova** (5 abas embaixo, "Hoje" com o que fazer, entrada de um botão), **recomeço da conta** com desfazer, cartões por lição, futebol removido, banco de questões v2; corrigido o nivelamento em que a certa era sempre a 1ª (336 → 342) | foto do iPhone: "essa aba superior ocupa um terço da tela", "tudo muito confuso", "esqueça essas coisas de futebol" |
 | 30 | **Ouvir** ligado, **frase** em cada palavra do curso, novos pela **lição mais recente**, "Praticar sem parar" e **progresso entre celular e computador** (opcional); corrigido o pinyin automático ao adicionar ou editar cartão (342 → 355) | "acha que esse app está bem desenhado?"; "manter o baralho... treino meio infinito"; "usar isso tudo no computador" |
 | 31 | **Lições 10 (textos 2–3) e 11 (textos 1–2)** e revisão de todos os slides: 108 palavras novas com frase; `npm run csv` gera `vocabulario-curso.csv` (355 → 355) | "revise tudo para ter certeza que todas as palavras... e depois escreva um csv" |
-| 32 | **Tela única de ler e escrever** até 11/01/2027, app completo na branch `app-completo`, `npm run anki` (355 → 367) | "guarde tudo isso que tem de app hoje e coloque em outra branch e transforme o app nessa parte nova" |
+| 32 | **Tela única de ler e escrever** até 11/01/2027, app completo na branch `app-completo`, `npm run anki` (355 → 373) | "guarde tudo isso que tem de app hoje e coloque em outra branch e transforme o app nessa parte nova" |
 
 ---
 

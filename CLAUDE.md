@@ -10,7 +10,7 @@
 >
 > Resumo em uma linha: Fase 1 completa + geração diária por LLM + repetição espaçada + currículo
 > gramatical + áudio + celular autônomo (GitHub Pages, caixa postal) + baralho FSRS-6 (igual ao Anki) + prática de fala
-> com autoavaliação + baralho único (palavras do curso como já sabidas, pacote do dia entrando sozinho, treino livre, modo foco) + temas dosados pela ordem dos objetivos + lições 6–11 dos slides no baralho (6–7 já sabidas; partes 2–3 da lição 7 e as lições 8–11 como novas) e no léxico + aba Hanzi (parecidos, montar pelas peças, teste "Existe?" no formato LexCHI). 367 testes. **Desde 2026-12-10: interface de 5 abas, conta recomeçada (tudo novo no baralho) e futebol fora do app, a pedido do usuário; nisso o ESTADO §3.32–3.33 vale mais que a especificação abaixo.**
+> com autoavaliação + baralho único (palavras do curso como já sabidas, pacote do dia entrando sozinho, treino livre, modo foco) + temas dosados pela ordem dos objetivos + lições 6–11 dos slides no baralho (6–7 já sabidas; partes 2–3 da lição 7 e as lições 8–11 como novas) e no léxico + aba Hanzi (parecidos, montar pelas peças, teste "Existe?" no formato LexCHI). 373 testes. **Desde 2026-12-10: interface de 5 abas, conta recomeçada (tudo novo no baralho) e futebol fora do app, a pedido do usuário; nisso o ESTADO §3.32–3.33 vale mais que a especificação abaixo.**
 >
 > Ao concluir um trabalho relevante neste projeto, **atualize `ESTADO-DO-PROJETO.md`** seguindo a
 > §8 daquele arquivo ("Como manter este documento"), que tem os gatilhos, os comandos que regeneram
