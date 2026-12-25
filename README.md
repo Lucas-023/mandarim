@@ -1,5 +1,9 @@
 # Mandarin Quest
 
+> **Até 11/01/2027** o app abre numa tela única para **ler e escrever** o vocabulário do curso: `npm run vocab`.
+> O progresso fica em `data/prova.json`. O app completo, descrito abaixo, está na branch `app-completo`.
+> `npm run anki` grava os mesmos cartões em `anki/`, para importar no Anki.
+
 Sistema pessoal para estudar mandarim de forma adaptativa, acompanhar o progresso e transformar
 material real (textos, diálogos, expressões ouvidas no dia a dia) em flashcards para o Anki.
 

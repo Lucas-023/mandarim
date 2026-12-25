@@ -17,6 +17,7 @@
     "caixa:timer": "bash scripts/instalar-timer.sh --caixa",
     "caixa:timer:remove": "bash scripts/instalar-timer.sh --caixa --remover",
     "csv": "node scripts/exportar-csv.mjs",
+    "anki": "node scripts/exportar-anki-prova.mjs",
     "publicar": "node scripts/preparar-publicacao.mjs",
     "seed:demo": "node scripts/semear-demo.mjs",
     "vocab": "bash scripts/abrir-vocabulario.sh",

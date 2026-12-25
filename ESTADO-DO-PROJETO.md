@@ -5,7 +5,11 @@
 > Leia este arquivo antes de mexer em qualquer coisa. `CLAUDE.md` é a especificação original
 > (o "contrato"); `README.md` é o manual de uso; este arquivo é o histórico de decisões.
 >
-> Última atualização: 2026-12-25. Testes: **355 passando** (`npm test`).
+> Última atualização: 2026-12-25. Testes: **365 passando** (`npm test`).
+
+> **ATÉ 2027-01-11 O APP É OUTRO:** `index.html` carrega `src/prova.js`, uma tela só de ler e escrever
+> o vocabulário do curso (§3.35). O app completo está na branch **`app-completo`** (commit `83216d0`).
+> O resto deste documento descreve o app completo, cujo código continua em `main`, só que sem ser aberto.
 
 ---
 
@@ -32,8 +36,9 @@ Conteúdo:       620 entradas no léxico base (122 à mão + 498 do curso) · 59
 ```bash
 npm start                      # servidor local (recomendado no PC): http://127.0.0.1:8000
 HOST=0.0.0.0 npm start         # + acessível pelo celular na mesma Wi-Fi (exige chave)
-npm test                       # 355 testes, ~4s, sem rede
+npm test                       # 365 testes, ~4s, sem rede
 npm run csv                    # grava vocabulario-curso.csv com as palavras das lições
+npm run anki                   # grava anki/ler.txt e anki/escrever.txt para importar no Anki
 npm run generate               # gera o pacote do dia (backend claude-code)
 npm run generate:dry           # mostra o prompt exato, sem chamar modelo nenhum
 npm run generate:mock          # pacote falso, para testar interface
@@ -88,7 +93,8 @@ styles.css              estilo (tema claro/escuro, celular)
 manifest.webmanifest    instalação na tela inicial do celular
 icone.svg               ícone
 server.mjs              servidor local: estado, pacotes, mídia, geração, acesso pelo celular
-src/app.js              bootstrap, roteador por hash, escolha do armazenamento, teclado global
+src/prova.js            ENTRADA ATUAL (até 2027-01-11): tela única de ler e escrever (§3.35)
+src/app.js              bootstrap do app completo, roteador por hash, escolha do armazenamento, teclado global
 
 src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   storage.js            estado único em JSON, migração, backends (memória/localStorage)
@@ -98,6 +104,8 @@ src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   merge.js              mesclagem de dois aparelhos sem perder histórico
   fsrs.js               FSRS-6: estabilidade, dificuldade, retenção, curto prazo, fuzz (o algoritmo do Anki atual)
   baralho.js            o "Anki" interno: cartões por rascunho aprovado, fila do dia, responder, desfazer, +novos hoje
+  prova.js              ler e escrever até 11/01: listas, agenda com data final, ditado, calendário
+  provaDados.js         progresso dessa tela: data/prova.json + cópia no navegador
   recomecar.js          recomeço da conta (zera tudo, curso inteiro como novo) e cópia para desfazer
   curso.js              palavras das lições do curso → baralho (já sabidas) e migração da antiga aba Vocabulário
   treino.js             treino livre do baralho: repetição fora do agendamento (não mexe no FSRS)
@@ -134,6 +142,7 @@ src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   content/palavrasReais.js  GERADO (scripts/gerar-palavras-reais.mjs): 33 mil palavras de 2 caracteres do CC-CEDICT, CC BY-SA 4.0; carregado sob demanda
   content/componentes.js  GERADO (scripts/gerar-componentes.mjs): IDS + radical de 4074 caracteres, LGPL-3
   content/frasesCurso.js  uma frase de exemplo por palavra do curso (446), só com palavras das lições
+  content/tracos.js     GERADO (scripts/gerar-tracos.mjs): ordem dos traços de 276 caracteres, Arphic Public License
   content/vocabLicoes.js  592 palavras das lições 1–11 do curso (1–5 de vocab.png; 6–11 dos slides), com pinyin e tradução
 
 src/ui/                 telas (dom.js, dashboard = "Hoje", mais, onboarding = entrada, placement, study, cards, pack,
@@ -143,7 +152,7 @@ tools/caixaPostal.js    atende a caixa postal: pedido do celular → claude -p �
 tools/backends/         claude-code (padrão, testado), api (SDK oficial, NÃO testado), mock
 scripts/                timer systemd, semear demonstração, montar publicação, gerar componentes e palavras reais
 .github/workflows/      publicação automática no GitHub Pages
-tests/                  24 arquivos, 355 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
+tests/                  25 arquivos, 365 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
 data/                   SEUS DADOS (fora do git): state.json, packs/, media/, outbox/, backups/
 ```
 
@@ -684,6 +693,24 @@ cartões, todos **novos** (`ULTIMA_LICAO_SABIDA` segue 7). O usuário pediu "tod
 - Conferido partindo do código publicado: 484 → 592 rascunhos, 0 cartões existentes alterados.
 **Se mudar:** o CSV é um retrato; ao acrescentar lições, rodar `npm run csv` de novo.
 
+### 3.35 Tela única de ler e escrever até 11 de janeiro (2026-12-25)
+
+Pedido: aprender até 2027-01-11 a ler quase todas as palavras do CSV e a escrever de memória a maioria; guardar o app
+em outra branch e deixar só a parte nova. Ele escreve no **papel**; a tela mostra português + pinyin e ele se corrige.
+- **O código antigo ficou em `main`**, sem ser carregado: a caixa postal roda desta pasta pelo systemd e usa `tools/` e
+  `src/core/`. Apagar os arquivos quebraria o serviço. **Para voltar:** em `index.html`, trocar `src/prova.js` por
+  `src/app.js` e restaurar o `<nav id="nav">` (ou `git checkout app-completo -- index.html scripts/abrir-vocabulario.sh`).
+- **Ler: 554** palavras (tudo menos os 38 pares de pronúncia). **Escrever: 287** oficiais (276 caracteres, que bastam para
+  escrever 384 das 554; os extras escrevíveis entram no ditado misturado).
+- **Agenda própria, não FSRS:** existe data final. Novas = o que falta ÷ dias até 07/01 (40 ler + 21 escrever), e se ajusta
+  se ele pular um dia. Intervalos 1, 2, 4, 7 dias; o que passaria do dia 10 é espalhado entre 08 e 10/01. Palavra nova
+  acertada de primeira já pula para 4 dias. Simulado com 85% de acerto: 100 respostas no 1º dia, uns 390 por dia na reta final.
+- **Errar na escrita abre "Fixar antes de seguir"** (peças, traços animados, cobrir e escrever) e a palavra volta 8 respostas depois.
+- **Progresso em `data/prova.json`** (rota `/api/prova`, backup diário), separado de `data/state.json`, que esta tela não toca.
+- `npm run anki` gera os mesmos dois baralhos para o Anki. Usar os dois ao mesmo tempo dobra a revisão.
+**Limites:** ele mesmo se corrige; não sincroniza entre aparelhos. No site publicado o progresso fica só no navegador.
+**Se mudar:** ao acrescentar palavra oficial, rodar `node --dns-result-order=ipv4first scripts/gerar-tracos.mjs` (um teste acusa a falta).
+
 ---
 
 ## 4. Histórico: o que foi feito em cada rodada
@@ -721,6 +748,7 @@ cartões, todos **novos** (`ULTIMA_LICAO_SABIDA` segue 7). O usuário pediu "tod
 | 29 | **Interface nova** (5 abas embaixo, "Hoje" com o que fazer, entrada de um botão), **recomeço da conta** com desfazer, cartões por lição, futebol removido, banco de questões v2; corrigido o nivelamento em que a certa era sempre a 1ª (336 → 342) | foto do iPhone: "essa aba superior ocupa um terço da tela", "tudo muito confuso", "esqueça essas coisas de futebol" |
 | 30 | **Ouvir** ligado, **frase** em cada palavra do curso, novos pela **lição mais recente**, "Praticar sem parar" e **progresso entre celular e computador** (opcional); corrigido o pinyin automático ao adicionar ou editar cartão (342 → 355) | "acha que esse app está bem desenhado?"; "manter o baralho... treino meio infinito"; "usar isso tudo no computador" |
 | 31 | **Lições 10 (textos 2–3) e 11 (textos 1–2)** e revisão de todos os slides: 108 palavras novas com frase; `npm run csv` gera `vocabulario-curso.csv` (355 → 355) | "revise tudo para ter certeza que todas as palavras... e depois escreva um csv" |
+| 32 | **Tela única de ler e escrever** até 11/01/2027, app completo na branch `app-completo`, `npm run anki` (355 → 365) | "guarde tudo isso que tem de app hoje e coloque em outra branch e transforme o app nessa parte nova" |
 
 ---
 

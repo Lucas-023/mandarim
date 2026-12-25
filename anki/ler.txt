@@ -1,0 +1,558 @@
+#separator:tab
+#html:true
+#deck:Mandarim::Ler
+#tags column:3
+<span style="font-size:48px">你</span>	<b>nǐ</b><br><br>você<br><br>你是学生吗？<br><small>Você é estudante?</small>	licao-1 oficial
+<span style="font-size:48px">您</span>	<b>nín</b><br><br>o senhor / a senhora<br><br><small>Forma respeitosa de 你.</small><br><br>您是老师吗？<br><small>O senhor é professor?</small>	licao-1 oficial
+<span style="font-size:48px">零</span>	<b>líng</b><br><br>zero<br><br>一、二、三……零！<br><small>Um, dois, três... zero!</small>	licao-1 oficial
+<span style="font-size:48px">一</span>	<b>yī</b><br><br>um<br><br><small>Em telefone e número de quarto lê-se yāo: 1317 = yāo sān yāo qī.</small><br><br>我有一个哥哥。<br><small>Eu tenho um irmão mais velho.</small>	licao-1 oficial
+<span style="font-size:48px">二</span>	<b>èr</b><br><br>dois<br><br><small>Para contar e em números; antes de classificador usa-se 两.</small><br><br>今天是星期二。<br><small>Hoje é terça-feira.</small>	licao-1 oficial
+<span style="font-size:48px">五</span>	<b>wǔ</b><br><br>cinco<br><br>我家有五口人。<br><small>Na minha família somos cinco.</small>	licao-1 oficial
+<span style="font-size:48px">八</span>	<b>bā</b><br><br>oito<br><br>今天八号。<br><small>Hoje é dia oito.</small>	licao-1 oficial
+<span style="font-size:48px">你好</span>	<b>nǐ hǎo</b><br><br>olá<br><br><small>Responde-se com 你好 também. (revisão do 期中考试复习)</small><br><br>你好！你叫什么名字？<br><small>Olá! Como você se chama?</small>	licao-1 oficial
+<span style="font-size:48px">您好</span>	<b>nín hǎo</b><br><br>olá (respeitoso)<br><br><small>Para professor, mais velhos: 老师，您好！ (revisão do 期中考试复习)</small><br><br>老师，您好！<br><small>Olá, professor!</small>	licao-1 oficial
+<span style="font-size:48px">好</span>	<b>hǎo</b><br><br>bom; bem<br><br>我们是好朋友。<br><small>Nós somos bons amigos.</small>	licao-1 oficial
+<span style="font-size:48px">早上</span>	<b>zǎoshang</b><br><br>manhã (cedo)<br><br><small>早上好 = bom dia.</small><br><br>早上我喝咖啡。<br><small>De manhã eu tomo café.</small>	licao-2 oficial
+<span style="font-size:48px">是</span>	<b>shì</b><br><br>ser<br><br>我是留学生。<br><small>Eu sou estudante estrangeiro.</small>	licao-2 oficial
+<span style="font-size:48px">哪</span>	<b>nǎ</b><br><br>qual?<br><br>你是哪国人？<br><small>De que país você é?</small>	licao-2 oficial
+<span style="font-size:48px">国</span>	<b>guó</b><br><br>país<br><br>他是哪国留学生？<br><small>Ele é estudante de que país?</small>	licao-2 oficial
+<span style="font-size:48px">人</span>	<b>rén</b><br><br>pessoa<br><br>我是中国人。<br><small>Eu sou chinês.</small>	licao-2 oficial
+<span style="font-size:48px">我</span>	<b>wǒ</b><br><br>eu<br><br>我叫马丁。<br><small>Eu me chamo Martin.</small>	licao-2 oficial
+<span style="font-size:48px">呢</span>	<b>ne</b><br><br>e (você)?<br><br><small>Partícula que devolve a pergunta: 我是巴西人，你呢？</small><br><br>我很好，你呢？<br><small>Eu estou bem, e você?</small>	licao-2 oficial
+<span style="font-size:48px">他</span>	<b>tā</b><br><br>ele<br><br>他是我弟弟。<br><small>Ele é meu irmão mais novo.</small>	licao-2 oficial
+<span style="font-size:48px">美国</span>	<b>Měiguó</b><br><br>Estados Unidos<br><br>他是美国人。<br><small>Ele é americano.</small>	licao-2 oficial
+<span style="font-size:48px">韩国</span>	<b>Hánguó</b><br><br>Coreia do Sul<br><br>她是韩国留学生。<br><small>Ela é estudante coreana.</small>	licao-2 oficial
+<span style="font-size:48px">日本</span>	<b>Rìběn</b><br><br>Japão<br><br>我想去日本。<br><small>Eu quero ir ao Japão.</small>	licao-2 oficial
+<span style="font-size:48px">三</span>	<b>sān</b><br><br>três<br><br>我有三本书。<br><small>Eu tenho três livros.</small>	licao-2 oficial
+<span style="font-size:48px">四</span>	<b>sì</b><br><br>quatro<br><br>教室里有四张桌子。<br><small>Há quatro mesas na sala.</small>	licao-2 oficial
+<span style="font-size:48px">十</span>	<b>shí</b><br><br>dez<br><br>苹果十块钱一斤。<br><small>A maçã custa dez yuans meio quilo.</small>	licao-2 oficial
+<span style="font-size:48px">早上好</span>	<b>zǎoshang hǎo</b><br><br>bom dia<br><br><small>Responde-se com 早上好. (revisão do 期中考试复习)</small><br><br>老师，早上好！<br><small>Bom dia, professor!</small>	licao-2 oficial
+<span style="font-size:48px">请问</span>	<b>qǐngwèn</b><br><br>com licença, posso perguntar…?<br><br>请问，银行在哪儿？<br><small>Com licença, onde fica o banco?</small>	licao-3 oficial
+<span style="font-size:48px">请</span>	<b>qǐng</b><br><br>por favor; convidar<br><br>我请你喝咖啡。<br><small>Eu te convido para tomar um café.</small>	licao-3 oficial
+<span style="font-size:48px">问</span>	<b>wèn</b><br><br>perguntar<br><br>我想问老师一个问题。<br><small>Quero fazer uma pergunta ao professor.</small>	licao-3 oficial
+<span style="font-size:48px">叫</span>	<b>jiào</b><br><br>chamar-se<br><br>我弟弟叫马丁。<br><small>Meu irmão mais novo se chama Martin.</small>	licao-3 oficial
+<span style="font-size:48px">什么</span>	<b>shénme</b><br><br>o quê? / que?<br><br>你想吃什么？<br><small>O que você quer comer?</small>	licao-3 oficial
+<span style="font-size:48px">名字</span>	<b>míngzi</b><br><br>nome<br><br>你叫什么名字？<br><small>Qual é o seu nome?</small>	licao-3 oficial
+<span style="font-size:48px">姓</span>	<b>xìng</b><br><br>ter o sobrenome; sobrenome<br><br>请问，您姓什么？<br><small>Com licença, qual é o seu sobrenome?</small>	licao-3 oficial
+<span style="font-size:48px">认识</span>	<b>rènshi</b><br><br>conhecer (alguém)<br><br>我认识他爸爸。<br><small>Eu conheço o pai dele.</small>	licao-3 oficial
+<span style="font-size:48px">很</span>	<b>hěn</b><br><br>muito<br><br>今天我很忙。<br><small>Hoje estou muito ocupado.</small>	licao-3 oficial
+<span style="font-size:48px">高兴</span>	<b>gāoxìng</b><br><br>contente<br><br>认识你很高兴。<br><small>Prazer em te conhecer.</small>	licao-3 oficial
+<span style="font-size:48px">也</span>	<b>yě</b><br><br>também<br><br>我也是学生。<br><small>Eu também sou estudante.</small>	licao-3 oficial
+<span style="font-size:48px">老师</span>	<b>lǎoshī</b><br><br>professor(a)<br><br>他是我们的汉语老师。<br><small>Ele é o nosso professor de chinês.</small>	licao-3 oficial
+<span style="font-size:48px">贵姓</span>	<b>guìxìng</b><br><br>qual o seu sobrenome? (formal)<br><br><small>您贵姓？ — jeito educado de perguntar o sobrenome.</small><br><br>请问，您贵姓？<br><small>Com licença, qual é o seu sobrenome?</small>	licao-3 oficial
+<span style="font-size:48px">六</span>	<b>liù</b><br><br>seis<br><br>我们班有六个美国人。<br><small>Na nossa turma há seis americanos.</small>	licao-3 oficial
+<span style="font-size:48px">七</span>	<b>qī</b><br><br>sete<br><br>我七点起床。<br><small>Eu me levanto às sete.</small>	licao-3 oficial
+<span style="font-size:48px">九</span>	<b>jiǔ</b><br><br>nove<br><br>我们九点上课。<br><small>Temos aula às nove.</small>	licao-3 oficial
+<span style="font-size:48px">留学生</span>	<b>liúxuéshēng</b><br><br>estudante estrangeiro<br><br>我们都是留学生。<br><small>Todos nós somos estudantes estrangeiros.</small>	licao-4 oficial
+<span style="font-size:48px">她</span>	<b>tā</b><br><br>ela<br><br>她是我妹妹。<br><small>Ela é minha irmã mais nova.</small>	licao-4 oficial
+<span style="font-size:48px">学习</span>	<b>xuéxí</b><br><br>estudar<br><br>我学习汉语。<br><small>Eu estudo chinês.</small>	licao-4 oficial
+<span style="font-size:48px">他们</span>	<b>tāmen</b><br><br>eles<br><br>他们都是医生。<br><small>Todos eles são médicos.</small>	licao-4 oficial
+<span style="font-size:48px">们</span>	<b>men</b><br><br>sufixo de plural<br><br><small>Para pessoas: 我们, 你们, 他们, 老师们.</small><br><br>老师们都很忙。<br><small>Os professores estão todos ocupados.</small>	licao-4 oficial
+<span style="font-size:48px">一起</span>	<b>yìqǐ</b><br><br>juntos<br><br>我们一起吃饭吧。<br><small>Vamos comer juntos.</small>	licao-4 oficial
+<span style="font-size:48px">上课</span>	<b>shàngkè</b><br><br>ter aula<br><br>我们几点上课？<br><small>A que horas temos aula?</small>	licao-4 oficial
+<span style="font-size:48px">说</span>	<b>shuō</b><br><br>falar; dizer<br><br>他说英语。<br><small>Ele fala inglês.</small>	licao-4 oficial
+<span style="font-size:48px">法国</span>	<b>Fǎguó</b><br><br>França<br><br>我妈妈是法国人。<br><small>Minha mãe é francesa.</small>	licao-4 oficial
+<span style="font-size:48px">汉语</span>	<b>Hànyǔ</b><br><br>língua chinesa<br><br>你学习汉语吗？<br><small>Você estuda chinês?</small>	licao-4 oficial
+<span style="font-size:48px">泰国</span>	<b>Tàiguó</b><br><br>Tailândia<br><br>他的朋友是泰国人。<br><small>O amigo dele é tailandês.</small>	licao-4 oficial
+<span style="font-size:48px">吗</span>	<b>ma</b><br><br>partícula de pergunta (sim/não)<br><br><small>Vai no fim da frase: 你是老师吗？</small><br><br>你是法国人吗？<br><small>Você é francês?</small>	licao-4 oficial
+<span style="font-size:48px">不</span>	<b>bù</b><br><br>não<br><br>我不喝啤酒。<br><small>Eu não bebo cerveja.</small>	licao-4 oficial
+<span style="font-size:48px">中国</span>	<b>Zhōngguó</b><br><br>China<br><br>我在中国学习。<br><small>Eu estudo na China.</small>	licao-4 oficial
+<span style="font-size:48px">英语</span>	<b>Yīngyǔ</b><br><br>inglês (língua)<br><br>你说英语吗？<br><small>Você fala inglês?</small>	licao-4 oficial
+<span style="font-size:48px">法语</span>	<b>Fǎyǔ</b><br><br>francês (língua)<br><br>她学习法语。<br><small>Ela estuda francês.</small>	licao-4 oficial
+<span style="font-size:48px">谁</span>	<b>shéi</b><br><br>quem?<br><br>他是谁？<br><small>Quem é ele?</small>	licao-4 oficial
+<span style="font-size:48px">同学</span>	<b>tóngxué</b><br><br>colega de classe<br><br>这是我的同学。<br><small>Este é meu colega de classe.</small>	licao-4 oficial
+<span style="font-size:48px">对</span>	<b>duì</b><br><br>certo; sim, é isso<br><br><small>对，我学习法语。 (revisão do 期中考试复习)</small><br><br>对，我是留学生。<br><small>Certo, eu sou estudante estrangeiro.</small>	licao-4 oficial
+<span style="font-size:48px">家</span>	<b>jiā</b><br><br>casa; família; classificador de empresas e lojas<br><br><small>我家有四口人。 / 一家公司, 一家饭馆.</small><br><br>我家有四口人。<br><small>Na minha família somos quatro.</small>	licao-5 oficial
+<span style="font-size:48px">有</span>	<b>yǒu</b><br><br>ter; haver<br><br>你有时间吗？<br><small>Você tem tempo?</small>	licao-5 oficial
+<span style="font-size:48px">口</span>	<b>kǒu</b><br><br>boca; classificador para membros da família<br><br><small>你家有几口人？ — Quantas pessoas há na sua família?</small><br><br>你家有几口人？<br><small>Quantas pessoas há na sua família?</small>	licao-5 oficial
+<span style="font-size:48px">爸爸</span>	<b>bàba</b><br><br>pai<br><br>我爸爸是律师。<br><small>Meu pai é advogado.</small>	licao-5 oficial
+<span style="font-size:48px">妈妈</span>	<b>māma</b><br><br>mãe<br><br>我妈妈是医生。<br><small>Minha mãe é médica.</small>	licao-5 oficial
+<span style="font-size:48px">哥哥</span>	<b>gēge</b><br><br>irmão mais velho<br><br>我哥哥在北京工作。<br><small>Meu irmão mais velho trabalha em Pequim.</small>	licao-5 oficial
+<span style="font-size:48px">和</span>	<b>hé</b><br><br>e (entre substantivos)<br><br><small>Liga nomes (爸爸和妈妈), não frases.</small><br><br>我和他是朋友。<br><small>Eu e ele somos amigos.</small>	licao-5 oficial
+<span style="font-size:48px">职员</span>	<b>zhíyuán</b><br><br>funcionário (de escritório)<br><br>她是银行职员。<br><small>Ela é funcionária de banco.</small>	licao-5 oficial
+<span style="font-size:48px">都</span>	<b>dōu</b><br><br>todos; ambos<br><br><small>Vem antes do verbo: 我们都是学生.</small><br><br>我们都很高兴。<br><small>Todos nós estamos contentes.</small>	licao-5 oficial
+<span style="font-size:48px">大学生</span>	<b>dàxuéshēng</b><br><br>universitário<br><br>我哥哥是大学生。<br><small>Meu irmão mais velho é universitário.</small>	licao-5 oficial
+<span style="font-size:48px">几</span>	<b>jǐ</b><br><br>quantos? (número pequeno)<br><br><small>Espera resposta até ~10; para qualquer quantidade, 多少.</small><br><br>你有几个中国朋友？<br><small>Quantos amigos chineses você tem?</small>	licao-5 oficial
+<span style="font-size:48px">做</span>	<b>zuò</b><br><br>fazer<br><br>你爸爸做什么工作？<br><small>Em que seu pai trabalha?</small>	licao-5 oficial
+<span style="font-size:48px">工作</span>	<b>gōngzuò</b><br><br>trabalhar; trabalho<br><br>我妈妈在银行工作。<br><small>Minha mãe trabalha em um banco.</small>	licao-5 oficial
+<span style="font-size:48px">律师</span>	<b>lǜshī</b><br><br>advogado(a)<br><br>她不是律师。<br><small>Ela não é advogada.</small>	licao-5 oficial
+<span style="font-size:48px">医生</span>	<b>yīshēng</b><br><br>médico(a)<br><br>我想做医生。<br><small>Eu quero ser médico.</small>	licao-5 oficial
+<span style="font-size:48px">你们</span>	<b>nǐmen</b><br><br>vocês<br><br>你们是哪国人？<br><small>De que país vocês são?</small>	licao-5 oficial
+<span style="font-size:48px">班</span>	<b>bān</b><br><br>turma<br><br>我们班有十个学生。<br><small>Nossa turma tem dez estudantes.</small>	licao-5 oficial
+<span style="font-size:48px">多少</span>	<b>duōshao</b><br><br>quanto(s)?<br><br><small>Qualquer quantidade; para números pequenos, 几.</small><br><br>你们班有多少人？<br><small>Quantas pessoas há na sua turma?</small>	licao-5 oficial
+<span style="font-size:48px">个</span>	<b>gè</b><br><br>classificador geral<br><br><small>Entre número e substantivo: 三个学生.</small><br><br>我有一个妹妹。<br><small>Eu tenho uma irmã mais nova.</small>	licao-5 oficial
+<span style="font-size:48px">学生</span>	<b>xuésheng</b><br><br>estudante<br><br>他不是学生，是老师。<br><small>Ele não é estudante, é professor.</small>	licao-5 oficial
+<span style="font-size:48px">我们</span>	<b>wǒmen</b><br><br>nós<br><br>我们去吃饭吧。<br><small>Vamos comer.</small>	licao-5 oficial
+<span style="font-size:48px">两</span>	<b>liǎng</b><br><br>dois (antes de classificador)<br><br><small>两个人, não 二个人.</small><br><br>我买两个面包。<br><small>Vou comprar dois pães.</small>	licao-5 oficial
+<span style="font-size:48px">没有</span>	<b>méiyǒu</b><br><br>não ter; não haver<br><br><small>Negação de 有 é sempre 没, nunca 不: 我没有哥哥。 (revisão do 期中考试复习)</small><br><br>我没有弟弟。<br><small>Eu não tenho irmão mais novo.</small>	licao-5 oficial
+<span style="font-size:48px">的</span>	<b>de</b><br><br>partícula de posse (de)<br><br><small>他是我的同学。 (revisão do 期中考试复习)</small><br><br>这是我的书。<br><small>Este é o meu livro.</small>	licao-5 oficial
+<span style="font-size:48px">想</span>	<b>xiǎng</b><br><br>querer (fazer algo); pensar<br><br><small>想 + verbo: 我想买一台电脑。</small><br><br>我想喝水。<br><small>Eu quero beber água.</small>	licao-6 oficial
+<span style="font-size:48px">买</span>	<b>mǎi</b><br><br>comprar<br><br><small>Tom 3. Não confundir com 卖 mài (vender, tom 4).</small><br><br>我去超市买牛奶。<br><small>Vou ao supermercado comprar leite.</small>	licao-6 oficial
+<span style="font-size:48px">电子词典</span>	<b>diànzǐ cídiǎn</b><br><br>dicionário eletrônico<br><br>我想买一部电子词典。<br><small>Quero comprar um dicionário eletrônico.</small>	licao-6 oficial
+<span style="font-size:48px">电子</span>	<b>diànzǐ</b><br><br>eletrônico; elétron<br><br>那是一部电子词典。<br><small>Aquilo é um dicionário eletrônico.</small>	licao-6 oficial
+<span style="font-size:48px">词典</span>	<b>cídiǎn</b><br><br>dicionário<br><br>你有中英词典吗？<br><small>Você tem um dicionário chinês-inglês?</small>	licao-6 oficial
+<span style="font-size:48px">电脑</span>	<b>diànnǎo</b><br><br>computador<br><br>我的电脑在宿舍里。<br><small>Meu computador está no dormitório.</small>	licao-6 oficial
+<span style="font-size:48px">部</span>	<b>bù</b><br><br>classificador de aparelhos pequenos e filmes<br><br><small>一部电子词典, 一部手机.</small><br><br>我买一部手机。<br><small>Vou comprar um celular.</small>	licao-6 oficial
+<span style="font-size:48px">百</span>	<b>bǎi</b><br><br>cem<br><br>这件衣服一百块钱。<br><small>Esta roupa custa cem yuans.</small>	licao-6 oficial
+<span style="font-size:48px">块</span>	<b>kuài</b><br><br>yuan (falado)<br><br><small>Unidade de dinheiro na fala; 块 = 元.</small><br><br>一杯咖啡二十块。<br><small>Um café custa vinte yuans.</small>	licao-6 oficial
+<span style="font-size:48px">钱</span>	<b>qián</b><br><br>dinheiro<br><br>我没有钱。<br><small>Eu não tenho dinheiro.</small>	licao-6 oficial
+<span style="font-size:48px">台</span>	<b>tái</b><br><br>classificador de máquinas<br><br><small>一台电脑.</small><br><br>他有两台电脑。<br><small>Ele tem dois computadores.</small>	licao-6 oficial
+<span style="font-size:48px">千</span>	<b>qiān</b><br><br>mil<br><br>这台电脑五千块钱。<br><small>Este computador custa cinco mil yuans.</small>	licao-6 oficial
+<span style="font-size:48px">一共</span>	<b>yígòng</b><br><br>ao todo; no total<br><br><small>一共多少钱？</small><br><br>一共多少钱？<br><small>Quanto é ao todo?</small>	licao-6 oficial
+<span style="font-size:48px">需要</span>	<b>xūyào</b><br><br>precisar; necessitar<br><br>你需要什么？<br><small>Do que você precisa?</small>	licao-6 oficial
+<span style="font-size:48px">营业员</span>	<b>yíngyèyuán</b><br><br>atendente; vendedor(a) de loja<br><br>营业员，这个多少钱？<br><small>Atendente, quanto custa este?</small>	licao-6 oficial
+<span style="font-size:48px">要</span>	<b>yào</b><br><br>querer; precisar<br><br><small>要 + coisa: 我要面包。要 + verbo: 我要买…</small><br><br>我要一杯茶。<br><small>Quero uma xícara de chá.</small>	licao-6 oficial
+<span style="font-size:48px">面包</span>	<b>miànbāo</b><br><br>pão<br><br>早饭我吃面包。<br><small>No café da manhã eu como pão.</small>	licao-6 oficial
+<span style="font-size:48px">种</span>	<b>zhǒng</b><br><br>tipo; espécie (classificador)<br><br><small>这种、哪种、几种.</small><br><br>你要哪种苹果？<br><small>Que tipo de maçã você quer?</small>	licao-6 oficial
+<span style="font-size:48px">这</span>	<b>zhè</b><br><br>este; isto<br><br><small>O oposto é 那 nà.</small><br><br>这是什么？<br><small>O que é isto?</small>	licao-6 oficial
+<span style="font-size:48px">谢谢</span>	<b>xièxie</b><br><br>obrigado<br><br>谢谢你的礼物！<br><small>Obrigado pelo presente!</small>	licao-6 oficial
+<span style="font-size:48px">不客气</span>	<b>bú kèqi</b><br><br>de nada<br><br><small>不 vira bú antes de tom 4.</small><br><br>不客气，再见！<br><small>De nada, tchau!</small>	licao-6 oficial
+<span style="font-size:48px">客气</span>	<b>kèqi</b><br><br>educado; cerimonioso<br><br>你太客气了！<br><small>Você é educado demais!</small>	licao-6 oficial
+<span style="font-size:48px">香蕉</span>	<b>xiāngjiāo</b><br><br>banana<br><br>香蕉多少钱一斤？<br><small>Quanto custa meio quilo de banana?</small>	licao-6 oficial
+<span style="font-size:48px">斤</span>	<b>jīn</b><br><br>jin (meio quilo)<br><br><small>香蕉多少钱一斤？</small><br><br>我要两斤苹果。<br><small>Quero um quilo de maçãs.</small>	licao-6 oficial
+<span style="font-size:48px">苹果</span>	<b>píngguǒ</b><br><br>maçã<br><br>这种苹果很好吃。<br><small>Este tipo de maçã é gostoso.</small>	licao-6 oficial
+<span style="font-size:48px">再</span>	<b>zài</b><br><br>de novo; mais (ainda)<br><br><small>我买一斤香蕉，再买一个面包。</small><br><br>我再买一瓶水。<br><small>Vou comprar mais uma garrafa de água.</small>	licao-6 oficial
+<span style="font-size:48px">毛</span>	<b>máo</b><br><br>mao (0,1 yuan, falado)<br><br><small>毛 = 角. 四块五(毛) = 4,50.</small><br><br>香蕉三块五毛一斤。<br><small>A banana custa 3,50 yuans meio quilo.</small>	licao-6 oficial
+<span style="font-size:48px">多少钱</span>	<b>duōshao qián</b><br><br>quanto custa?<br><br>这本书多少钱？<br><small>Quanto custa este livro?</small>	licao-6 oficial
+<span style="font-size:48px">元</span>	<b>yuán</b><br><br>yuan (escrito)<br><br><small>元 na escrita, 块 na fala.</small><br><br>一共一百元。<br><small>São cem yuans ao todo.</small>	licao-6 oficial
+<span style="font-size:48px">角</span>	<b>jiǎo</b><br><br>jiao (0,1 yuan, escrito)<br><br><small>角 na escrita, 毛 na fala.</small><br><br>十角是一元。<br><small>Dez jiao são um yuan.</small>	licao-6 oficial
+<span style="font-size:48px">分</span>	<b>fēn</b><br><br>minuto; fen (0,01 yuan)<br><br><small>Hora: 六点五分 = 6:05. Dinheiro: 1角 = 10分.</small><br><br>现在八点十分。<br><small>Agora são oito e dez.</small>	licao-6 oficial
+<span style="font-size:48px">万</span>	<b>wàn</b><br><br>dez mil<br><br>这台电脑一万块钱。<br><small>Este computador custa dez mil yuans.</small>	licao-6 oficial
+<span style="font-size:48px">那</span>	<b>nà</b><br><br>aquele; aquilo<br><br>那是我们的教室。<br><small>Aquela é a nossa sala de aula.</small>	licao-6 oficial
+<span style="font-size:48px">手机</span>	<b>shǒujī</b><br><br>celular<br><br>我的手机在哪儿？<br><small>Onde está meu celular?</small>	licao-6 oficial
+<span style="font-size:48px">看</span>	<b>kàn</b><br><br>ver; olhar<br><br><small>看书 = ler; 看电视 = ver TV; 看电影 = ver filme. (生词 da lição 7)</small><br><br>我晚上看书。<br><small>À noite eu leio.</small>	licao-6 oficial
+<span style="font-size:48px">人民币</span>	<b>rénmínbì</b><br><br>renminbi (moeda chinesa)<br><br>我没有人民币。<br><small>Eu não tenho renminbi.</small>	licao-6 extra
+<span style="font-size:48px">人民</span>	<b>rénmín</b><br><br>povo<br><br>中国人民很客气。<br><small>O povo chinês é educado.</small>	licao-6 extra
+<span style="font-size:48px">现金</span>	<b>xiànjīn</b><br><br>dinheiro vivo<br><br>我没有现金。<br><small>Eu não tenho dinheiro vivo.</small>	licao-6 extra
+<span style="font-size:48px">微信</span>	<b>Wēixìn</b><br><br>WeChat<br><br>你有微信吗？<br><small>Você tem WeChat?</small>	licao-6 extra
+<span style="font-size:48px">刷卡</span>	<b>shuā kǎ</b><br><br>passar o cartão<br><br>我刷卡，好吗？<br><small>Pago com cartão, tudo bem?</small>	licao-6 extra
+<span style="font-size:48px">支付宝</span>	<b>Zhīfùbǎo</b><br><br>Alipay<br><br>我用支付宝。<br><small>Eu uso Alipay.</small>	licao-6 extra
+<span style="font-size:48px">怎么卖</span>	<b>zěnme mài</b><br><br>quanto está? (a como é vendido)<br><br><small>苹果怎么卖？</small><br><br>请问，草莓怎么卖？<br><small>Com licença, quanto está o morango?</small>	licao-6 extra
+<span style="font-size:48px">卖</span>	<b>mài</b><br><br>vender<br><br><small>Tom 4. Não confundir com 买 mǎi (comprar).</small><br><br>这儿卖水果吗？<br><small>Aqui vende fruta?</small>	licao-6 extra
+<span style="font-size:48px">贵</span>	<b>guì</b><br><br>caro<br><br>这件衣服很贵。<br><small>Esta roupa é cara.</small>	licao-6 extra
+<span style="font-size:48px">便宜</span>	<b>piányi</b><br><br>barato<br><br>这儿的水果很便宜。<br><small>As frutas daqui são baratas.</small>	licao-6 extra
+<span style="font-size:48px">太贵了</span>	<b>tài guì le</b><br><br>caro demais!<br><br>太贵了，我不买。<br><small>Caro demais, não vou comprar.</small>	licao-6 extra
+<span style="font-size:48px">便宜一点儿</span>	<b>piányi yìdiǎnr</b><br><br>faz mais barato? (um pouco mais barato)<br><br>便宜一点儿，好吗？<br><small>Faz mais barato, pode ser?</small>	licao-6 extra
+<span style="font-size:48px">很多</span>	<b>hěn duō</b><br><br>muito(s)<br><br>超市里有很多人。<br><small>Há muita gente no supermercado.</small>	licao-6 extra
+<span style="font-size:48px">市场</span>	<b>shìchǎng</b><br><br>mercado; feira<br><br>我去市场买菜。<br><small>Vou à feira comprar verduras.</small>	licao-6 extra
+<span style="font-size:48px">国家</span>	<b>guójiā</b><br><br>país<br><br>泰国是一个漂亮的国家。<br><small>A Tailândia é um país bonito.</small>	licao-6 extra
+<span style="font-size:48px">给</span>	<b>gěi</b><br><br>dar; para (alguém)<br><br><small>给我看 = mostre para mim.</small><br><br>请给我一杯水。<br><small>Por favor, me dê um copo de água.</small>	licao-6 extra
+<span style="font-size:48px">中英词典</span>	<b>Zhōng-Yīng cídiǎn</b><br><br>dicionário chinês-inglês<br><br>这本中英词典很贵。<br><small>Este dicionário chinês-inglês é caro.</small>	licao-6 extra
+<span style="font-size:48px">咖啡</span>	<b>kāfēi</b><br><br>café<br><br>我每天喝咖啡。<br><small>Eu tomo café todo dia.</small>	licao-6 extra
+<span style="font-size:48px">杯</span>	<b>bēi</b><br><br>copo; xícara (classificador)<br><br><small>一杯咖啡.</small><br><br>我要两杯咖啡。<br><small>Quero dois cafés.</small>	licao-6 extra
+<span style="font-size:48px">牛奶</span>	<b>niúnǎi</b><br><br>leite<br><br>我早上喝牛奶。<br><small>De manhã eu bebo leite.</small>	licao-6 extra
+<span style="font-size:48px">袋</span>	<b>dài</b><br><br>saco; pacote (classificador)<br><br><small>一袋牛奶.</small><br><br>我买一袋牛奶。<br><small>Vou comprar um saco de leite.</small>	licao-6 extra
+<span style="font-size:48px">啤酒</span>	<b>píjiǔ</b><br><br>cerveja<br><br>你喝啤酒吗？<br><small>Você bebe cerveja?</small>	licao-6 extra
+<span style="font-size:48px">瓶</span>	<b>píng</b><br><br>garrafa (classificador)<br><br><small>一瓶啤酒.</small><br><br>我要一瓶啤酒。<br><small>Quero uma garrafa de cerveja.</small>	licao-6 extra
+<span style="font-size:48px">矿泉水</span>	<b>kuàngquánshuǐ</b><br><br>água mineral<br><br>请给我一瓶矿泉水。<br><small>Por favor, me dê uma garrafa de água mineral.</small>	licao-6 extra
+<span style="font-size:48px">水果</span>	<b>shuǐguǒ</b><br><br>fruta<br><br>我每天吃水果。<br><small>Eu como fruta todo dia.</small>	licao-6 extra
+<span style="font-size:48px">西瓜</span>	<b>xīguā</b><br><br>melancia<br><br>这个西瓜很大。<br><small>Esta melancia é grande.</small>	licao-6 extra
+<span style="font-size:48px">草莓</span>	<b>cǎoméi</b><br><br>morango<br><br>草莓很贵。<br><small>O morango está caro.</small>	licao-6 extra
+<span style="font-size:48px">橘子</span>	<b>júzi</b><br><br>tangerina<br><br>橘子五块钱一斤。<br><small>A tangerina custa cinco yuans meio quilo.</small>	licao-6 extra
+<span style="font-size:48px">柚子</span>	<b>yòuzi</b><br><br>pomelo (toranja chinesa)<br><br>我想买一个柚子。<br><small>Quero comprar um pomelo.</small>	licao-6 extra
+<span style="font-size:48px">芒果</span>	<b>mángguǒ</b><br><br>manga<br><br>这个芒果不新鲜。<br><small>Esta manga não está fresca.</small>	licao-6 extra
+<span style="font-size:48px">葡萄</span>	<b>pútao</b><br><br>uva<br><br>你吃葡萄吗？<br><small>Você come uva?</small>	licao-6 extra
+<span style="font-size:48px">梨</span>	<b>lí</b><br><br>pera<br><br>我吃一个梨。<br><small>Vou comer uma pera.</small>	licao-6 extra
+<span style="font-size:48px">冬枣</span>	<b>dōngzǎo</b><br><br>jujuba de inverno (fruta)<br><br>冬枣多少钱一斤？<br><small>Quanto custa meio quilo de jujuba?</small>	licao-6 extra
+<span style="font-size:48px">荔枝</span>	<b>lìzhī</b><br><br>lichia<br><br>荔枝很好吃。<br><small>A lichia é gostosa.</small>	licao-6 extra
+<span style="font-size:48px">猕猴桃</span>	<b>míhóutáo</b><br><br>kiwi<br><br>我买五个猕猴桃。<br><small>Vou comprar cinco kiwis.</small>	licao-6 extra
+<span style="font-size:48px">蔬菜</span>	<b>shūcài</b><br><br>verduras; legumes<br><br>这儿的蔬菜很新鲜。<br><small>As verduras daqui são frescas.</small>	licao-6 extra
+<span style="font-size:48px">小白菜</span>	<b>xiǎobáicài</b><br><br>acelga chinesa (bok choy)<br><br>小白菜很便宜。<br><small>A acelga chinesa é barata.</small>	licao-6 extra
+<span style="font-size:48px">蒿子秆</span>	<b>hāozigǎn</b><br><br>crisântemo comestível (verdura)<br><br>那个市场卖蒿子秆。<br><small>Aquela feira vende crisântemo comestível.</small>	licao-6 extra
+<span style="font-size:48px">菠菜</span>	<b>bōcài</b><br><br>espinafre<br><br>我要一斤菠菜。<br><small>Quero meio quilo de espinafre.</small>	licao-6 extra
+<span style="font-size:48px">青萝卜</span>	<b>qīng luóbo</b><br><br>rabanete verde<br><br>这是青萝卜吗？<br><small>Isto é rabanete verde?</small>	licao-6 extra
+<span style="font-size:48px">圆白菜</span>	<b>yuánbáicài</b><br><br>repolho<br><br>我买一个圆白菜。<br><small>Vou comprar um repolho.</small>	licao-6 extra
+<span style="font-size:48px">茄子</span>	<b>qiézi</b><br><br>berinjela<br><br>茄子怎么卖？<br><small>Quanto está a berinjela?</small>	licao-6 extra
+<span style="font-size:48px">油菜</span>	<b>yóucài</b><br><br>couve chinesa (colza)<br><br>今天的油菜不贵。<br><small>A couve chinesa de hoje não está cara.</small>	licao-6 extra
+<span style="font-size:48px">尖椒</span>	<b>jiānjiāo</b><br><br>pimentão verde comprido<br><br>我不吃尖椒。<br><small>Eu não como pimentão comprido.</small>	licao-6 extra
+<span style="font-size:48px">土豆</span>	<b>tǔdòu</b><br><br>batata<br><br>我买三斤土豆。<br><small>Vou comprar um quilo e meio de batata.</small>	licao-6 extra
+<span style="font-size:48px">西葫芦</span>	<b>xīhúlu</b><br><br>abobrinha<br><br>西葫芦三块钱一斤。<br><small>A abobrinha custa três yuans meio quilo.</small>	licao-6 extra
+<span style="font-size:48px">蛇豆</span>	<b>shédòu</b><br><br>feijão-serpente (vagem comprida)<br><br>那是蛇豆吗？<br><small>Aquilo é feijão-serpente?</small>	licao-6 extra
+<span style="font-size:48px">把</span>	<b>bǎ</b><br><br>maço (classificador)<br><br><small>1.50元/把 = 1,50 o maço.</small><br><br>我买一把菠菜。<br><small>Vou comprar um maço de espinafre.</small>	licao-6 extra
+<span style="font-size:48px">人民大会堂</span>	<b>Rénmín Dàhuìtáng</b><br><br>Grande Salão do Povo<br><br>人民大会堂在北京。<br><small>O Grande Salão do Povo fica em Pequim.</small>	licao-6 extra
+<span style="font-size:48px">西藏</span>	<b>Xīzàng</b><br><br>Tibete<br><br>我想去西藏玩儿。<br><small>Quero passear no Tibete.</small>	licao-6 extra
+<span style="font-size:48px">布达拉宫</span>	<b>Bùdálā Gōng</b><br><br>Palácio de Potala<br><br>布达拉宫在西藏。<br><small>O Palácio de Potala fica no Tibete.</small>	licao-6 extra
+<span style="font-size:48px">山东</span>	<b>Shāndōng</b><br><br>Shandong (província)<br><br>他家在山东。<br><small>A casa dele fica em Shandong.</small>	licao-6 extra
+<span style="font-size:48px">泰山</span>	<b>Tài Shān</b><br><br>Monte Tai<br><br>我们去爬泰山吧。<br><small>Vamos subir o Monte Tai.</small>	licao-6 extra
+<span style="font-size:48px">浙江</span>	<b>Zhèjiāng</b><br><br>Zhejiang (província)<br><br>杭州在浙江。<br><small>Hangzhou fica em Zhejiang.</small>	licao-6 extra
+<span style="font-size:48px">杭州</span>	<b>Hángzhōu</b><br><br>Hangzhou (cidade)<br><br>杭州非常漂亮。<br><small>Hangzhou é muito bonita.</small>	licao-6 extra
+<span style="font-size:48px">西湖</span>	<b>Xī Hú</b><br><br>Lago Oeste (Hangzhou)<br><br>西湖的风景很漂亮。<br><small>A paisagem do Lago Oeste é bonita.</small>	licao-6 extra
+<span style="font-size:48px">练习</span>	<b>liànxí</b><br><br>exercício; praticar<br><br>我每天练习汉语。<br><small>Eu pratico chinês todo dia.</small>	licao-6 extra
+<span style="font-size:48px">复习</span>	<b>fùxí</b><br><br>revisar; revisão<br><br>晚上我复习生词。<br><small>À noite eu reviso as palavras novas.</small>	licao-6 extra
+<span style="font-size:48px">作业</span>	<b>zuòyè</b><br><br>dever de casa<br><br>我还没做作业。<br><small>Ainda não fiz o dever de casa.</small>	licao-6 extra
+<span style="font-size:48px">生词</span>	<b>shēngcí</b><br><br>palavras novas (vocabulário da lição)<br><br>今天的生词很多。<br><small>Há muitas palavras novas hoje.</small>	licao-6 extra
+<span style="font-size:48px">课文</span>	<b>kèwén</b><br><br>texto da lição<br><br>请看课文。<br><small>Por favor, olhem o texto.</small>	licao-6 extra
+<span style="font-size:48px">课</span>	<b>kè</b><br><br>aula; lição<br><br>今天没有课。<br><small>Hoje não tem aula.</small>	licao-6 extra
+<span style="font-size:48px">第</span>	<b>dì</b><br><br>prefixo de ordinal (第6课 = lição 6)<br><br>今天我们学习第十课。<br><small>Hoje estudamos a lição dez.</small>	licao-6 extra
+<span style="font-size:48px">问题</span>	<b>wèntí</b><br><br>pergunta; problema<br><br>我有一个问题。<br><small>Eu tenho uma pergunta.</small>	licao-6 extra
+<span style="font-size:48px">考试</span>	<b>kǎoshì</b><br><br>prova; fazer prova<br><br>明天有考试。<br><small>Amanhã tem prova.</small>	licao-6 extra
+<span style="font-size:48px">期中考试</span>	<b>qīzhōng kǎoshì</b><br><br>prova do meio do semestre<br><br>期中考试是什么时候？<br><small>Quando é a prova do meio do semestre?</small>	licao-6 extra
+<span style="font-size:48px">语音</span>	<b>yǔyīn</b><br><br>pronúncia; fonética<br><br>我们先练习语音。<br><small>Primeiro praticamos a pronúncia.</small>	licao-6 extra
+<span style="font-size:48px">知识</span>	<b>zhīshi</b><br><br>conhecimento<br><br>书里有很多知识。<br><small>Há muito conhecimento nos livros.</small>	licao-6 extra
+<span style="font-size:48px">词语</span>	<b>cíyǔ</b><br><br>palavras; expressões<br><br>请用这个词语写一个句子。<br><small>Por favor, escreva uma frase com esta palavra.</small>	licao-6 extra
+<span style="font-size:48px">动词</span>	<b>dòngcí</b><br><br>verbo<br><br>“吃”是动词。<br><small>"Comer" é um verbo.</small>	licao-6 extra
+<span style="font-size:48px">代词</span>	<b>dàicí</b><br><br>pronome<br><br>“我”是代词。<br><small>"Eu" é um pronome.</small>	licao-6 extra
+<span style="font-size:48px">副词</span>	<b>fùcí</b><br><br>advérbio<br><br>“也”是副词。<br><small>"Também" é um advérbio.</small>	licao-6 extra
+<span style="font-size:48px">量词</span>	<b>liàngcí</b><br><br>classificador<br><br>“本”是量词。<br><small>"Ben" é um classificador.</small>	licao-6 extra
+<span style="font-size:48px">大学</span>	<b>dàxué</b><br><br>universidade<br><br><small>你是哪个大学的留学生？</small><br><br>我哥哥在大学工作。<br><small>Meu irmão trabalha em uma universidade.</small>	licao-6 extra
+<span style="font-size:48px">变调</span>	<b>biàndiào</b><br><br>mudança de tom (sândi)<br><br><small>一 e 不 mudam de tom conforme a sílaba seguinte.</small><br><br>今天我们学习变调。<br><small>Hoje estudamos a mudança de tom.</small>	licao-6 extra
+<span style="font-size:48px">补充</span>	<b>bǔchōng</b><br><br>complementar; suplementar<br><br><small>补充词语 = vocabulário complementar.</small><br><br>老师给我们补充生词。<br><small>O professor nos dá palavras complementares.</small>	licao-6 extra
+<span style="font-size:48px">对话</span>	<b>duìhuà</b><br><br>diálogo<br><br>我们练习对话吧。<br><small>Vamos praticar o diálogo.</small>	licao-6 extra
+<span style="font-size:48px">句子</span>	<b>jùzi</b><br><br>frase<br><br>请写三个句子。<br><small>Por favor, escreva três frases.</small>	licao-6 extra
+<span style="font-size:48px">完成</span>	<b>wánchéng</b><br><br>completar; concluir<br><br>我今天完成作业。<br><small>Hoje eu termino o dever de casa.</small>	licao-6 extra
+<span style="font-size:48px">写作</span>	<b>xiězuò</b><br><br>redação; escrever (texto)<br><br>我练习写作。<br><small>Eu pratico redação.</small>	licao-6 extra
+<span style="font-size:48px">整理</span>	<b>zhěnglǐ</b><br><br>organizar; arrumar<br><br><small>把词语整理成句子 = ordenar as palavras em frases.</small><br><br>我下午整理我的书。<br><small>À tarde eu arrumo os meus livros.</small>	licao-6 extra
+<span style="font-size:48px">连线</span>	<b>liánxiàn</b><br><br>ligar com linhas (exercício)<br><br>请先连线，然后回答问题。<br><small>Primeiro ligue com linhas, depois responda às perguntas.</small>	licao-6 extra
+<span style="font-size:48px">选词填空</span>	<b>xuǎn cí tián kòng</b><br><br>escolher a palavra e preencher a lacuna<br><br>今天的作业是选词填空。<br><small>O dever de hoje é completar com palavras.</small>	licao-6 extra
+<span style="font-size:48px">每</span>	<b>měi</b><br><br>cada<br><br><small>每个词只能用一次 = cada palavra só pode ser usada uma vez.</small><br><br>我每个星期天都爬山。<br><small>Todo domingo eu faço trilha.</small>	licao-6 extra
+<span style="font-size:48px">次</span>	<b>cì</b><br><br>vez (classificador)<br><br>我每天吃三次饭。<br><small>Eu como três vezes por dia.</small>	licao-6 extra
+<span style="font-size:48px">只</span>	<b>zhǐ</b><br><br>só; apenas<br><br>我只有十块钱。<br><small>Eu só tenho dez yuans.</small>	licao-6 extra
+<span style="font-size:48px">能</span>	<b>néng</b><br><br>poder; conseguir<br><br>你明天能来吗？<br><small>Você pode vir amanhã?</small>	licao-6 extra
+<span style="font-size:48px">员</span>	<b>yuán</b><br><br>membro; funcionário (sufixo)<br><br><small>营业员, 职员.</small><br><br>他是一个营业员。<br><small>Ele é atendente de loja.</small>	licao-6 extra
+<span style="font-size:48px">哪个</span>	<b>nǎge</b><br><br>qual?<br><br>你是哪个大学的学生？<br><small>Você é aluno de qual universidade?</small>	licao-6 extra
+<span style="font-size:48px">词</span>	<b>cí</b><br><br>palavra<br><br>这个词是什么？<br><small>Que palavra é esta?</small>	licao-6 extra
+<span style="font-size:48px">共</span>	<b>gòng</b><br><br>ao todo; no total<br><br><small>共5分 = 5 pontos no total. Na fala, 一共.</small><br><br>我们班共有十个学生。<br><small>Nossa turma tem ao todo dez alunos.</small>	licao-6 extra
+<span style="font-size:48px">下面</span>	<b>xiàmian</b><br><br>abaixo; a seguir<br><br><small>下面的句子 = as frases abaixo.</small><br><br>请看下面的句子。<br><small>Veja as frases abaixo.</small>	licao-6 extra
+<span style="font-size:48px">所给</span>	<b>suǒ gěi</b><br><br>dado; fornecido (no enunciado)<br><br><small>用所给的词完成对话 = complete com as palavras dadas.</small><br><br>请用所给的词。<br><small>Use as palavras dadas.</small>	licao-6 extra
+<span style="font-size:48px">读</span>	<b>dú</b><br><br>ler (em voz alta)<br><br><small>读出 = ler em voz alta.</small><br><br>请读课文。<br><small>Leia o texto da lição.</small>	licao-6 extra
+<span style="font-size:48px">选择</span>	<b>xuǎnzé</b><br><br>escolher; opção<br><br>请选择一个词。<br><small>Escolha uma palavra.</small>	licao-6 extra
+<span style="font-size:48px">正确</span>	<b>zhèngquè</b><br><br>correto<br><br>请选择正确的词。<br><small>Escolha a palavra correta.</small>	licao-6 extra
+<span style="font-size:48px">拼音</span>	<b>pīnyīn</b><br><br>pinyin<br><br>这个词的拼音是什么？<br><small>Qual é o pinyin desta palavra?</small>	licao-6 extra
+<span style="font-size:48px">声调</span>	<b>shēngdiào</b><br><br>tom (da sílaba)<br><br>这个词是什么声调？<br><small>Que tom tem esta palavra?</small>	licao-6 extra
+<span style="font-size:48px">标</span>	<b>biāo</b><br><br>marcar; assinalar<br><br><small>标上声调 = marcar o tom.</small><br><br>请标声调。<br><small>Marque o tom.</small>	licao-6 extra
+<span style="font-size:48px">成</span>	<b>chéng</b><br><br>em; virar (resultado, depois do verbo)<br><br><small>整理成句子 = organizar em frases; 改写成…… = reescrever como…</small><br><br>请把词语整理成句子。<br><small>Organize as palavras em frases.</small>	licao-6 extra
+<span style="font-size:48px">数字</span>	<b>shùzì</b><br><br>número; algarismo<br><br>请读下面的数字。<br><small>Leia os números abaixo.</small>	licao-6 extra
+<span style="font-size:48px">钱数</span>	<b>qiánshù</b><br><br>quantia (de dinheiro)<br><br>请读下面的钱数。<br><small>Leia as quantias abaixo.</small>	licao-6 extra
+<span style="font-size:48px">综合</span>	<b>zōnghé</b><br><br>geral; abrangente<br><br><small>综合练习 = exercícios gerais.</small><br><br>我们做综合练习。<br><small>Fazemos os exercícios gerais.</small>	licao-6 extra
+<span style="font-size:48px">光盘</span>	<b>guāngpán</b><br><br>CD; disco<br><br><small>Só em pinyin no exercício de 一: yì zhāng guāngpán.</small><br><br>我买一张光盘。<br><small>Compro um CD.</small>	licao-6 extra
+<span style="font-size:48px">怎么</span>	<b>zěnme</b><br><br>como?<br><br><small>苹果怎么卖？ = a quanto está a maçã?</small><br><br>这个词怎么读？<br><small>Como se lê esta palavra?</small>	licao-6 extra
+<span style="font-size:48px">这种</span>	<b>zhè zhǒng</b><br><br>este tipo (de)<br><br><small>这种面包多少钱一个？</small><br><br>这种水果很好吃。<br><small>Este tipo de fruta é gostoso.</small>	licao-6 extra
+<span style="font-size:48px">那种</span>	<b>nà zhǒng</b><br><br>aquele tipo (de)<br><br><small>这种苹果很贵，那种便宜。</small><br><br>我要那种面包。<br><small>Quero aquele tipo de pão.</small>	licao-6 extra
+<span style="font-size:48px">教学楼</span>	<b>jiàoxuélóu</b><br><br>prédio de salas de aula<br><br>教学楼在图书馆旁边。<br><small>O prédio de aulas fica ao lado da biblioteca.</small>	licao-7 oficial
+<span style="font-size:48px">教学</span>	<b>jiàoxué</b><br><br>ensino; lecionar<br><br>我们在教学楼上课。<br><small>Temos aula no prédio de aulas.</small>	licao-7 oficial
+<span style="font-size:48px">楼</span>	<b>lóu</b><br><br>prédio<br><br>那个楼是宿舍。<br><small>Aquele prédio é o dormitório.</small>	licao-7 oficial
+<span style="font-size:48px">在</span>	<b>zài</b><br><br>estar (em); ficar (em)<br><br><small>A 在 B…边: 图书馆在教学楼北边。 Antes do verbo, diz onde se faz: 我在食堂吃饭。</small><br><br>我在家。<br><small>Eu estou em casa.</small>	licao-7 oficial
+<span style="font-size:48px">这儿</span>	<b>zhèr</b><br><br>aqui<br><br>这儿有卫生间吗？<br><small>Aqui tem banheiro?</small>	licao-7 oficial
+<span style="font-size:48px">图书馆</span>	<b>túshūguǎn</b><br><br>biblioteca<br><br>我去图书馆看书。<br><small>Vou à biblioteca ler.</small>	licao-7 oficial
+<span style="font-size:48px">边</span>	<b>biān</b><br><br>lado (sufixo de direção)<br><br>银行在哪边？<br><small>De que lado fica o banco?</small>	licao-7 oficial
+<span style="font-size:48px">北边</span>	<b>běibian</b><br><br>lado norte; ao norte<br><br>超市在银行北边。<br><small>O supermercado fica ao norte do banco.</small>	licao-7 oficial
+<span style="font-size:48px">西边</span>	<b>xībian</b><br><br>lado oeste; a oeste<br><br>公园在城市西边。<br><small>O parque fica a oeste da cidade.</small>	licao-7 oficial
+<span style="font-size:48px">南边</span>	<b>nánbian</b><br><br>lado sul; ao sul<br><br>南边有一个饭馆。<br><small>Ao sul há um restaurante.</small>	licao-7 oficial
+<span style="font-size:48px">东边</span>	<b>dōngbian</b><br><br>lado leste; a leste<br><br>图书馆在教学楼东边。<br><small>A biblioteca fica a leste do prédio de aulas.</small>	licao-7 oficial
+<span style="font-size:48px">运动场</span>	<b>yùndòngchǎng</b><br><br>campo de esportes<br><br>我们去运动场跑步吧。<br><small>Vamos correr no campo de esportes.</small>	licao-7 oficial
+<span style="font-size:48px">体育馆</span>	<b>tǐyùguǎn</b><br><br>ginásio<br><br>我在体育馆打球。<br><small>Eu jogo bola no ginásio.</small>	licao-7 oficial
+<span style="font-size:48px">饭馆</span>	<b>fànguǎn</b><br><br>restaurante<br><br>我们去饭馆吃晚饭吧。<br><small>Vamos jantar no restaurante.</small>	licao-7 oficial
+<span style="font-size:48px">还</span>	<b>hái</b><br><br>também; além disso<br><br><small>我有一个弟弟，还有一个妹妹。Nesta lição, "e ainda", não "ainda (tempo)".</small><br><br>我还要一杯水。<br><small>Quero também um copo de água.</small>	licao-7 oficial
+<span style="font-size:48px">超市</span>	<b>chāoshì</b><br><br>supermercado<br><br>超市几点关门？<br><small>A que horas o supermercado fecha?</small>	licao-7 oficial
+<span style="font-size:48px">上边</span>	<b>shàngbian</b><br><br>em cima<br><br>书在桌子上边。<br><small>O livro está em cima da mesa.</small>	licao-7 oficial
+<span style="font-size:48px">下边</span>	<b>xiàbian</b><br><br>embaixo<br><br>书包在桌子下边。<br><small>A mochila está embaixo da mesa.</small>	licao-7 oficial
+<span style="font-size:48px">里边</span>	<b>lǐbian</b><br><br>dentro<br><br>教室里边有人吗？<br><small>Há alguém dentro da sala?</small>	licao-7 oficial
+<span style="font-size:48px">外边</span>	<b>wàibian</b><br><br>fora<br><br>狗在外边。<br><small>O cachorro está lá fora.</small>	licao-7 oficial
+<span style="font-size:48px">前边</span>	<b>qiánbian</b><br><br>na frente<br><br>前边有一个商店。<br><small>Na frente há uma loja.</small>	licao-7 oficial
+<span style="font-size:48px">后边</span>	<b>hòubian</b><br><br>atrás<br><br>宿舍在教学楼后边。<br><small>O dormitório fica atrás do prédio de aulas.</small>	licao-7 oficial
+<span style="font-size:48px">左边</span>	<b>zuǒbian</b><br><br>à esquerda<br><br>我左边是马丁。<br><small>À minha esquerda está o Martin.</small>	licao-7 oficial
+<span style="font-size:48px">右边</span>	<b>yòubian</b><br><br>à direita<br><br>卫生间在右边。<br><small>O banheiro fica à direita.</small>	licao-7 oficial
+<span style="font-size:48px">旁边</span>	<b>pángbiān</b><br><br>ao lado<br><br>我家旁边有一个公园。<br><small>Ao lado da minha casa há um parque.</small>	licao-7 oficial
+<span style="font-size:48px">留学生楼</span>	<b>liúxuéshēng lóu</b><br><br>dormitório dos estudantes estrangeiros<br><br>我回留学生楼。<br><small>Vou voltar para o dormitório dos estrangeiros.</small>	licao-7 oficial
+<span style="font-size:48px">银行</span>	<b>yínháng</b><br><br>banco<br><br>请问，银行几点开门？<br><small>Com licença, a que horas o banco abre?</small>	licao-7 oficial
+<span style="font-size:48px">中国银行</span>	<b>Zhōngguó Yínháng</b><br><br>Banco da China<br><br>中国银行在哪儿？<br><small>Onde fica o Banco da China?</small>	licao-7 oficial
+<span style="font-size:48px">哪儿</span>	<b>nǎr</b><br><br>onde?<br><br><small>你在哪儿？</small><br><br>你去哪儿？<br><small>Aonde você vai?</small>	licao-7 oficial
+<span style="font-size:48px">那儿</span>	<b>nàr</b><br><br>lá; ali<br><br>那儿有很多树。<br><small>Ali há muitas árvores.</small>	licao-7 oficial
+<span style="font-size:48px">去</span>	<b>qù</b><br><br>ir<br><br><small>S + 去 + lugar + fazer algo: 我去超市买苹果。</small><br><br>我去商店买东西。<br><small>Vou à loja fazer compras.</small>	licao-7 oficial
+<span style="font-size:48px">知道</span>	<b>zhīdào</b><br><br>saber (um fato)<br><br><small>你知道吗？ / 我知道。/ 我不知道。</small><br><br>我不知道他的名字。<br><small>Eu não sei o nome dele.</small>	licao-7 oficial
+<span style="font-size:48px">跟</span>	<b>gēn</b><br><br>com<br><br><small>A 跟 B 一起 + verbo: 我跟同学一起学习。</small><br><br>我跟朋友去看电影。<br><small>Vou ver um filme com um amigo.</small>	licao-7 oficial
+<span style="font-size:48px">吧</span>	<b>ba</b><br><br>partícula de sugestão ("vamos…")<br><br><small>我跟你一起去银行吧！</small><br><br>我们一起学习吧。<br><small>Vamos estudar juntos.</small>	licao-7 oficial
+<span style="font-size:48px">太</span>	<b>tài</b><br><br>demais; muito<br><br><small>太 + adjetivo + 了: 太贵了！</small><br><br>今天太忙了。<br><small>Hoje estou ocupado demais.</small>	licao-7 oficial
+<span style="font-size:48px">了</span>	<b>le</b><br><br>partícula modal<br><br><small>Em 太……了: 太好了！</small><br><br>太漂亮了！<br><small>Que bonito!</small>	licao-7 oficial
+<span style="font-size:48px">卫生间</span>	<b>wèishēngjiān</b><br><br>banheiro<br><br><small>请问，哪儿有卫生间？</small><br><br>请问，卫生间在哪儿？<br><small>Com licença, onde fica o banheiro?</small>	licao-7 oficial
+<span style="font-size:48px">对不起</span>	<b>duìbuqǐ</b><br><br>desculpe<br><br><small>Resposta: 没关系。</small><br><br>对不起，我不知道。<br><small>Desculpe, eu não sei.</small>	licao-7 oficial
+<span style="font-size:48px">没关系</span>	<b>méi guānxi</b><br><br>não tem problema; tudo bem<br><br><small>Resposta a 对不起.</small><br><br>没关系，再来一次吧。<br><small>Não tem problema, vamos mais uma vez.</small>	licao-7 oficial
+<span style="font-size:48px">商店</span>	<b>shāngdiàn</b><br><br>loja<br><br>那个商店卖衣服。<br><small>Aquela loja vende roupas.</small>	licao-7 oficial
+<span style="font-size:48px">地方</span>	<b>dìfang</b><br><br>lugar<br><br><small>什么地方 = 哪儿: 商店在什么地方？</small><br><br>这个地方很漂亮。<br><small>Este lugar é bonito.</small>	licao-7 oficial
+<span style="font-size:48px">就</span>	<b>jiù</b><br><br>justamente; exatamente<br><br><small>你看，那儿就是图书馆。/ 我就是。</small><br><br>银行就在前边。<br><small>O banco fica logo ali na frente.</small>	licao-7 oficial
+<span style="font-size:48px">北</span>	<b>běi</b><br><br>norte<br><br>北边有一个公园。<br><small>Ao norte há um parque.</small>	licao-7 extra
+<span style="font-size:48px">南</span>	<b>nán</b><br><br>sul<br><br>杭州在南边。<br><small>Hangzhou fica no sul.</small>	licao-7 extra
+<span style="font-size:48px">东</span>	<b>dōng</b><br><br>leste<br><br>请看东边。<br><small>Por favor, olhe para o leste.</small>	licao-7 extra
+<span style="font-size:48px">西</span>	<b>xī</b><br><br>oeste<br><br>西边有山。<br><small>A oeste há montanhas.</small>	licao-7 extra
+<span style="font-size:48px">东北</span>	<b>dōngběi</b><br><br>nordeste<br><br>他是东北人。<br><small>Ele é do nordeste da China.</small>	licao-7 extra
+<span style="font-size:48px">东南</span>	<b>dōngnán</b><br><br>sudeste<br><br>公园在城市东南。<br><small>O parque fica no sudeste da cidade.</small>	licao-7 extra
+<span style="font-size:48px">西北</span>	<b>xīběi</b><br><br>noroeste<br><br>西安在中国西北。<br><small>Xi'an fica no noroeste da China.</small>	licao-7 extra
+<span style="font-size:48px">西南</span>	<b>xīnán</b><br><br>sudoeste<br><br>西藏在中国西南。<br><small>O Tibete fica no sudoeste da China.</small>	licao-7 extra
+<span style="font-size:48px">上</span>	<b>shàng</b><br><br>em cima; subir<br><br>手机在桌子上。<br><small>O celular está em cima da mesa.</small>	licao-7 extra
+<span style="font-size:48px">下</span>	<b>xià</b><br><br>embaixo; descer<br><br>书包在桌子下。<br><small>A mochila está embaixo da mesa.</small>	licao-7 extra
+<span style="font-size:48px">里</span>	<b>lǐ</b><br><br>dentro<br><br>书包里有三本书。<br><small>Há três livros na mochila.</small>	licao-7 extra
+<span style="font-size:48px">外</span>	<b>wài</b><br><br>fora<br><br>门外有人。<br><small>Há alguém do lado de fora da porta.</small>	licao-7 extra
+<span style="font-size:48px">前</span>	<b>qián</b><br><br>frente<br><br>门前有一个人。<br><small>Há uma pessoa na frente da porta.</small>	licao-7 extra
+<span style="font-size:48px">后</span>	<b>hòu</b><br><br>atrás; depois<br><br>吃饭后我看电视。<br><small>Depois de comer eu vejo televisão.</small>	licao-7 extra
+<span style="font-size:48px">左</span>	<b>zuǒ</b><br><br>esquerda<br><br>请看左边。<br><small>Por favor, olhe para a esquerda.</small>	licao-7 extra
+<span style="font-size:48px">右</span>	<b>yòu</b><br><br>direita<br><br>右边是图书馆。<br><small>À direita fica a biblioteca.</small>	licao-7 extra
+<span style="font-size:48px">旁</span>	<b>páng</b><br><br>lado<br><br>书店旁有一个咖啡店。<br><small>Ao lado da livraria há uma cafeteria.</small>	licao-7 extra
+<span style="font-size:48px">弟弟</span>	<b>dìdi</b><br><br>irmão mais novo<br><br>我弟弟很忙。<br><small>Meu irmão mais novo está ocupado.</small>	licao-7 extra
+<span style="font-size:48px">妹妹</span>	<b>mèimei</b><br><br>irmã mais nova<br><br>我妹妹是大学生。<br><small>Minha irmã mais nova é universitária.</small>	licao-7 extra
+<span style="font-size:48px">猫</span>	<b>māo</b><br><br>gato<br><br>猫在桌子下边。<br><small>O gato está embaixo da mesa.</small>	licao-7 extra
+<span style="font-size:48px">狗</span>	<b>gǒu</b><br><br>cachorro<br><br>我没有狗。<br><small>Eu não tenho cachorro.</small>	licao-7 extra
+<span style="font-size:48px">桌子</span>	<b>zhuōzi</b><br><br>mesa<br><br>桌子上有一杯咖啡。<br><small>Há um café em cima da mesa.</small>	licao-7 extra
+<span style="font-size:48px">俄罗斯</span>	<b>Éluósī</b><br><br>Rússia<br><br>我的同学是俄罗斯人。<br><small>Meu colega é russo.</small>	licao-7 extra
+<span style="font-size:48px">德国</span>	<b>Déguó</b><br><br>Alemanha<br><br>她是德国留学生。<br><small>Ela é estudante alemã.</small>	licao-7 extra
+<span style="font-size:48px">巴基斯坦</span>	<b>Bājīsītǎn</b><br><br>Paquistão<br><br>他是巴基斯坦人。<br><small>Ele é paquistanês.</small>	licao-7 extra
+<span style="font-size:48px">北航</span>	<b>Běiháng</b><br><br>Beihang (universidade)<br><br>我在北航学习汉语。<br><small>Eu estudo chinês na Beihang.</small>	licao-7 extra
+<span style="font-size:48px">语法</span>	<b>yǔfǎ</b><br><br>gramática<br><br>这个语法我不知道。<br><small>Esta gramática eu não sei.</small>	licao-7 extra
+<span style="font-size:48px">太好了</span>	<b>tài hǎo le</b><br><br>que ótimo!<br><br>太好了，明天没有课！<br><small>Que ótimo, amanhã não tem aula!</small>	licao-7 extra
+<span style="font-size:48px">咖啡店</span>	<b>kāfēidiàn</b><br><br>cafeteria<br><br>我们在咖啡店见面吧。<br><small>Vamos nos encontrar na cafeteria.</small>	licao-7 extra
+<span style="font-size:48px">书店</span>	<b>shūdiàn</b><br><br>livraria<br><br>书店里有很多书。<br><small>Há muitos livros na livraria.</small>	licao-7 extra
+<span style="font-size:48px">邮局</span>	<b>yóujú</b><br><br>correio (agência)<br><br>邮局在银行旁边。<br><small>O correio fica ao lado do banco.</small>	licao-7 extra
+<span style="font-size:48px">中国人</span>	<b>Zhōngguórén</b><br><br>chinês (pessoa)<br><br>他的女朋友是中国人。<br><small>A namorada dele é chinesa.</small>	licao-7 extra
+<span style="font-size:48px">北京航空航天大学</span>	<b>Běijīng Hángkōng Hángtiān Dàxué</b><br><br>Universidade de Aeronáutica e Astronáutica de Pequim (Beihang)<br><br>北京航空航天大学很大。<br><small>A Universidade Beihang é grande.</small>	licao-7 extra
+<span style="font-size:48px">书包</span>	<b>shūbāo</b><br><br>mochila<br><br><small>书包里有…… (补充生词 da lição 7)</small><br><br>我的书包里有电脑。<br><small>Há um computador na minha mochila.</small>	licao-7 extra
+<span style="font-size:48px">宿舍</span>	<b>sùshè</b><br><br>dormitório<br><br><small>宿舍里有…… (补充生词 da lição 7)</small><br><br>我回宿舍睡觉。<br><small>Vou voltar ao dormitório para dormir.</small>	licao-7 extra
+<span style="font-size:48px">学生宿舍</span>	<b>xuésheng sùshè</b><br><br>dormitório dos estudantes<br><br>学生宿舍在那儿。<br><small>O dormitório dos estudantes fica ali.</small>	licao-7 extra
+<span style="font-size:48px">那个</span>	<b>nàge</b><br><br>aquele(a)<br><br><small>那个商店, 那个楼.</small><br><br>那个人是谁？<br><small>Quem é aquela pessoa?</small>	licao-7 extra
+<span style="font-size:48px">或者</span>	<b>huòzhě</b><br><br>ou (em afirmações)<br><br>我喝茶或者咖啡。<br><small>Tomo chá ou café.</small>	licao-7 extra
+<span style="font-size:48px">看图</span>	<b>kàn tú</b><br><br>olhar a figura<br><br><small>看图完成句子 = complete as frases conforme a figura.</small><br><br>请看图说话。<br><small>Fale sobre a figura.</small>	licao-7 extra
+<span style="font-size:48px">一会儿</span>	<b>yíhuìr</b><br><br>um momentinho<br><br><small>Só em pinyin no exercício de 儿化.</small><br><br>我休息一会儿。<br><small>Vou descansar um momentinho.</small>	licao-7 extra
+<span style="font-size:48px">儿化</span>	<b>érhuà</b><br><br>pronúncia com -r no final<br><br><small>哪 → 哪儿, 花 → 花儿.</small><br><br>这是儿化词语。<br><small>Esta é uma palavra com -r no final.</small>	licao-7 extra
+<span style="font-size:48px">辨音</span>	<b>biàn yīn</b><br><br>distinguir os sons<br><br><small>听读辨音: título do exercício de pares.</small><br><br>我们练习辨音。<br><small>Praticamos distinguir os sons.</small>	licao-7 extra
+<span style="font-size:48px">辨调</span>	<b>biàn diào</b><br><br>distinguir os tons<br><br><small>听读辨调: título do exercício de pares.</small><br><br>我们练习辨调。<br><small>Praticamos distinguir os tons.</small>	licao-7 extra
+<span style="font-size:48px">陶瓷</span>	<b>táocí</b><br><br>cerâmica; porcelana<br><br><small>Escrito na caixa do slide de 里边/外边.</small><br><br>我买陶瓷杯。<br><small>Compro um copo de cerâmica.</small>	licao-7 extra
+<span style="font-size:48px">易碎</span>	<b>yì suì</b><br><br>frágil; quebra fácil<br><br><small>Aviso na caixa: 陶瓷易碎.</small><br><br>陶瓷易碎。<br><small>Cerâmica quebra fácil.</small>	licao-7 extra
+<span style="font-size:48px">小心</span>	<b>xiǎoxīn</b><br><br>cuidado; ter cuidado<br><br><small>小心轻放 = manuseie com cuidado.</small><br><br>爬山的时候小心！<br><small>Cuidado ao subir a montanha!</small>	licao-7 extra
+<span style="font-size:48px">轻放</span>	<b>qīng fàng</b><br><br>pôr com delicadeza<br><br><small>Aviso na caixa: 小心轻放.</small><br><br>小心轻放！<br><small>Frágil, manuseie com cuidado!</small>	licao-7 extra
+<span style="font-size:48px">还有</span>	<b>hái yǒu</b><br><br>há também; e ainda<br><br><small>西边有一个饭馆，还有一个超市。</small><br><br>我有一个哥哥，还有一个妹妹。<br><small>Tenho um irmão mais velho e também uma irmã mais nova.</small>	licao-7 extra
+<span style="font-size:48px">今天</span>	<b>jīntiān</b><br><br>hoje<br><br><small>今天几月几号？星期几？</small><br><br>今天几号？<br><small>Que dia é hoje?</small>	licao-8 oficial
+<span style="font-size:48px">月</span>	<b>yuè</b><br><br>mês<br><br><small>十一月 = novembro. Data: 年 → 月 → 日 (2026年11月24日).</small><br><br>我的生日是五月八号。<br><small>Meu aniversário é dia oito de maio.</small>	licao-8 oficial
+<span style="font-size:48px">日</span>	<b>rì</b><br><br>dia (do mês)<br><br><small>日 = 号: 日 na escrita, 号 na fala.</small><br><br>十月一日没有课。<br><small>No dia 1º de outubro não há aula.</small>	licao-8 oficial
+<span style="font-size:48px">星期</span>	<b>xīngqī</b><br><br>semana<br><br><small>星期 + número = dia da semana: 星期一 (segunda)…星期六; domingo = 星期日/星期天.</small><br><br>一个星期有七天。<br><small>Uma semana tem sete dias.</small>	licao-8 oficial
+<span style="font-size:48px">生日</span>	<b>shēngrì</b><br><br>aniversário<br><br><small>你的生日是几月几号？</small><br><br>你的生日是几月几号？<br><small>Quando é o seu aniversário?</small>	licao-8 oficial
+<span style="font-size:48px">下课</span>	<b>xià kè</b><br><br>terminar a aula<br><br><small>下课以后 = depois da aula.</small><br><br>我们十二点下课。<br><small>A aula termina ao meio-dia.</small>	licao-8 oficial
+<span style="font-size:48px">以后</span>	<b>yǐhòu</b><br><br>depois (de); mais tarde<br><br><small>Vem DEPOIS da ação: 下课以后，我准备…… / 回国以后……</small><br><br>下课以后我去吃饭。<br><small>Depois da aula eu vou comer.</small>	licao-8 oficial
+<span style="font-size:48px">准备</span>	<b>zhǔnbèi</b><br><br>pretender; planejar; preparar<br><br><small>Como 要/想: 星期六你准备去哪儿？</small><br><br>我准备明天去北京。<br><small>Pretendo ir a Pequim amanhã.</small>	licao-8 oficial
+<span style="font-size:48px">吃</span>	<b>chī</b><br><br>comer<br><br>你吃早饭了吗？<br><small>Você já tomou café da manhã?</small>	licao-8 oficial
+<span style="font-size:48px">饭</span>	<b>fàn</b><br><br>refeição; arroz cozido<br><br>我妈妈做饭。<br><small>Minha mãe cozinha.</small>	licao-8 oficial
+<span style="font-size:48px">吃饭</span>	<b>chī fàn</b><br><br>comer; fazer refeição<br><br><small>A 请 B 吃饭 = A convida B para comer (e paga): 我们请你吃饭。</small><br><br>你跟谁一起吃饭？<br><small>Com quem você vai comer?</small>	licao-8 oficial
+<span style="font-size:48px">号</span>	<b>hào</b><br><br>dia (do mês); número<br><br><small>今天几号？ — 九月二十八号。Também número de prédio: 一号教学楼.</small><br><br>明天是十二号。<br><small>Amanhã é dia doze.</small>	licao-8 oficial
+<span style="font-size:48px">怎么样</span>	<b>zěnmeyàng</b><br><br>que tal?; como é?<br><br><small>Proposta: 明天我请你吃饭，怎么样？ Opinião: 那个商店的面包怎么样？</small><br><br>我们去公园，怎么样？<br><small>Que tal irmos ao parque?</small>	licao-8 oficial
+<span style="font-size:48px">明天</span>	<b>míngtiān</b><br><br>amanhã<br><br>明天我不忙。<br><small>Amanhã não estou ocupado.</small>	licao-8 oficial
+<span style="font-size:48px">昨天</span>	<b>zuótiān</b><br><br>ontem<br><br>昨天是星期三。<br><small>Ontem foi quarta-feira.</small>	licao-8 oficial
+<span style="font-size:48px">前天</span>	<b>qiántiān</b><br><br>anteontem<br><br>前天是他的生日。<br><small>Anteontem foi o aniversário dele.</small>	licao-8 oficial
+<span style="font-size:48px">后天</span>	<b>hòutiān</b><br><br>depois de amanhã<br><br>后天有汉语考试。<br><small>Depois de amanhã tem prova de chinês.</small>	licao-8 oficial
+<span style="font-size:48px">年</span>	<b>nián</b><br><br>ano<br><br><small>2026年 = èr líng èr liù nián (dígito por dígito).</small><br><br>一年有十二个月。<br><small>Um ano tem doze meses.</small>	licao-8 oficial
+<span style="font-size:48px">星期一</span>	<b>xīngqīyī</b><br><br>segunda-feira<br><br>星期一我有汉语课。<br><small>Na segunda tenho aula de chinês.</small>	licao-8 oficial
+<span style="font-size:48px">星期二</span>	<b>xīngqī'èr</b><br><br>terça-feira<br><br>星期二下午我打球。<br><small>Na terça à tarde eu jogo bola.</small>	licao-8 oficial
+<span style="font-size:48px">星期三</span>	<b>xīngqīsān</b><br><br>quarta-feira<br><br>昨天是星期三吗？<br><small>Ontem foi quarta-feira?</small>	licao-8 oficial
+<span style="font-size:48px">星期四</span>	<b>xīngqīsì</b><br><br>quinta-feira<br><br>星期四你有时间吗？<br><small>Você tem tempo na quinta?</small>	licao-8 oficial
+<span style="font-size:48px">星期五</span>	<b>xīngqīwǔ</b><br><br>sexta-feira<br><br>星期五晚上我们看电影。<br><small>Na sexta à noite vemos um filme.</small>	licao-8 oficial
+<span style="font-size:48px">星期六</span>	<b>xīngqīliù</b><br><br>sábado<br><br>星期六我不上课。<br><small>No sábado não tenho aula.</small>	licao-8 oficial
+<span style="font-size:48px">星期日</span>	<b>xīngqīrì</b><br><br>domingo<br><br><small>Na fala, mais 星期天.</small><br><br>星期日我去爬山。<br><small>No domingo vou fazer trilha.</small>	licao-8 oficial
+<span style="font-size:48px">星期天</span>	<b>xīngqītiān</b><br><br>domingo<br><br><small>Mais falado que 星期日.</small><br><br>这个星期天你忙不忙？<br><small>Você está ocupado neste domingo?</small>	licao-8 oficial
+<span style="font-size:48px">星期几</span>	<b>xīngqī jǐ</b><br><br>que dia da semana?<br><br><small>今天星期几？ — 今天星期二。</small><br><br>明天是星期几？<br><small>Que dia da semana é amanhã?</small>	licao-8 oficial
+<span style="font-size:48px">几号</span>	<b>jǐ hào</b><br><br>que dia (do mês)?<br><br><small>今天几月几号？</small><br><br>你的生日是几号？<br><small>Que dia é o seu aniversário?</small>	licao-8 oficial
+<span style="font-size:48px">祝</span>	<b>zhù</b><br><br>desejar (votos)<br><br><small>祝你生日快乐！</small><br><br>祝你生日快乐！<br><small>Feliz aniversário para você!</small>	licao-8 oficial
+<span style="font-size:48px">快乐</span>	<b>kuàilè</b><br><br>feliz; alegre<br><br><small>生日快乐！</small><br><br>祝你们快乐！<br><small>Desejo felicidades a vocês!</small>	licao-8 oficial
+<span style="font-size:48px">礼物</span>	<b>lǐwù</b><br><br>presente<br><br><small>这是你的生日礼物！</small><br><br>我给妈妈买礼物。<br><small>Vou comprar um presente para minha mãe.</small>	licao-8 oficial
+<span style="font-size:48px">本</span>	<b>běn</b><br><br>classificador de livros e revistas<br><br><small>一本中文书, 一本杂志.</small><br><br>我想买一本词典。<br><small>Quero comprar um dicionário.</small>	licao-8 oficial
+<span style="font-size:48px">书</span>	<b>shū</b><br><br>livro<br><br>这本书是谁的？<br><small>De quem é este livro?</small>	licao-8 oficial
+<span style="font-size:48px">支</span>	<b>zhī</b><br><br>classificador de coisas finas e compridas<br><br><small>两支笔.</small><br><br>我有两支笔。<br><small>Eu tenho duas canetas.</small>	licao-8 oficial
+<span style="font-size:48px">笔</span>	<b>bǐ</b><br><br>caneta; lápis<br><br>这支笔是你的吗？<br><small>Esta caneta é sua?</small>	licao-8 oficial
+<span style="font-size:48px">啊</span>	<b>a</b><br><br>partícula de concordância ou exclamação<br><br><small>好啊！ = claro!, vamos!</small><br><br>好啊，我们一起去！<br><small>Claro, vamos juntos!</small>	licao-8 oficial
+<span style="font-size:48px">时间</span>	<b>shíjiān</b><br><br>tempo<br><br><small>你有时间吗？</small><br><br>我今天没有时间。<br><small>Hoje não tenho tempo.</small>	licao-8 oficial
+<span style="font-size:48px">没问题</span>	<b>méi wèntí</b><br><br>sem problema<br><br><small>有时间，没问题。</small><br><br>没问题，明天见！<br><small>Sem problema, até amanhã!</small>	licao-8 oficial
+<span style="font-size:48px">中文</span>	<b>Zhōngwén</b><br><br>chinês (língua, sobretudo escrita)<br><br><small>一本中文书.</small><br><br>我有一本中文书。<br><small>Eu tenho um livro em chinês.</small>	licao-8 oficial
+<span style="font-size:48px">天</span>	<b>tiān</b><br><br>dia; céu<br><br><small>星期日 = 星期天.</small><br><br>我在北京玩三天。<br><small>Vou passear três dias em Pequim.</small>	licao-8 extra
+<span style="font-size:48px">回</span>	<b>huí</b><br><br>voltar<br><br>你几点回家？<br><small>A que horas você volta para casa?</small>	licao-8 extra
+<span style="font-size:48px">回国</span>	<b>huí guó</b><br><br>voltar para o seu país<br><br><small>回国以后，我准备……</small><br><br>我七月回国。<br><small>Volto para o meu país em julho.</small>	licao-8 extra
+<span style="font-size:48px">天气</span>	<b>tiānqì</b><br><br>tempo (clima)<br><br><small>今天天气很好。</small><br><br>今天天气怎么样？<br><small>Como está o tempo hoje?</small>	licao-8 extra
+<span style="font-size:48px">东西</span>	<b>dōngxi</b><br><br>coisa(s)<br><br><small>dōngxi (coisa) × dōngxī (leste e oeste).</small><br><br>你想买什么东西？<br><small>O que você quer comprar?</small>	licao-8 extra
+<span style="font-size:48px">买东西</span>	<b>mǎi dōngxi</b><br><br>fazer compras<br><br><small>星期六你准备去买东西吗？</small><br><br>她去超市买东西。<br><small>Ela vai ao supermercado fazer compras.</small>	licao-8 extra
+<span style="font-size:48px">效率</span>	<b>xiàolǜ</b><br><br>eficiência<br><br><small>Só aparece numa ilustração do slide.</small><br><br>早上学习效率很好。<br><small>De manhã o estudo rende bem.</small>	licao-8 extra
+<span style="font-size:48px">生日快乐</span>	<b>shēngrì kuàilè</b><br><br>feliz aniversário!<br><br><small>祝你生日快乐！</small><br><br>马丁，生日快乐！<br><small>Martin, feliz aniversário!</small>	licao-8 extra
+<span style="font-size:48px">好啊</span>	<b>hǎo a</b><br><br>claro!; boa ideia!<br><br>好啊，几点见面？<br><small>Boa ideia, a que horas nos encontramos?</small>	licao-8 extra
+<span style="font-size:48px">报纸</span>	<b>bàozhǐ</b><br><br>jornal<br><br><small>一张报纸.</small><br><br>我爸爸每天看报纸。<br><small>Meu pai lê jornal todo dia.</small>	licao-8 extra
+<span style="font-size:48px">杂志</span>	<b>zázhì</b><br><br>revista<br><br><small>一本杂志.</small><br><br>这本杂志很便宜。<br><small>Esta revista é barata.</small>	licao-8 extra
+<span style="font-size:48px">衣服</span>	<b>yīfu</b><br><br>roupa<br><br><small>一件衣服.</small><br><br>我想买衣服。<br><small>Quero comprar roupas.</small>	licao-8 extra
+<span style="font-size:48px">张</span>	<b>zhāng</b><br><br>classificador de coisas planas<br><br><small>一张报纸.</small><br><br>教室里有二十张桌子。<br><small>Há vinte mesas na sala.</small>	licao-8 extra
+<span style="font-size:48px">件</span>	<b>jiàn</b><br><br>classificador de roupas e assuntos<br><br><small>一件衣服.</small><br><br>这件衣服很漂亮。<br><small>Esta roupa é bonita.</small>	licao-8 extra
+<span style="font-size:48px">送</span>	<b>sòng</b><br><br>dar de presente; entregar<br><br><small>送礼物 = dar um presente.</small><br><br>我送你一本书。<br><small>Vou te dar um livro.</small>	licao-8 extra
+<span style="font-size:48px">玩</span>	<b>wán</b><br><br>divertir-se; brincar<br><br>我们去北京玩吧。<br><small>Vamos passear em Pequim.</small>	licao-8 extra
+<span style="font-size:48px">例如</span>	<b>lìrú</b><br><br>por exemplo<br><br>我喜欢水果，例如苹果。<br><small>Gosto de frutas, por exemplo maçã.</small>	licao-8 extra
+<span style="font-size:48px">合适</span>	<b>héshì</b><br><br>adequado; apropriado<br><br><small>选择合适的量词 = escolha o classificador adequado.</small><br><br>这件衣服很合适。<br><small>Esta roupa serve bem.</small>	licao-8 extra
+<span style="font-size:48px">填空</span>	<b>tián kòng</b><br><br>preencher as lacunas<br><br>请用量词填空。<br><small>Preencha as lacunas com classificadores.</small>	licao-8 extra
+<span style="font-size:48px">改写</span>	<b>gǎixiě</b><br><br>reescrever<br><br><small>改写成疑问句 = reescreva como pergunta.</small><br><br>请改写下面的句子。<br><small>Reescreva as frases abaixo.</small>	licao-8 extra
+<span style="font-size:48px">疑问句</span>	<b>yíwènjù</b><br><br>frase interrogativa<br><br>这是一个疑问句。<br><small>Esta é uma frase interrogativa.</small>	licao-8 extra
+<span style="font-size:48px">说话</span>	<b>shuō huà</b><br><br>falar; conversar<br><br>上课的时候别说话。<br><small>Não converse durante a aula.</small>	licao-8 extra
+<span style="font-size:48px">并</span>	<b>bìng</b><br><br>e (além disso, formal)<br><br><small>看图说话，并写下来。</small><br><br>请看图说话，并写下来。<br><small>Fale sobre a figura e anote.</small>	licao-8 extra
+<span style="font-size:48px">写下来</span>	<b>xiě xiàlai</b><br><br>anotar; pôr por escrito<br><br>请写下来。<br><small>Anote, por favor.</small>	licao-8 extra
+<span style="font-size:48px">有时间</span>	<b>yǒu shíjiān</b><br><br>ter tempo<br><br><small>Não confundir com 有时候 (às vezes).</small><br><br>明天你有时间吗？<br><small>Você tem tempo amanhã?</small>	licao-8 extra
+<span style="font-size:48px">每天</span>	<b>měi tiān</b><br><br>todo dia<br><br><small>你每天几点起床？</small><br><br>我每天学习汉语。<br><small>Eu estudo chinês todo dia.</small>	licao-9 oficial
+<span style="font-size:48px">点</span>	<b>diǎn</b><br><br>hora (no relógio)<br><br><small>现在八点。São duas horas: 两点, não 二点.</small><br><br>现在三点。<br><small>Agora são três horas.</small>	licao-9 oficial
+<span style="font-size:48px">半</span>	<b>bàn</b><br><br>meia; metade<br><br><small>六点半 = 6:30.</small><br><br>我七点半起床。<br><small>Eu me levanto às sete e meia.</small>	licao-9 oficial
+<span style="font-size:48px">起床</span>	<b>qǐ chuáng</b><br><br>levantar da cama<br><br>你几点起床？<br><small>A que horas você se levanta?</small>	licao-9 oficial
+<span style="font-size:48px">起</span>	<b>qǐ</b><br><br>levantar-se; erguer<br><br>我早上六点起。<br><small>De manhã me levanto às seis.</small>	licao-9 oficial
+<span style="font-size:48px">床</span>	<b>chuáng</b><br><br>cama<br><br>我的床很大。<br><small>Minha cama é grande.</small>	licao-9 oficial
+<span style="font-size:48px">先</span>	<b>xiān</b><br><br>primeiro; antes<br><br><small>先……然后……: 我先吃饭，然后学习。</small><br><br>我先洗澡，然后吃饭。<br><small>Primeiro tomo banho, depois como.</small>	licao-9 oficial
+<span style="font-size:48px">洗澡</span>	<b>xǐ zǎo</b><br><br>tomar banho<br><br>我每天晚上洗澡。<br><small>Eu tomo banho toda noite.</small>	licao-9 oficial
+<span style="font-size:48px">洗</span>	<b>xǐ</b><br><br>lavar<br><br><small>洗衣服 = lavar roupa.</small><br><br>我先洗衣服，然后洗澡。<br><small>Primeiro lavo roupa, depois tomo banho.</small>	licao-9 oficial
+<span style="font-size:48px">然后</span>	<b>ránhòu</b><br><br>depois; em seguida<br><br><small>先洗澡，然后吃早饭。 Liga duas ações; 以后 vem depois da ação.</small><br><br>我先吃饭，然后写作业。<br><small>Primeiro como, depois faço o dever.</small>	licao-9 oficial
+<span style="font-size:48px">早饭</span>	<b>zǎofàn</b><br><br>café da manhã<br><br>我七点吃早饭。<br><small>Eu tomo café da manhã às sete.</small>	licao-9 oficial
+<span style="font-size:48px">差</span>	<b>chà</b><br><br>faltar (para a hora)<br><br><small>差一刻八点 = 7:45 (falta um quarto para as 8).</small><br><br>现在差五分八点。<br><small>Agora faltam cinco para as oito.</small>	licao-9 oficial
+<span style="font-size:48px">刻</span>	<b>kè</b><br><br>quarto de hora (15 min)<br><br><small>十一点一刻 = 11:15; 三刻 = 45 min.</small><br><br>现在九点一刻。<br><small>Agora são nove e quinze.</small>	licao-9 oficial
+<span style="font-size:48px">教室</span>	<b>jiàoshì</b><br><br>sala de aula<br><br><small>去教室上课 = ir à sala ter aula.</small><br><br>我们的教室在三楼。<br><small>Nossa sala fica no terceiro andar.</small>	licao-9 oficial
+<span style="font-size:48px">开始</span>	<b>kāishǐ</b><br><br>começar<br><br><small>我们八点开始上课。</small><br><br>电影几点开始？<br><small>A que horas o filme começa?</small>	licao-9 oficial
+<span style="font-size:48px">下午</span>	<b>xiàwǔ</b><br><br>tarde (parte do dia)<br><br>下午我没有课。<br><small>À tarde não tenho aula.</small>	licao-9 oficial
+<span style="font-size:48px">常常</span>	<b>chángcháng</b><br><br>frequentemente<br><br><small>我常常去图书馆看书。</small><br><br>我常常去那个饭馆。<br><small>Vou com frequência àquele restaurante.</small>	licao-9 oficial
+<span style="font-size:48px">晚上</span>	<b>wǎnshang</b><br><br>noite<br><br>晚上你做什么？<br><small>O que você faz à noite?</small>	licao-9 oficial
+<span style="font-size:48px">有时候</span>	<b>yǒu shíhou</b><br><br>às vezes<br><br><small>有时候看电视。Não confundir com 有时间 (ter tempo).</small><br><br>有时候我在食堂吃饭。<br><small>Às vezes eu como no refeitório.</small>	licao-9 oficial
+<span style="font-size:48px">电视</span>	<b>diànshì</b><br><br>televisão<br><br>我不看电视。<br><small>Eu não vejo televisão.</small>	licao-9 oficial
+<span style="font-size:48px">上网</span>	<b>shàng wǎng</b><br><br>usar a internet<br><br>我晚上上网看电影。<br><small>À noite vejo filmes na internet.</small>	licao-9 oficial
+<span style="font-size:48px">几点</span>	<b>jǐ diǎn</b><br><br>que horas?<br><br><small>现在几点？ / 你几点起床？</small><br><br>现在几点？<br><small>Que horas são agora?</small>	licao-9 oficial
+<span style="font-size:48px">中午</span>	<b>zhōngwǔ</b><br><br>meio-dia<br><br>中午我们一起吃饭吧。<br><small>Vamos comer juntos ao meio-dia.</small>	licao-9 oficial
+<span style="font-size:48px">午饭</span>	<b>wǔfàn</b><br><br>almoço<br><br><small>Também 中饭.</small><br><br>我十二点吃午饭。<br><small>Eu almoço ao meio-dia.</small>	licao-9 oficial
+<span style="font-size:48px">晚饭</span>	<b>wǎnfàn</b><br><br>jantar<br><br>晚饭你想吃什么？<br><small>O que você quer jantar?</small>	licao-9 oficial
+<span style="font-size:48px">现在</span>	<b>xiànzài</b><br><br>agora<br><br><small>现在几点？</small><br><br>你现在忙吗？<br><small>Você está ocupado agora?</small>	licao-9 oficial
+<span style="font-size:48px">事</span>	<b>shì</b><br><br>assunto; compromisso<br><br><small>你有事吗？ Na fala, 事儿.</small><br><br>我今天有事。<br><small>Hoje tenho um compromisso.</small>	licao-9 oficial
+<span style="font-size:48px">开</span>	<b>kāi</b><br><br>abrir<br><br>请开门。<br><small>Por favor, abra a porta.</small>	licao-9 oficial
+<span style="font-size:48px">门</span>	<b>mén</b><br><br>porta<br><br>门外边有一个人。<br><small>Há uma pessoa do lado de fora da porta.</small>	licao-9 oficial
+<span style="font-size:48px">关</span>	<b>guān</b><br><br>fechar<br><br>请关电视。<br><small>Por favor, desligue a televisão.</small>	licao-9 oficial
+<span style="font-size:48px">开门</span>	<b>kāi mén</b><br><br>abrir (a porta, a loja)<br><br><small>图书馆每天几点开门？</small><br><br>商店九点开门。<br><small>A loja abre às nove.</small>	licao-9 oficial
+<span style="font-size:48px">关门</span>	<b>guān mén</b><br><br>fechar (a porta, a loja)<br><br><small>晚上八点关门。</small><br><br>图书馆晚上十点关门。<br><small>A biblioteca fecha às dez da noite.</small>	licao-9 oficial
+<span style="font-size:48px">英文</span>	<b>Yīngwén</b><br><br>inglês (língua, sobretudo escrita)<br><br>你有英文书吗？<br><small>Você tem livros em inglês?</small>	licao-9 oficial
+<span style="font-size:48px">安排</span>	<b>ānpái</b><br><br>programação; planos<br><br><small>你今天有什么安排？</small><br><br>你今天有什么安排？<br><small>Que planos você tem para hoje?</small>	licao-9 oficial
+<span style="font-size:48px">上午</span>	<b>shàngwǔ</b><br><br>manhã (até o meio-dia)<br><br>上午我有汉语课。<br><small>De manhã tenho aula de chinês.</small>	licao-9 oficial
+<span style="font-size:48px">朋友</span>	<b>péngyou</b><br><br>amigo(a)<br><br><small>中国朋友, 好朋友.</small><br><br>我有很多中国朋友。<br><small>Eu tenho muitos amigos chineses.</small>	licao-9 oficial
+<span style="font-size:48px">见面</span>	<b>jiàn miàn</b><br><br>encontrar-se<br><br><small>跟 + pessoa + 见面: 我跟朋友见面。</small><br><br>我们几点见面？<br><small>A que horas nos encontramos?</small>	licao-9 oficial
+<span style="font-size:48px">电影</span>	<b>diànyǐng</b><br><br>filme<br><br>这个电影很好看。<br><small>Este filme é bom.</small>	licao-9 oficial
+<span style="font-size:48px">再见</span>	<b>zàijiàn</b><br><br>tchau; até logo<br><br>老师，再见！<br><small>Tchau, professor!</small>	licao-9 oficial
+<span style="font-size:48px">事儿</span>	<b>shìr</b><br><br>assunto; compromisso (falado)<br><br><small>没事儿 = não é nada.</small><br><br>你有什么事儿？<br><small>Você quer alguma coisa?</small>	licao-9 extra
+<span style="font-size:48px">来</span>	<b>lái</b><br><br>vir<br><br><small>来 + lugar + verbo: 他来我家吃饭。</small><br><br>你来我家吧。<br><small>Venha à minha casa.</small>	licao-9 extra
+<span style="font-size:48px">见</span>	<b>jiàn</b><br><br>ver; encontrar<br><br>我们明天见！<br><small>Nos vemos amanhã!</small>	licao-9 extra
+<span style="font-size:48px">看书</span>	<b>kàn shū</b><br><br>ler (livro)<br><br>我常常在图书馆看书。<br><small>Costumo ler na biblioteca.</small>	licao-9 extra
+<span style="font-size:48px">看电视</span>	<b>kàn diànshì</b><br><br>ver televisão<br><br>爸爸在家看电视。<br><small>O pai vê televisão em casa.</small>	licao-9 extra
+<span style="font-size:48px">看电影</span>	<b>kàn diànyǐng</b><br><br>ver filme<br><br>我们去看电影，怎么样？<br><small>Que tal irmos ver um filme?</small>	licao-9 extra
+<span style="font-size:48px">洗衣服</span>	<b>xǐ yīfu</b><br><br>lavar roupa<br><br>星期天我洗衣服。<br><small>No domingo eu lavo roupa.</small>	licao-9 extra
+<span style="font-size:48px">中饭</span>	<b>zhōngfàn</b><br><br>almoço<br><br><small>= 午饭.</small><br><br>你在哪儿吃中饭？<br><small>Onde você almoça?</small>	licao-9 extra
+<span style="font-size:48px">跑步</span>	<b>pǎo bù</b><br><br>correr (exercício)<br><br>我早上去公园跑步。<br><small>De manhã vou correr no parque.</small>	licao-9 extra
+<span style="font-size:48px">喝茶</span>	<b>hē chá</b><br><br>tomar chá<br><br>我们去喝茶吧。<br><small>Vamos tomar chá.</small>	licao-9 extra
+<span style="font-size:48px">喝咖啡</span>	<b>hē kāfēi</b><br><br>tomar café<br><br>你喝咖啡吗？<br><small>Você toma café?</small>	licao-9 extra
+<span style="font-size:48px">游泳</span>	<b>yóu yǒng</b><br><br>nadar<br><br>我星期六去游泳。<br><small>Vou nadar no sábado.</small>	licao-9 extra
+<span style="font-size:48px">睡觉</span>	<b>shuì jiào</b><br><br>dormir<br><br>我晚上十一点睡觉。<br><small>Durmo às onze da noite.</small>	licao-9 extra
+<span style="font-size:48px">睡午觉</span>	<b>shuì wǔjiào</b><br><br>tirar um cochilo (depois do almoço)<br><br>我中午常常睡午觉。<br><small>Costumo tirar um cochilo ao meio-dia.</small>	licao-9 extra
+<span style="font-size:48px">打球</span>	<b>dǎ qiú</b><br><br>jogar bola<br><br>我跟同学一起打球。<br><small>Jogo bola com meus colegas.</small>	licao-9 extra
+<span style="font-size:48px">小时</span>	<b>xiǎoshí</b><br><br>hora (duração)<br><br><small>24小时开门. Duração é 小时; hora do relógio é 点.</small><br><br>我每天学习两个小时。<br><small>Estudo duas horas por dia.</small>	licao-9 extra
+<span style="font-size:48px">没</span>	<b>méi</b><br><br>não (passado; com 有)<br><br><small>没时间 = 没有时间.</small><br><br>我没有时间。<br><small>Eu não tenho tempo.</small>	licao-9 extra
+<span style="font-size:48px">还没</span>	<b>hái méi</b><br><br>ainda não<br><br><small>超市现在还没开门。</small><br><br>我还没吃饭。<br><small>Ainda não comi.</small>	licao-9 extra
+<span style="font-size:48px">写</span>	<b>xiě</b><br><br>escrever<br><br>请写你的名字。<br><small>Por favor, escreva o seu nome.</small>	licao-9 extra
+<span style="font-size:48px">回答</span>	<b>huídá</b><br><br>responder; resposta<br><br><small>回答问题.</small><br><br>请回答老师的问题。<br><small>Por favor, responda à pergunta do professor.</small>	licao-9 extra
+<span style="font-size:48px">以前</span>	<b>yǐqián</b><br><br>antes (de)<br><br><small>O contrário de 以后.</small><br><br>上课以前我吃早饭。<br><small>Antes da aula eu tomo café da manhã.</small>	licao-9 extra
+<span style="font-size:48px">电影院</span>	<b>diànyǐngyuàn</b><br><br>cinema (lugar)<br><br>电影院在书店后边。<br><small>O cinema fica atrás da livraria.</small>	licao-9 extra
+<span style="font-size:48px">丈夫</span>	<b>zhàngfu</b><br><br>marido<br><br>她丈夫是医生。<br><small>O marido dela é médico.</small>	licao-9 extra
+<span style="font-size:48px">男</span>	<b>nán</b><br><br>homem; masculino<br><br>男卫生间在左边。<br><small>O banheiro masculino fica à esquerda.</small>	licao-9 extra
+<span style="font-size:48px">女</span>	<b>nǚ</b><br><br>mulher; feminino<br><br>我们的汉语老师是女老师。<br><small>Nossa professora de chinês é mulher.</small>	licao-9 extra
+<span style="font-size:48px">男朋友</span>	<b>nánpéngyou</b><br><br>namorado<br><br>她的男朋友是法国人。<br><small>O namorado dela é francês.</small>	licao-9 extra
+<span style="font-size:48px">女朋友</span>	<b>nǚpéngyou</b><br><br>namorada<br><br>你有女朋友吗？<br><small>Você tem namorada?</small>	licao-9 extra
+<span style="font-size:48px">好朋友</span>	<b>hǎo péngyou</b><br><br>bom amigo<br><br>林娜是我的好朋友。<br><small>A Lina é minha boa amiga.</small>	licao-9 extra
+<span style="font-size:48px">咱们</span>	<b>zánmen</b><br><br>nós (incluindo quem ouve)<br><br><small>咱们一块去看电影吧。</small><br><br>咱们一起去吧。<br><small>Vamos juntos.</small>	licao-9 extra
+<span style="font-size:48px">一块</span>	<b>yíkuài</b><br><br>juntos<br><br><small>= 一起.</small><br><br>咱们一块去爬山吧。<br><small>Vamos juntos fazer trilha.</small>	licao-9 extra
+<span style="font-size:48px">老狼</span>	<b>lǎo láng</b><br><br>lobo (velho)<br><br><small>Da ilustração de 开门.</small><br><br>老狼，老狼，几点了？<br><small>Lobo velho, lobo velho, que horas são?</small>	licao-9 extra
+<span style="font-size:48px">按照</span>	<b>ànzhào</b><br><br>conforme; de acordo com<br><br><small>按照正确顺序 = na ordem correta.</small><br><br>请按照顺序说。<br><small>Fale na ordem.</small>	licao-9 extra
+<span style="font-size:48px">顺序</span>	<b>shùnxù</b><br><br>ordem; sequência<br><br>这个顺序很好。<br><small>Esta ordem é boa.</small>	licao-9 extra
+<span style="font-size:48px">说出</span>	<b>shuō chū</b><br><br>dizer (em voz alta)<br><br><small>说出下面的时间 = diga as horas abaixo.</small><br><br>请说出你的名字。<br><small>Diga o seu nome.</small>	licao-9 extra
+<span style="font-size:48px">活动</span>	<b>huódòng</b><br><br>atividade<br><br>你周末有什么活动？<br><small>Que atividades você tem no fim de semana?</small>	licao-9 extra
+<span style="font-size:48px">城市</span>	<b>chéngshì</b><br><br>cidade<br><br><small>北京是个大城市。</small><br><br>北京是一个大城市。<br><small>Pequim é uma cidade grande.</small>	licao-10 oficial
+<span style="font-size:48px">公园</span>	<b>gōngyuán</b><br><br>parque<br><br>星期天我们去公园吧。<br><small>Vamos ao parque no domingo.</small>	licao-10 oficial
+<span style="font-size:48px">那里</span>	<b>nàli</b><br><br>lá; ali<br><br><small>= 那儿.</small><br><br>那里的风景非常漂亮。<br><small>A paisagem de lá é muito bonita.</small>	licao-10 oficial
+<span style="font-size:48px">山</span>	<b>shān</b><br><br>montanha; morro<br><br>那里有山有水。<br><small>Lá há montanhas e água.</small>	licao-10 oficial
+<span style="font-size:48px">水</span>	<b>shuǐ</b><br><br>água; rio, lago<br><br><small>有山有水 = com montanhas e águas.</small><br><br>我要一杯水。<br><small>Quero um copo de água.</small>	licao-10 oficial
+<span style="font-size:48px">树</span>	<b>shù</b><br><br>árvore<br><br>公园里有很多树。<br><small>Há muitas árvores no parque.</small>	licao-10 oficial
+<span style="font-size:48px">花</span>	<b>huā</b><br><br>flor<br><br><small>花开了 = as flores abriram.</small><br><br>这个公园的花很漂亮。<br><small>As flores deste parque são bonitas.</small>	licao-10 oficial
+<span style="font-size:48px">风景</span>	<b>fēngjǐng</b><br><br>paisagem<br><br><small>看风景 = apreciar a paisagem.</small><br><br>我们去看风景吧。<br><small>Vamos ver a paisagem.</small>	licao-10 oficial
+<span style="font-size:48px">非常</span>	<b>fēicháng</b><br><br>muito; extremamente<br><br><small>非常 + adjetivo: 风景非常漂亮。</small><br><br>今天我非常高兴。<br><small>Hoje estou muito contente.</small>	licao-10 oficial
+<span style="font-size:48px">漂亮</span>	<b>piàoliang</b><br><br>bonito<br><br><small>Adjetivo como predicado, sem 是: 那里很漂亮。</small><br><br>这个城市非常漂亮。<br><small>Esta cidade é muito bonita.</small>	licao-10 oficial
+<span style="font-size:48px">空气</span>	<b>kōngqì</b><br><br>ar<br><br><small>空气很新鲜。</small><br><br>山上空气很好。<br><small>O ar da montanha é bom.</small>	licao-10 oficial
+<span style="font-size:48px">新鲜</span>	<b>xīnxiān</b><br><br>fresco<br><br><small>水果很新鲜。</small><br><br>山上的空气很新鲜。<br><small>O ar da montanha é puro.</small>	licao-10 oficial
+<span style="font-size:48px">多</span>	<b>duō</b><br><br>muito; muitos<br><br><small>教室里有很多人。</small><br><br>公园里人很多。<br><small>Há muita gente no parque.</small>	licao-10 oficial
+<span style="font-size:48px">爬山</span>	<b>pá shān</b><br><br>subir montanha; fazer trilha<br><br>你跟谁去爬山？<br><small>Com quem você vai fazer trilha?</small>	licao-10 oficial
+<span style="font-size:48px">爬</span>	<b>pá</b><br><br>escalar; subir<br><br>我们一起爬泰山。<br><small>Vamos subir juntos o Monte Tai.</small>	licao-10 oficial
+<span style="font-size:48px">呼吸</span>	<b>hūxī</b><br><br>respirar<br><br><small>呼吸新鲜空气.</small><br><br>我想去山上呼吸新鲜空气。<br><small>Quero ir à montanha respirar ar puro.</small>	licao-10 oficial
+<span style="font-size:48px">忙</span>	<b>máng</b><br><br>ocupado<br><br><small>你忙不忙？ = você está ocupado?</small><br><br>你今天忙不忙？<br><small>Você está ocupado hoje?</small>	licao-10 oficial
+<span style="font-size:48px">听说</span>	<b>tīngshuō</b><br><br>ouvir dizer (que)<br><br><small>听说西山非常漂亮。</small><br><br>听说那个饭馆很好。<br><small>Ouvi dizer que aquele restaurante é bom.</small>	licao-10 oficial
+<span style="font-size:48px">出发</span>	<b>chūfā</b><br><br>partir; sair (em viagem)<br><br><small>我们早上八点出发。</small><br><br>我们明天八点出发。<br><small>Partimos amanhã às oito.</small>	licao-10 oficial
+<span style="font-size:48px">找</span>	<b>zhǎo</b><br><br>procurar; ir ver (alguém)<br><br><small>我去找你 = vou te encontrar; 找工作 = procurar emprego.</small><br><br>我找我的手机。<br><small>Estou procurando o meu celular.</small>	licao-10 oficial
+<span style="font-size:48px">大家</span>	<b>dàjiā</b><br><br>todos; pessoal<br><br><small>大家好！</small><br><br>大家都很高兴。<br><small>Todos estão contentes.</small>	licao-10 oficial
+<span style="font-size:48px">累</span>	<b>lèi</b><br><br>cansado<br><br><small>你累不累？</small><br><br>今天我很累。<br><small>Hoje estou muito cansado.</small>	licao-10 oficial
+<span style="font-size:48px">觉得</span>	<b>juéde</b><br><br>achar; sentir<br><br><small>觉 aqui é jué; em 睡觉 é jiào.</small><br><br>我觉得汉语很好玩儿。<br><small>Acho chinês divertido.</small>	licao-10 oficial
+<span style="font-size:48px">休息</span>	<b>xiūxi</b><br><br>descansar<br><br>我们休息一下吧。<br><small>Vamos descansar um pouco.</small>	licao-10 oficial
+<span style="font-size:48px">一下</span>	<b>yíxià</b><br><br>um instante; dar uma… (depois do verbo)<br><br><small>Verbo + 一下 suaviza: 看一下 = dar uma olhada.</small><br><br>请看一下。<br><small>Dê uma olhada, por favor.</small>	licao-10 oficial
+<span style="font-size:48px">小</span>	<b>xiǎo</b><br><br>pequeno<br><br><small>O contrário de 大.</small><br><br>前边有一个小商店。<br><small>Na frente há uma loja pequena.</small>	licao-10 oficial
+<span style="font-size:48px">茶馆</span>	<b>cháguǎn</b><br><br>casa de chá<br><br>我们去茶馆喝茶。<br><small>Vamos à casa de chá tomar chá.</small>	licao-10 oficial
+<span style="font-size:48px">茶</span>	<b>chá</b><br><br>chá<br><br>中国人常常喝茶。<br><small>Os chineses tomam chá com frequência.</small>	licao-10 oficial
+<span style="font-size:48px">喝</span>	<b>hē</b><br><br>beber<br><br>你想喝什么？<br><small>O que você quer beber?</small>	licao-10 oficial
+<span style="font-size:48px">一点儿</span>	<b>yìdiǎnr</b><br><br>um pouco<br><br><small>Verbo + 一点儿 + substantivo: 喝一点儿茶.</small><br><br>我想喝一点儿水。<br><small>Quero beber um pouco de água.</small>	licao-10 oficial
+<span style="font-size:48px">这个</span>	<b>zhège</b><br><br>este(a)<br><br><small>这个星期天 = este domingo.</small><br><br>这个多少钱？<br><small>Quanto custa este?</small>	licao-10 extra
+<span style="font-size:48px">大</span>	<b>dà</b><br><br>grande<br><br>这个公园很大。<br><small>Este parque é grande.</small>	licao-10 extra
+<span style="font-size:48px">早</span>	<b>zǎo</b><br><br>cedo<br><br>现在很早，我还没起床。<br><small>Está cedo, ainda não me levantei.</small>	licao-10 extra
+<span style="font-size:48px">什么时候</span>	<b>shénme shíhou</b><br><br>quando?<br><br><small>我们什么时候去爬山？</small><br><br>我们什么时候去爬山？<br><small>Quando vamos fazer trilha?</small>	licao-10 extra
+<span style="font-size:48px">人们</span>	<b>rénmen</b><br><br>as pessoas<br><br>人们常常在公园跑步。<br><small>As pessoas costumam correr no parque.</small>	licao-10 extra
+<span style="font-size:48px">玩儿</span>	<b>wánr</b><br><br>divertir-se; passear<br><br><small>去公园玩儿.</small><br><br>你想去哪儿玩儿？<br><small>Aonde você quer ir passear?</small>	licao-10 extra
+<span style="font-size:48px">看风景</span>	<b>kàn fēngjǐng</b><br><br>apreciar a paisagem<br><br>我想去西湖看风景。<br><small>Quero ir ao Lago Oeste ver a paisagem.</small>	licao-10 extra
+<span style="font-size:48px">北京</span>	<b>Běijīng</b><br><br>Pequim<br><br>北京有很多公园。<br><small>Pequim tem muitos parques.</small>	licao-10 extra
+<span style="font-size:48px">西安</span>	<b>Xī'ān</b><br><br>Xi'an (cidade)<br><br>我想去西安玩儿。<br><small>Quero passear em Xi'an.</small>	licao-10 extra
+<span style="font-size:48px">西山公园</span>	<b>Xīshān Gōngyuán</b><br><br>Parque Xishan (Colinas do Oeste, Pequim)<br><br>我们去西山公园爬山吧。<br><small>Vamos fazer trilha no Parque Xishan.</small>	licao-10 extra
+<span style="font-size:48px">颐和园</span>	<b>Yíhé Yuán</b><br><br>Palácio de Verão (Pequim)<br><br>颐和园的风景很漂亮。<br><small>A paisagem do Palácio de Verão é bonita.</small>	licao-10 extra
+<span style="font-size:48px">植物园</span>	<b>zhíwùyuán</b><br><br>jardim botânico<br><br>植物园里有很多花。<br><small>Há muitas flores no jardim botânico.</small>	licao-10 extra
+<span style="font-size:48px">北海公园</span>	<b>Běihǎi Gōngyuán</b><br><br>Parque Beihai (Pequim)<br><br>北海公园在哪儿？<br><small>Onde fica o Parque Beihai?</small>	licao-10 extra
+<span style="font-size:48px">冷</span>	<b>lěng</b><br><br>frio<br><br>今天很冷。<br><small>Hoje está frio.</small>	licao-10 extra
+<span style="font-size:48px">热</span>	<b>rè</b><br><br>quente<br><br><small>今天热不热？</small><br><br>今天非常热。<br><small>Hoje está muito quente.</small>	licao-10 extra
+<span style="font-size:48px">饿</span>	<b>è</b><br><br>com fome<br><br>我饿了，我们去吃饭吧。<br><small>Estou com fome, vamos comer.</small>	licao-10 extra
+<span style="font-size:48px">渴</span>	<b>kě</b><br><br>com sede<br><br>我很渴，想喝水。<br><small>Estou com sede, quero beber água.</small>	licao-10 extra
+<span style="font-size:48px">为什么</span>	<b>wèi shénme</b><br><br>por quê?<br><br>你为什么学习汉语？<br><small>Por que você estuda chinês?</small>	licao-10 extra
+<span style="font-size:48px">因为</span>	<b>yīnwèi</b><br><br>porque<br><br>因为我很忙，我不去爬山。<br><small>Como estou ocupado, não vou fazer trilha.</small>	licao-10 extra
+<span style="font-size:48px">喜欢</span>	<b>xǐhuan</b><br><br>gostar (de)<br><br>我喜欢喝咖啡。<br><small>Eu gosto de tomar café.</small>	licao-10 extra
+<span style="font-size:48px">好吃</span>	<b>hǎochī</b><br><br>gostoso<br><br><small>听说这种面包很好吃。</small><br><br>这个菜很好吃。<br><small>Este prato é gostoso.</small>	licao-10 extra
+<span style="font-size:48px">会</span>	<b>huì</b><br><br>saber (fazer algo aprendido)<br><br><small>我会说一点儿汉语。</small><br><br>你会说英语吗？<br><small>Você sabe falar inglês?</small>	licao-10 extra
+<span style="font-size:48px">行</span>	<b>xíng</b><br><br>tudo bem; pode ser<br><br><small>行吗？ = pode ser? (em 银行 lê-se háng)</small><br><br>我看一下你的书，行吗？<br><small>Posso dar uma olhada no seu livro?</small>	licao-10 extra
+<span style="font-size:48px">这里</span>	<b>zhèli</b><br><br>aqui<br><br><small>= 这儿.</small><br><br>这里的空气很新鲜。<br><small>O ar daqui é puro.</small>	licao-10 extra
+<span style="font-size:48px">一下儿</span>	<b>yíxiàr</b><br><br>um instante (falado)<br><br><small>= 一下.</small><br><br>我想休息一下儿。<br><small>Quero descansar um pouco.</small>	licao-10 extra
+<span style="font-size:48px">花儿</span>	<b>huār</b><br><br>flor (falado)<br><br><small>= 花.</small><br><br>山上有很多漂亮的花儿。<br><small>Na montanha há muitas flores bonitas.</small>	licao-10 extra
+<span style="font-size:48px">城</span>	<b>chéng</b><br><br>cidade (murada); centro urbano<br><br>这个城很大。<br><small>Esta cidade é grande.</small>	licao-10 extra
+<span style="font-size:48px">城里</span>	<b>chénglǐ</b><br><br>na cidade; dentro da cidade<br><br>城里人很多。<br><small>Na cidade há muita gente.</small>	licao-10 extra
+<span style="font-size:48px">城外</span>	<b>chéngwài</b><br><br>fora da cidade<br><br>我们去城外爬山。<br><small>Vamos fazer trilha fora da cidade.</small>	licao-10 extra
+<span style="font-size:48px">山山水水</span>	<b>shānshān shuǐshuǐ</b><br><br>montanhas e águas (a paisagem)<br><br><small>山水 repetido, para falar da paisagem toda.</small><br><br>我喜欢这里的山山水水。<br><small>Gosto da paisagem daqui.</small>	licao-10 extra
+<span style="font-size:48px">西山</span>	<b>Xīshān</b><br><br>Xishan (Colinas do Oeste, Pequim)<br><br>我们星期天去西山。<br><small>Vamos a Xishan no domingo.</small>	licao-10 extra
+<span style="font-size:48px">造句</span>	<b>zàojù</b><br><br>formar frases<br><br><small>用"一点儿"造句 = forme frases com 一点儿.</small><br><br>请用这个词造句。<br><small>Forme uma frase com esta palavra.</small>	licao-10 extra
+<span style="font-size:48px">同屋</span>	<b>tóngwū</b><br><br>colega de quarto<br><br>我的同屋是韩国人。<br><small>Meu colega de quarto é coreano.</small>	licao-11 oficial
+<span style="font-size:48px">汽车</span>	<b>qìchē</b><br><br>carro; automóvel<br><br>这是谁的汽车？<br><small>De quem é este carro?</small>	licao-11 oficial
+<span style="font-size:48px">公司</span>	<b>gōngsī</b><br><br>empresa<br><br><small>一家公司.</small><br><br>爸爸在公司工作。<br><small>O pai trabalha na empresa.</small>	licao-11 oficial
+<span style="font-size:48px">从</span>	<b>cóng</b><br><br>de; desde<br><br><small>从……到…… = de… até…: 从星期一到星期五.</small><br><br>我从八点到十点学习汉语。<br><small>Estudo chinês das oito às dez.</small>	licao-11 oficial
+<span style="font-size:48px">到</span>	<b>dào</b><br><br>até; chegar<br><br><small>从这儿到图书馆 = daqui até a biblioteca.</small><br><br>从星期一到星期五我都很忙。<br><small>De segunda a sexta estou ocupado.</small>	licao-11 oficial
+<span style="font-size:48px">上班</span>	<b>shàng bān</b><br><br>ir ao trabalho; trabalhar (expediente)<br><br><small>O contrário de 下班.</small><br><br>妈妈九点上班。<br><small>A mãe entra no trabalho às nove.</small>	licao-11 oficial
+<span style="font-size:48px">周末</span>	<b>zhōumò</b><br><br>fim de semana<br><br>周末你做什么？<br><small>O que você faz no fim de semana?</small>	licao-11 oficial
+<span style="font-size:48px">平时</span>	<b>píngshí</b><br><br>normalmente; no dia a dia<br><br>你平时几点起床？<br><small>A que horas você normalmente se levanta?</small>	licao-11 oficial
+<span style="font-size:48px">学校</span>	<b>xuéxiào</b><br><br>escola<br><br>我们学校有三个食堂。<br><small>Nossa escola tem três refeitórios.</small>	licao-11 oficial
+<span style="font-size:48px">食堂</span>	<b>shítáng</b><br><br>refeitório; cantina<br><br><small>我在食堂吃早饭。</small><br><br>我们去食堂吃午饭吧。<br><small>Vamos almoçar no refeitório.</small>	licao-11 oficial
+<span style="font-size:48px">的时候</span>	<b>de shíhou</b><br><br>quando; na hora de<br><br><small>Vem depois da ação: 休息的时候，我们在家做饭。</small><br><br>吃饭的时候他看手机。<br><small>Quando come, ele olha o celular.</small>	licao-11 oficial
+<span style="font-size:48px">时候</span>	<b>shíhou</b><br><br>momento; hora<br><br>你什么时候有时间？<br><small>Quando você tem tempo?</small>	licao-11 oficial
+<span style="font-size:48px">做饭</span>	<b>zuò fàn</b><br><br>cozinhar; fazer comida<br><br>你们家谁做饭？<br><small>Quem cozinha na sua casa?</small>	licao-11 oficial
+<span style="font-size:48px">菜</span>	<b>cài</b><br><br>prato (comida); verdura<br><br><small>中国菜 = comida chinesa. No cartaz do mercado, 菜 = verdura.</small><br><br>中国菜很好吃。<br><small>A comida chinesa é gostosa.</small>	licao-11 oficial
+<span style="font-size:48px">聊天儿</span>	<b>liáo tiānr</b><br><br>bater papo<br><br><small>跟 + pessoa + 聊天儿.</small><br><br>我跟朋友聊天儿。<br><small>Bato papo com meus amigos.</small>	licao-11 oficial
+<span style="font-size:48px">号码</span>	<b>hàomǎ</b><br><br>número (de telefone, quarto, documento)<br><br><small>Pergunta-se com 多少: 你的手机号码是多少？</small><br><br>你的手机号码是多少？<br><small>Qual é o número do seu celular?</small>	licao-11 oficial
+<span style="font-size:48px">不用</span>	<b>búyòng</b><br><br>não precisar<br><br><small>明天是周末，我不用上班。</small><br><br>今天是星期天，我不用上课。<br><small>Hoje é domingo, não preciso ter aula.</small>	licao-11 oficial
+<span style="font-size:48px">用</span>	<b>yòng</b><br><br>usar; precisar (em 不用)<br><br><small>上课的时候用汉语。</small><br><br>我用手机看电影。<br><small>Eu uso o celular para ver filmes.</small>	licao-11 oficial
+<span style="font-size:48px">下班</span>	<b>xià bān</b><br><br>sair do trabalho<br><br><small>O contrário de 上班.</small><br><br>爸爸六点下班。<br><small>O pai sai do trabalho às seis.</small>	licao-11 extra
+<span style="font-size:48px">上海</span>	<b>Shànghǎi</b><br><br>Xangai<br><br>我想从北京去上海。<br><small>Quero ir de Pequim a Xangai.</small>	licao-11 extra
+<span style="font-size:48px">米</span>	<b>mǐ</b><br><br>metro<br><br><small>从这儿到图书馆有1000米。 Também é arroz cru.</small><br><br>从这儿到食堂有五百米。<br><small>Daqui ao refeitório são quinhentos metros.</small>	licao-11 extra
+<span style="font-size:48px">姐姐</span>	<b>jiějie</b><br><br>irmã mais velha<br><br>我姐姐在超市买苹果。<br><small>Minha irmã mais velha compra maçãs no supermercado.</small>	licao-11 extra
+<span style="font-size:48px">咖啡馆</span>	<b>kāfēiguǎn</b><br><br>cafeteria<br><br><small>= 咖啡店.</small><br><br>我们在咖啡馆聊天儿。<br><small>Batemos papo na cafeteria.</small>	licao-11 extra
+<span style="font-size:48px">中国菜</span>	<b>Zhōngguó cài</b><br><br>comida chinesa<br><br><small>País + 菜: 日本菜, 韩国菜.</small><br><br>我的同屋做中国菜。<br><small>Meu colega de quarto faz comida chinesa.</small>	licao-11 extra
+<span style="font-size:48px">聊</span>	<b>liáo</b><br><br>conversar<br><br>我们聊一下吧。<br><small>Vamos conversar um pouco.</small>	licao-11 extra
+<span style="font-size:48px">听</span>	<b>tīng</b><br><br>ouvir; escutar<br><br>请听老师说。<br><small>Escute o que o professor diz.</small>	licao-11 extra
+<span style="font-size:48px">音乐</span>	<b>yīnyuè</b><br><br>música<br><br><small>乐 aqui é yuè; em 快乐 é lè.</small><br><br>我喜欢中国音乐。<br><small>Gosto de música chinesa.</small>	licao-11 extra
+<span style="font-size:48px">听音乐</span>	<b>tīng yīnyuè</b><br><br>ouvir música<br><br>学习的时候我听音乐。<br><small>Quando estudo, ouço música.</small>	licao-11 extra
+<span style="font-size:48px">电话</span>	<b>diànhuà</b><br><br>telefone<br><br>你家有电话吗？<br><small>Tem telefone na sua casa?</small>	licao-11 extra
+<span style="font-size:48px">打电话</span>	<b>dǎ diànhuà</b><br><br>telefonar<br><br><small>给 + pessoa + 打电话.</small><br><br>我给妈妈打电话。<br><small>Telefono para a minha mãe.</small>	licao-11 extra
+<span style="font-size:48px">电话号码</span>	<b>diànhuà hàomǎ</b><br><br>número de telefone<br><br>我知道他的电话号码。<br><small>Eu sei o número de telefone dele.</small>	licao-11 extra
+<span style="font-size:48px">房间</span>	<b>fángjiān</b><br><br>quarto; cômodo<br><br>我的房间很小。<br><small>Meu quarto é pequeno.</small>	licao-11 extra
+<span style="font-size:48px">护照</span>	<b>hùzhào</b><br><br>passaporte<br><br><small>护照号码 = número do passaporte.</small><br><br>你的护照在哪儿？<br><small>Onde está o seu passaporte?</small>	licao-11 extra
+<span style="font-size:48px">住</span>	<b>zhù</b><br><br>morar; hospedar-se<br><br><small>你住多少号房间？</small><br><br>我住在学生宿舍。<br><small>Eu moro no dormitório dos estudantes.</small>	licao-11 extra
+<span style="font-size:48px">别</span>	<b>bié</b><br><br>não (faça isso)<br><br><small>别 + verbo: pedido para não fazer.</small><br><br>上课的时候别看手机。<br><small>Não olhe o celular durante a aula.</small>	licao-11 extra
+<span style="font-size:48px">别客气</span>	<b>bié kèqi</b><br><br>de nada; não faça cerimônia<br><br><small>= 不客气.</small><br><br>你是我的朋友，别客气！<br><small>Você é meu amigo, não faça cerimônia!</small>	licao-11 extra
+<span style="font-size:48px">不用谢</span>	<b>búyòng xiè</b><br><br>não precisa agradecer<br><br><small>Resposta a 谢谢.</small><br><br>不用谢，再见！<br><small>De nada, tchau!</small>	licao-11 extra
+<span style="font-size:48px">不用客气</span>	<b>búyòng kèqi</b><br><br>não há de quê<br><br><small>= 不客气, 不用谢.</small><br><br>不用客气，大家都是同学。<br><small>Não há de quê, somos todos colegas.</small>	licao-11 extra

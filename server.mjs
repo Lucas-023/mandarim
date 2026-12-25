@@ -12,6 +12,8 @@
  *   GET  /api/state               → estado salvo (ou null)
  *   PUT  /api/state               → grava o estado (escrita atômica + backup)
  *   GET  /api/state/backup        → a versão anterior do estado (restauração)
+ *   GET  /api/prova              → progresso da tela de ler e escrever (ou null)
+ *   PUT  /api/prova              → grava esse progresso (data/prova.json)
  *   GET  /api/packs               → lista resumida dos pacotes do dia
  *   GET  /api/packs/<YYYY-MM-DD>  → um pacote completo
  *   POST /api/generate            → dispara o gerador agora (uma execução por vez)
@@ -50,6 +52,7 @@ const PACKS = path.join(DATA, 'packs');
 const MEDIA = path.join(DATA, 'media');
 const BACKUPS = path.join(DATA, 'backups');
 const STATE = path.join(DATA, 'state.json');
+const PROVA = path.join(DATA, 'prova.json');
 const PORT = Number(process.env.PORT || 8000);
 const HOST = process.env.HOST || '127.0.0.1';
 const MAX_BODY = 32 * 1024 * 1024;
@@ -181,6 +184,31 @@ async function handleState(req, res) {
     return send(res, 200, { ok: true, bytes: body.length, savedAt: new Date().toISOString() });
   }
   return send(res, 405, { error: 'método não permitido' });
+}
+
+/** Progresso da tela de ler e escrever: arquivo próprio, sem tocar no estado do app completo. */
+async function handleProva(req, res) {
+  if (req.method === 'GET') {
+    try {
+      return send(res, 200, await fs.readFile(PROVA, 'utf8'));
+    } catch (err) {
+      if (err.code === 'ENOENT') return send(res, 200, 'null');
+      throw err;
+    }
+  }
+  if (req.method !== 'PUT') return send(res, 405, { error: 'método não permitido' });
+  const body = await readBody(req);
+  let dados;
+  try { dados = JSON.parse(body); } catch { return send(res, 400, { error: 'JSON inválido' }); }
+  if (!dados?.cartoes || !dados?.dias) return send(res, 400, { error: 'esperava o progresso de ler e escrever' });
+  // A primeira gravação do dia guarda como estava antes dela.
+  await fs.mkdir(BACKUPS, { recursive: true });
+  const copia = path.join(BACKUPS, `prova-${new Date().toISOString().slice(0, 10)}.json`);
+  await fs.copyFile(PROVA, copia, fs.constants.COPYFILE_EXCL).catch((err) => {
+    if (!['ENOENT', 'EEXIST'].includes(err.code)) throw err;
+  });
+  await writeAtomic(PROVA, body);
+  return send(res, 200, { ok: true });
 }
 
 async function handleStateBackup(req, res) {
@@ -364,6 +392,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/state') return await handleState(req, res);
     if (url.pathname === '/api/state/backup') return await handleStateBackup(req, res);
+    if (url.pathname === '/api/prova') return await handleProva(req, res);
     if (url.pathname.startsWith('/api/media')) return await handleMedia(req, res, url);
     if (url.pathname.startsWith('/api/packs')) return await handlePacks(req, res, url);
     if (url.pathname === '/api/generate') return handleGenerate(req, res, url);
