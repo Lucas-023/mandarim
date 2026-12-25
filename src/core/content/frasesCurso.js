@@ -1,6 +1,6 @@
 /**
  * Uma frase de exemplo por palavra do curso (pedido do aluno em 2026-12-10).
- * Só usam palavras das lições 1–10 e os nomes do livro (um teste confere), para a frase
+ * Só usam palavras das lições 1–11 e os nomes do livro (um teste confere), para a frase
  * nunca trazer palavra desconhecida. Escritas por modelo de linguagem, não tiradas do livro.
  * Ficam sem frase as palavras do exercício de pares de som (`pronuncia`).
  *
@@ -453,6 +453,114 @@ const TEXTO = `
 颐和园|颐和园的风景很漂亮。|A paisagem do Palácio de Verão é bonita.
 植物园|植物园里有很多花。|Há muitas flores no jardim botânico.
 北海公园|北海公园在哪儿？|Onde fica o Parque Beihai?
+员|他是一个营业员。|Ele é atendente de loja.
+哪个|你是哪个大学的学生？|Você é aluno de qual universidade?
+词|这个词是什么？|Que palavra é esta?
+共|我们班共有十个学生。|Nossa turma tem ao todo dez alunos.
+下面|请看下面的句子。|Veja as frases abaixo.
+所给|请用所给的词。|Use as palavras dadas.
+读|请读课文。|Leia o texto da lição.
+选择|请选择一个词。|Escolha uma palavra.
+正确|请选择正确的词。|Escolha a palavra correta.
+拼音|这个词的拼音是什么？|Qual é o pinyin desta palavra?
+声调|这个词是什么声调？|Que tom tem esta palavra?
+标|请标声调。|Marque o tom.
+数字|请读下面的数字。|Leia os números abaixo.
+钱数|请读下面的钱数。|Leia as quantias abaixo.
+综合|我们做综合练习。|Fazemos os exercícios gerais.
+光盘|我买一张光盘。|Compro um CD.
+那个|那个人是谁？|Quem é aquela pessoa?
+或者|我喝茶或者咖啡。|Tomo chá ou café.
+看图|请看图说话。|Fale sobre a figura.
+一会儿|我休息一会儿。|Vou descansar um momentinho.
+儿化|这是儿化词语。|Esta é uma palavra com -r no final.
+辨音|我们练习辨音。|Praticamos distinguir os sons.
+辨调|我们练习辨调。|Praticamos distinguir os tons.
+陶瓷|我买陶瓷杯。|Compro um copo de cerâmica.
+易碎|陶瓷易碎。|Cerâmica quebra fácil.
+小心|爬山的时候小心！|Cuidado ao subir a montanha!
+轻放|小心轻放！|Frágil, manuseie com cuidado!
+例如|我喜欢水果，例如苹果。|Gosto de frutas, por exemplo maçã.
+合适|这件衣服很合适。|Esta roupa serve bem.
+填空|请用量词填空。|Preencha as lacunas com classificadores.
+改写|请改写下面的句子。|Reescreva as frases abaixo.
+疑问句|这是一个疑问句。|Esta é uma frase interrogativa.
+说话|上课的时候别说话。|Não converse durante a aula.
+并|请看图说话，并写下来。|Fale sobre a figura e anote.
+写下来|请写下来。|Anote, por favor.
+按照|请按照顺序说。|Fale na ordem.
+顺序|这个顺序很好。|Esta ordem é boa.
+说出|请说出你的名字。|Diga o seu nome.
+活动|你周末有什么活动？|Que atividades você tem no fim de semana?
+听说|听说那个饭馆很好。|Ouvi dizer que aquele restaurante é bom.
+出发|我们明天八点出发。|Partimos amanhã às oito.
+找|我找我的手机。|Estou procurando o meu celular.
+大家|大家都很高兴。|Todos estão contentes.
+累|今天我很累。|Hoje estou muito cansado.
+觉得|我觉得汉语很好玩儿。|Acho chinês divertido.
+休息|我们休息一下吧。|Vamos descansar um pouco.
+一下|请看一下。|Dê uma olhada, por favor.
+小|前边有一个小商店。|Na frente há uma loja pequena.
+茶馆|我们去茶馆喝茶。|Vamos à casa de chá tomar chá.
+冷|今天很冷。|Hoje está frio.
+热|今天非常热。|Hoje está muito quente.
+饿|我饿了，我们去吃饭吧。|Estou com fome, vamos comer.
+渴|我很渴，想喝水。|Estou com sede, quero beber água.
+为什么|你为什么学习汉语？|Por que você estuda chinês?
+因为|因为我很忙，我不去爬山。|Como estou ocupado, não vou fazer trilha.
+喜欢|我喜欢喝咖啡。|Eu gosto de tomar café.
+好吃|这个菜很好吃。|Este prato é gostoso.
+会|你会说英语吗？|Você sabe falar inglês?
+行|我看一下你的书，行吗？|Posso dar uma olhada no seu livro?
+这里|这里的空气很新鲜。|O ar daqui é puro.
+一下儿|我想休息一下儿。|Quero descansar um pouco.
+花儿|山上有很多漂亮的花儿。|Na montanha há muitas flores bonitas.
+城|这个城很大。|Esta cidade é grande.
+城里|城里人很多。|Na cidade há muita gente.
+城外|我们去城外爬山。|Vamos fazer trilha fora da cidade.
+山山水水|我喜欢这里的山山水水。|Gosto da paisagem daqui.
+西山|我们星期天去西山。|Vamos a Xishan no domingo.
+造句|请用这个词造句。|Forme uma frase com esta palavra.
+同屋|我的同屋是韩国人。|Meu colega de quarto é coreano.
+汽车|这是谁的汽车？|De quem é este carro?
+公司|爸爸在公司工作。|O pai trabalha na empresa.
+从|我从八点到十点学习汉语。|Estudo chinês das oito às dez.
+到|从星期一到星期五我都很忙。|De segunda a sexta estou ocupado.
+上班|妈妈九点上班。|A mãe entra no trabalho às nove.
+周末|周末你做什么？|O que você faz no fim de semana?
+平时|你平时几点起床？|A que horas você normalmente se levanta?
+学校|我们学校有三个食堂。|Nossa escola tem três refeitórios.
+的时候|吃饭的时候他看手机。|Quando come, ele olha o celular.
+做饭|你们家谁做饭？|Quem cozinha na sua casa?
+聊天儿|我跟朋友聊天儿。|Bato papo com meus amigos.
+号码|你的手机号码是多少？|Qual é o número do seu celular?
+不用|今天是星期天，我不用上课。|Hoje é domingo, não preciso ter aula.
+下班|爸爸六点下班。|O pai sai do trabalho às seis.
+上海|我想从北京去上海。|Quero ir de Pequim a Xangai.
+米|从这儿到食堂有五百米。|Daqui ao refeitório são quinhentos metros.
+姐姐|我姐姐在超市买苹果。|Minha irmã mais velha compra maçãs no supermercado.
+咖啡馆|我们在咖啡馆聊天儿。|Batemos papo na cafeteria.
+中国菜|我的同屋做中国菜。|Meu colega de quarto faz comida chinesa.
+聊|我们聊一下吧。|Vamos conversar um pouco.
+听|请听老师说。|Escute o que o professor diz.
+音乐|我喜欢中国音乐。|Gosto de música chinesa.
+听音乐|学习的时候我听音乐。|Quando estudo, ouço música.
+电话|你家有电话吗？|Tem telefone na sua casa?
+打电话|我给妈妈打电话。|Telefono para a minha mãe.
+电话号码|我知道他的电话号码。|Eu sei o número de telefone dele.
+房间|我的房间很小。|Meu quarto é pequeno.
+护照|你的护照在哪儿？|Onde está o seu passaporte?
+住|我住在学生宿舍。|Eu moro no dormitório dos estudantes.
+别|上课的时候别看手机。|Não olhe o celular durante a aula.
+别客气|你是我的朋友，别客气！|Você é meu amigo, não faça cerimônia!
+不用谢|不用谢，再见！|De nada, tchau!
+不用客气|不用客气，大家都是同学。|Não há de quê, somos todos colegas.
+成|请把词语整理成句子。|Organize as palavras em frases.
+怎么|这个词怎么读？|Como se lê esta palavra?
+这种|这种水果很好吃。|Este tipo de fruta é gostoso.
+那种|我要那种面包。|Quero aquele tipo de pão.
+还有|我有一个哥哥，还有一个妹妹。|Tenho um irmão mais velho e também uma irmã mais nova.
+有时间|明天你有时间吗？|Você tem tempo amanhã?
 `;
 
 const mapa = new Map();

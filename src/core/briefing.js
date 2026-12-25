@@ -24,7 +24,7 @@ import { nextGrammarPoints, grammarProgress, grammarPoint } from './content/gram
 
 const MAX_GAPS = 5;
 const MAX_ERROR_ITEMS = 25;
-// Precisa caber o curso inteiro (484 palavras na lição 10) e ainda sobrar para os pacotes.
+// Precisa caber o curso inteiro (592 palavras na lição 11) e ainda sobrar para os pacotes.
 const MAX_SEEN = 1000;
 const MAX_RECENT_VOCAB = 300;
 const MAX_CANDIDATES = 30;

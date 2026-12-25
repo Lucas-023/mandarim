@@ -12,7 +12,7 @@ import { incorporarCurso } from './curso.js';
 import { dayKey } from './xp.js';
 
 export const CHAVE_COPIA = 'mandarin-quest:antes-do-recomeco';
-/** São 484 palavras: 15 por dia (o padrão) levaria dois meses. */
+/** São 592 palavras: 15 por dia (o padrão) levaria dois meses. */
 const NOVOS_POR_DIA = 20;
 
 /**

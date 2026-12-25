@@ -39,8 +39,8 @@ function cartaoVocab(hanzi, modelo, extra = {}) {
   };
 }
 
-test('lista do curso: 10 lições, palavras únicas, todas com pinyin e tradução', () => {
-  assert.deepEqual(LICOES.map((l) => l.numero), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+test('lista do curso: 11 lições, palavras únicas, todas com pinyin e tradução', () => {
+  assert.deepEqual(LICOES.map((l) => l.numero), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   assert.equal(N15, 84, '77 da lista original + 7 da revisão para a prova');
   assert.equal(ULTIMA_LICAO_SABIDA, 7, 'ele já estudou as lições 6–7 em aula');
   assert.ok(NSAB < NPAL, 'a lição 8 chegou depois: nasce nova');

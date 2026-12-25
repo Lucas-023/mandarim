@@ -209,11 +209,11 @@ test('o briefing evita repetir o que já foi ensinado em pacotes recentes', () =
 
 test('vocabulário registrado melhora a segmentação e o pinyin', (t) => {
   t.after(resetRegistry);
-  assert.equal(lookup('休息'), null, 'palavra não deveria estar na base inicial');
-  registerEntries([{ hz: '休息', py: 'xiūxi', pt: 'descansar', level: 2, tags: ['cotidiano'] }], { source: 'teste' });
-  assert.equal(lookup('休息').py, 'xiūxi');
-  assert.deepEqual(segment('我想休息').map((x) => x.hz), ['我', '想', '休息']);
-  assert.ok(pinyinFor('休息').pinyin.includes('xiūxi'));
+  assert.equal(lookup('地铁'), null, 'palavra não deveria estar na base inicial');
+  registerEntries([{ hz: '地铁', py: 'dìtiě', pt: 'metrô', level: 2, tags: ['cotidiano'] }], { source: 'teste' });
+  assert.equal(lookup('地铁').py, 'dìtiě');
+  assert.deepEqual(segment('我想地铁').map((x) => x.hz), ['我', '想', '地铁']);
+  assert.ok(pinyinFor('地铁').pinyin.includes('dìtiě'));
 });
 
 test('registro não sobrescreve a base escrita à mão nem aceita entradas incompletas', (t) => {

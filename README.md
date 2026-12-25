@@ -84,7 +84,7 @@ todas as telas.
 | Pacote gerado pelo plano do Claude no computador e entregue ao celular via repositório privado | ✅ |
 | Baralho interno estilo Anki (FSRS, 4 notas, passos, navegador, estatísticas), sem precisar do Anki | ✅ |
 | As 77 palavras das lições 1–5 do curso no Baralho, como já sabidas, e enviadas ao gerador como vocabulário conhecido | ✅ |
-| Lições 6–10 (todas as palavras em chinês dos slides) no Baralho (6–7 como já sabidas, exceto as partes 2–3 da lição 7; lições 8–10 como novas) e no léxico base; reavaliação cobra o vocabulário do curso | ✅ |
+| Lições 6–11 (todas as palavras em chinês dos slides) no Baralho (6–7 como já sabidas, exceto as partes 2–3 da lição 7; lições 8–11 como novas) e no léxico base; reavaliação cobra o vocabulário do curso | ✅ |
 | Aba Hanzi: escolher o caractere entre parecidos e montá-lo pelas peças (decomposição de Make Me a Hanzi, LGPL-3) | ✅ |
 | Teste "Existe?" no formato LexCHI com as palavras do aluno (dicionário CC-CEDICT, CC BY-SA 4.0) | ✅ |
 | Palavras e frases do pacote do dia entram sozinhas no Baralho, como cartões novos (desligável) | ✅ |
@@ -334,6 +334,7 @@ guardar **os próprios dados** no aparelho. Funciona em modo avião. É o arranj
 nada ligado em casa.
 
 ```bash
+npm run csv               # grava vocabulario-curso.csv (todas as palavras das lições)
 npm run publicar          # monta a pasta publicar/ e gera o service worker
 git add -A && git commit -m "app" && git push
 ```

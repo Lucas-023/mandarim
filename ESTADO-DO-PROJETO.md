@@ -5,7 +5,7 @@
 > Leia este arquivo antes de mexer em qualquer coisa. `CLAUDE.md` é a especificação original
 > (o "contrato"); `README.md` é o manual de uso; este arquivo é o histórico de decisões.
 >
-> Última atualização: 2026-12-10. Testes: **355 passando** (`npm test`).
+> Última atualização: 2026-12-25. Testes: **355 passando** (`npm test`).
 
 ---
 
@@ -20,10 +20,10 @@ local, o gerador de linha de comando e os testes (`node --test`). Nenhum `npm in
 para rodar o app — isso foi decisão de projeto, não acidente (ver §3.1).
 
 ```
-Tamanho atual:  núcleo 7.590 linhas · interface 4.106 · servidor/scripts 1.363 · testes 4.683
-Conteúdo:       524 entradas no léxico base (122 à mão + 402 do curso) · 484 palavras das lições 1–10 do curso
-                no Baralho (1–5: 84 · 6: 125 · 7: 116 · 8: 55 · 9: 73 · 10: 31; sabidas até a lição 7 (§3.27),
-                exceto as que chegaram depois: partes 2–3 da lição 7 e as lições 8–10 entraram como novas) ·
+Tamanho atual:  núcleo 9.374 linhas · interface 4.106 · servidor/scripts 1.363 · testes 5.545
+Conteúdo:       620 entradas no léxico base (122 à mão + 498 do curso) · 592 palavras das lições 1–11 do curso
+                no Baralho (1–5: 84 · 6: 142 · 7: 128 · 8: 64 · 9: 74 · 10: 62 · 11: 38; sabidas até a lição 7 (§3.27),
+                exceto as que chegaram depois: partes 2–3 da lição 7 e as lições 8–11 entraram como novas) ·
                 26 questões de nivelamento · 50 pontos de gramática
 ```
 
@@ -33,6 +33,7 @@ Conteúdo:       524 entradas no léxico base (122 à mão + 402 do curso) · 48
 npm start                      # servidor local (recomendado no PC): http://127.0.0.1:8000
 HOST=0.0.0.0 npm start         # + acessível pelo celular na mesma Wi-Fi (exige chave)
 npm test                       # 355 testes, ~4s, sem rede
+npm run csv                    # grava vocabulario-curso.csv com as palavras das lições
 npm run generate               # gera o pacote do dia (backend claude-code)
 npm run generate:dry           # mostra o prompt exato, sem chamar modelo nenhum
 npm run generate:mock          # pacote falso, para testar interface
@@ -133,7 +134,7 @@ src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   content/palavrasReais.js  GERADO (scripts/gerar-palavras-reais.mjs): 33 mil palavras de 2 caracteres do CC-CEDICT, CC BY-SA 4.0; carregado sob demanda
   content/componentes.js  GERADO (scripts/gerar-componentes.mjs): IDS + radical de 4074 caracteres, LGPL-3
   content/frasesCurso.js  uma frase de exemplo por palavra do curso (446), só com palavras das lições
-  content/vocabLicoes.js  484 palavras das lições 1–10 do curso (1–5 de vocab.png; 6–10 dos slides), com pinyin e tradução
+  content/vocabLicoes.js  592 palavras das lições 1–11 do curso (1–5 de vocab.png; 6–11 dos slides), com pinyin e tradução
 
 src/ui/                 telas (dom.js, dashboard = "Hoje", mais, onboarding = entrada, placement, study, cards, pack,
                         activities, history, settings, audio, recorder, geracao, caixa, baralho, falar, hanzi, lexchi)
@@ -669,6 +670,20 @@ envio passa de 64 KB e vai sem `keepalive`; se for cortado, vai na próxima aber
 falso e no Chrome; ainda não contra o GitHub de verdade.
 **Se mudar:** enviar sem reler o sha, ou depois de recusar a troca, apaga o estudo do outro aparelho.
 
+### 3.34 Lições 10 (textos 2–3) e 11 (textos 1–2); revisão de todos os slides (2026-12-25)
+
+Slides 23–26, mais a revisão dos 18 .pptx (texto extraído + cada slide renderizado): 108 palavras novas, 324
+cartões, todos **novos** (`ULTIMA_LICAO_SABIDA` segue 7). O usuário pediu "todas as palavras que aparecem em todos os slides".
+- **Voltaram atrás da exclusão de §3.26/§3.31:** enunciados só em imagem (选择 正确 合适 改写 疑问句 顺序 活动...), a caixa
+  da foto (陶瓷 易碎 小心 轻放) e o que só aparece em pinyin (光盘 一会儿) agora são `extra`, na lição do slide.
+- **Continuam fora:** nomes de personagens, frases, números compostos, letreiros e marcas nas fotos, sílabas soltas de exercício
+  e combinações óbvias (日本菜, 护照号码), citadas na nota da palavra principal.
+- **De extra para oficial** (são 生词): 忙 喝 茶 一点儿 → lição 10; 时候 食堂 菜 用 → lição 11.
+- **Sentido novo com `antes`:** 一 (yāo em telefone), 家 (classificador), 在 (em + lugar + verbo), 菜, 用, 一点儿.
+- **`npm run csv`** (`scripts/exportar-csv.mjs`) grava `vocabulario-curso.csv`, uma linha por palavra do curso, com BOM (Excel).
+- Conferido partindo do código publicado: 484 → 592 rascunhos, 0 cartões existentes alterados.
+**Se mudar:** o CSV é um retrato; ao acrescentar lições, rodar `npm run csv` de novo.
+
 ---
 
 ## 4. Histórico: o que foi feito em cada rodada
@@ -705,6 +720,7 @@ falso e no Chrome; ainda não contra o GitHub de verdade.
 | 28 | **Lições 8 (parte 3), 9 e 10 (texto 1)** dos slides: 119 palavras novas; textos antigos corrigidos (`antes`); briefing: `MAX_SEEN` 1000 e cota do último tema (335 → 336) | "atualize com os novos slides" |
 | 29 | **Interface nova** (5 abas embaixo, "Hoje" com o que fazer, entrada de um botão), **recomeço da conta** com desfazer, cartões por lição, futebol removido, banco de questões v2; corrigido o nivelamento em que a certa era sempre a 1ª (336 → 342) | foto do iPhone: "essa aba superior ocupa um terço da tela", "tudo muito confuso", "esqueça essas coisas de futebol" |
 | 30 | **Ouvir** ligado, **frase** em cada palavra do curso, novos pela **lição mais recente**, "Praticar sem parar" e **progresso entre celular e computador** (opcional); corrigido o pinyin automático ao adicionar ou editar cartão (342 → 355) | "acha que esse app está bem desenhado?"; "manter o baralho... treino meio infinito"; "usar isso tudo no computador" |
+| 31 | **Lições 10 (textos 2–3) e 11 (textos 1–2)** e revisão de todos os slides: 108 palavras novas com frase; `npm run csv` gera `vocabulario-curso.csv` (355 → 355) | "revise tudo para ter certeza que todas as palavras... e depois escreva um csv" |
 
 ---
 
