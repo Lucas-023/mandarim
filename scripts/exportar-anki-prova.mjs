@@ -15,6 +15,7 @@ const CARTAO = {
 const pasta = new URL('../anki/', import.meta.url);
 mkdirSync(pasta, { recursive: true });
 for (const [modo, lista] of Object.entries(LISTAS)) {
+  if (!CARTAO[modo]) continue; // os caracteres soltos ficam só no app
   const linhas = lista.map((p) => {
     const [frente, verso] = CARTAO[modo](p);
     return [frente, verso.join('<br><br>'), `licao-${p.licao} ${p.oficial ? 'oficial' : 'extra'}`].join('\t');

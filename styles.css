@@ -422,6 +422,13 @@ body.sem-abas .nav { display: none; }
 .prova-hanzi { font-size: 4rem; line-height: 1.2; }
 .prova-pt { font-size: 1.5rem; font-weight: 600; }
 .prova-pinyin { font-size: 1.25rem; color: var(--text-dim); }
+.prova-pecas ul { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.prova-pecas li { display: flex; flex-direction: column; align-items: center; max-width: 9rem; padding: .35rem .7rem; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; text-align: center; }
+.prova-pecas li .mono-zh { font-size: 1.4rem; }
+.prova-pecas p { margin: .5rem 0 0; }
+.prova-onde { display: grid; gap: .4rem; margin: .75rem 0 0; padding: 0; list-style: none; }
+.prova-onde li { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .6rem; }
+.prova-onde .mono-zh { font-size: 1.25rem; }
 .prova-frase { font-size: 1.15rem; }
 .prova-notas { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .prova-notas.tres { grid-template-columns: 1fr 1fr 1fr; }

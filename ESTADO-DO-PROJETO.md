@@ -5,7 +5,7 @@
 > Leia este arquivo antes de mexer em qualquer coisa. `CLAUDE.md` é a especificação original
 > (o "contrato"); `README.md` é o manual de uso; este arquivo é o histórico de decisões.
 >
-> Última atualização: 2026-12-25. Testes: **375 passando** (`npm test`).
+> Última atualização: 2026-12-25. Testes: **378 passando** (`npm test`).
 
 > **ATÉ 2027-01-11 O APP É OUTRO:** `index.html` carrega `src/prova.js`, uma tela só de ler e escrever
 > o vocabulário do curso (§3.35). O app completo está na branch **`app-completo`** (commit `83216d0`).
@@ -36,7 +36,7 @@ Conteúdo:       620 entradas no léxico base (122 à mão + 498 do curso) · 59
 ```bash
 npm start                      # servidor local (recomendado no PC): http://127.0.0.1:8000
 HOST=0.0.0.0 npm start         # + acessível pelo celular na mesma Wi-Fi (exige chave)
-npm test                       # 375 testes, ~4s, sem rede
+npm test                       # 378 testes, ~4s, sem rede
 npm run csv                    # grava vocabulario-curso.csv com as palavras das lições
 npm run anki                   # grava anki/ler.txt e anki/escrever.txt para importar no Anki
 npm run generate               # gera o pacote do dia (backend claude-code)
@@ -103,6 +103,7 @@ src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   mediaStore.js         áudios: arquivo no servidor OU IndexedDB
   merge.js              mesclagem de dois aparelhos sem perder histórico
   fsrs.js               FSRS-6: estabilidade, dificuldade, retenção, curto prazo, fuzz (o algoritmo do Anki atual)
+  content/pecasPalavras.js  sentido de cada caractere dentro das palavras e a lógica de cada uma
   baralho.js            o "Anki" interno: cartões por rascunho aprovado, fila do dia, responder, desfazer, +novos hoje
   prova.js              ler e escrever até 11/01: listas, agenda com data final, ditado, calendário
   provaFrases.js        frases para ler e lacuna entre parecidos (divide a frase, libera, agenda)
@@ -153,7 +154,7 @@ tools/caixaPostal.js    atende a caixa postal: pedido do celular → claude -p �
 tools/backends/         claude-code (padrão, testado), api (SDK oficial, NÃO testado), mock
 scripts/                timer systemd, semear demonstração, montar publicação, gerar componentes e palavras reais
 .github/workflows/      publicação automática no GitHub Pages
-tests/                  26 arquivos, 375 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
+tests/                  26 arquivos, 378 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
 data/                   SEUS DADOS (fora do git): state.json, packs/, media/, outbox/, backups/
 ```
 
@@ -720,6 +721,11 @@ em outra branch e deixar só a parte nova. Ele escreve no **papel**; a tela most
   aparece depois da resposta, a pedido dele, e por isso a lacuna cai só em palavra de 2+ caracteres, sem opção que também caberia). Só libera frase com palavras já vistas em
   Ler; `OPACAS` barra as que enganam (东西 não é 东 + 西). São 383: 90 inéditas e maiores (`frasesLeitura.js`, escritas por modelo),
   que não aparecem no verso dos cartões, mais as de `frasesCurso.js` com 7+ caracteres. Progresso em `estado.frases`.
+- **Lógica das palavras** (`content/pecasPalavras.js`, pedido dele: palavras dos slides que a professora não ensinou, difíceis de
+  decorar "sem saber nada"): 296 dos 473 caracteres só existem dentro de palavras. O verso mostra cada parte com o sentido
+  (代 "no lugar de" + 词 "palavra") e a ligação (`LOGICA`); em Ler, "Dica: ver as partes" (tecla D) mostra só as partes antes de conferir.
+  Terceira fila, **Caracteres soltos** (`solto:汉字`, 256; os 40 com `*` só têm som ou só existem numa palavra e ficam de fora): 10
+  novos por dia até 04/01, sem precisar cobrir todos: 代动副量 (citados por ele) e depois os das palavras mais erradas em Ler. Sentidos escritos por modelo. Não vai para o Anki.
 - `npm run anki` gera os mesmos dois baralhos para o Anki. Usar os dois ao mesmo tempo dobra a revisão.
 **Limites:** ele mesmo se corrige; não sincroniza entre aparelhos. No site publicado o progresso fica só no navegador.
 **Se mudar:** ao acrescentar palavra oficial, rodar `node --dns-result-order=ipv4first scripts/gerar-tracos.mjs` (um teste acusa a falta).

@@ -9,8 +9,9 @@ import { installDom, byButton, byButtonLike } from './helpers/dom-shim.js';
 import {
   LER, ESCREVER, RETA_FINAL, estadoVazio, metaNovas, adiantar, fila, proximo, responder, desfazer, resumo,
   calendario, ajustarAgenda, treinar, errosDeHoje, escreviveis, corrigirDitado, firme,
-  marcarFacil, contarTreino, faceis,
+  marcarFacil, contarTreino, faceis, SOLTOS, explicar, palavrasCom, palavraDe,
 } from '../src/core/prova.js';
+import { PECAS, LOGICA } from '../src/core/content/pecasPalavras.js';
 import { TRACOS } from '../src/core/content/tracos.js';
 import { carregar, gravador, CHAVE } from '../src/core/provaDados.js';
 import { addDays } from '../src/core/xp.js';
@@ -249,4 +250,67 @@ test('tela: muito fácil no treino pula sem virar, desfaz, e some do treino segu
   k(' ');
   k('3');
   assert.ok(ctx.estado.cartoes[nova].facil && ctx.estado.cartoes[nova].certos === 1);
+});
+
+test('partes das palavras: todo caractere preso tem sentido e o pinyin bate com as palavras', () => {
+  const soltosNoCurso = new Set(LER.map((p) => p.hanzi));
+  const porHanzi = new Map(PECAS.map((p) => [p.hanzi, p]));
+  assert.equal(porHanzi.size, PECAS.length, 'caractere repetido');
+  const limpo = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+  for (const p of LER) {
+    for (const x of explicar(p.hanzi)?.partes || []) assert.ok(x.pt, `sem sentido: ${x.hanzi} em ${p.hanzi}`);
+    for (const c of p.hanzi) {
+      if (!/[\u4e00-\u9fff]/.test(c) || soltosNoCurso.has(c)) continue;
+      assert.ok(porHanzi.has(c), `falta ${c} de ${p.hanzi}`);
+      if (c !== '儿') assert.ok(porHanzi.get(c).pinyin.split(' / ').some((s) => limpo(p.pinyin).includes(limpo(s))), `${c} em ${p.hanzi}`);
+    }
+  }
+  for (const hz of Object.keys(LOGICA)) assert.ok(soltosNoCurso.has(hz), hz);
+  assert.deepEqual(explicar('代词').partes, [{ hanzi: '代', pt: 'substituir; no lugar de' }, { hanzi: '词', pt: 'palavra' }]);
+  assert.equal(explicar('我'), null);
+});
+
+test('soltos: 10 por dia, começando pelos das palavras mais erradas, sem mexer em Ler', () => {
+  const e = estadoVazio();
+  for (let i = 0; i < 5; i += 1) responder(e, 'ler:代词', false, D);
+  const ler = structuredClone(e.cartoes['ler:代词']);
+  const f = fila(e, 'solto', D);
+  assert.equal(f.novas.length, 10);
+  assert.equal(f.novas[0], 'solto:代');
+  assert.equal(palavraDe('solto:代').pinyin, 'dài');
+  assert.equal(palavrasCom(e, '代')[0].hanzi, '代词');
+  responder(e, 'solto:代', true, D);
+  assert.equal(e.dias[D].solto, 1);
+  assert.equal(fila(e, 'solto', D).novas.length, 9);
+  assert.deepEqual(e.cartoes['ler:代词'], ler);
+  assert.equal(fila(e, 'solto', '2027-01-06').novas.length, 0);
+  assert.ok(SOLTOS.every((s) => palavrasCom(e, s.hanzi).length));
+});
+
+test('tela: dica mostra as partes sem a resposta; verso explica; solto mostra as palavras', () => {
+  const root = document.createElement('main');
+  const e = estadoVazio();
+  const ctx = { estado: e, sessao: null, tracos: {}, hoje: () => D, salvar() {}, render: () => renderProva(root, ctx) };
+  const k = (key) => tecla(ctx, { key, preventDefault() {} });
+  const abrir = (modo, id) => {
+    responder(e, id, true, D);
+    ctx.sessao = { tipo: 'cartoes', modo, virado: false, praticar: null, voltas: [], treino: [id] };
+    ctx.render();
+  };
+  abrir('ler', 'ler:代词');
+  assert.doesNotMatch(root.textContent, /substituir/);
+  k('d');
+  assert.match(root.textContent, /substituir/);
+  assert.doesNotMatch(root.textContent, /pronome|fica no lugar de outra/);
+  k(' ');
+  assert.match(root.textContent, /pronome/);
+  assert.match(root.textContent, /fica no lugar de outra/);
+  abrir('solto', 'solto:代');
+  assert.doesNotMatch(root.textContent, /代词|substituir/);
+  k('3');
+  assert.equal(ctx.sessao.treino.length, 1, 'muito fácil é só em Ler');
+  k(' ');
+  assert.match(root.textContent, /代词/);
+  k('2');
+  assert.match(root.textContent, /passou por todas/);
 });

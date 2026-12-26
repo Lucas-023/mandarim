@@ -7,6 +7,7 @@
  */
 import { LICOES } from './content/vocabLicoes.js';
 import { FRASES } from './content/frasesCurso.js';
+import { PECAS, SENTIDOS, LOGICA } from './content/pecasPalavras.js';
 import { addDays } from './xp.js';
 
 export const DIA_FINAL = '2027-01-11';
@@ -26,11 +27,44 @@ const todas = LICOES.flatMap((l) => {
 });
 export const LER = todas;
 export const ESCREVER = todas.filter((p) => p.oficial);
-export const LISTAS = { ler: LER, escrever: ESCREVER };
+/** Caracteres soltos: os que o curso só mostra dentro de palavras e que têm sentido próprio. */
+export const SOLTOS = PECAS.filter((p) => p.cartao);
+export const LISTAS = { ler: LER, escrever: ESCREVER, solto: SOLTOS };
 const POR_HANZI = new Map(todas.map((p) => [p.hanzi, p]));
+const SOLTO_POR_HANZI = new Map(SOLTOS.map((p) => [p.hanzi, p]));
+const COM_CARACTERE = new Map(SOLTOS.map((s) => [s.hanzi, todas.filter((p) => p.hanzi.includes(s.hanzi))]));
+/** Soltos novos por dia. É apoio: não tem prazo nem precisa cobrir todos. */
+const SOLTOS_POR_DIA = 10;
 
 export const idCartao = (modo, hanzi) => `${modo}:${hanzi}`;
-export const palavraDe = (id) => POR_HANZI.get(id.slice(id.indexOf(':') + 1));
+export const palavraDe = (id) => (id.startsWith('solto:') ? SOLTO_POR_HANZI : POR_HANZI).get(id.slice(id.indexOf(':') + 1));
+
+const sentidoDe = (c) => SENTIDOS.get(c) || POR_HANZI.get(c)?.pt.split(/[;(]/)[0].trim();
+/** 代词 → [代 "substituir", 词 "palavra"] e a ligação entre eles. `null` se não há o que dividir. */
+export function explicar(hanzi) {
+  const cs = [...new Set(hanzi)];
+  if (cs.length < 2) return null;
+  return { partes: cs.map((c) => ({ hanzi: c, pt: sentidoDe(c) })), logica: LOGICA[hanzi] || '' };
+}
+
+/** Palavras do curso com este caractere, as já vistas em Ler primeiro. */
+export function palavrasCom(estado, c) {
+  const vista = (p) => (estado.cartoes[idCartao('ler', p.hanzi)] ? 0 : 1);
+  return [...COM_CARACTERE.get(c)].sort((a, b) => vista(a) - vista(b));
+}
+
+/** Ele citou estes pelo nome (代词, 动词, 副词, 量词): vêm antes de todos. */
+const PEDIDOS = '代动副量';
+
+/** Depois dos pedidos, os soltos das palavras que ele mais erra em Ler, depois os que servem a mais palavras. */
+function soltosPorUtilidade(estado) {
+  const peso = new Map(SOLTOS.map((s) => {
+    const ps = COM_CARACTERE.get(s.hanzi);
+    const erros = ps.reduce((n, p) => n + (estado.cartoes[idCartao('ler', p.hanzi)]?.erros || 0), 0);
+    return [s, (PEDIDOS.includes(s.hanzi) ? 1000 : 0) + 3 * erros + ps.length];
+  }));
+  return [...SOLTOS].sort((a, b) => peso.get(b) - peso.get(a));
+}
 
 export function estadoVazio() {
   return { versao: 1, salvoEm: null, contador: 0, cartoes: {}, dias: {} };
@@ -61,7 +95,7 @@ export function metaNovas(estado, modo, hoje) {
   const faltam = cartoes.filter((c) => !c).length;
   const fim = hoje <= FIM_NOVAS ? FIM_NOVAS : RETA_FINAL.at(-1);
   const dias = diasEntre(hoje, fim) + 1;
-  const base = dias > 0 ? Math.ceil((faltam + feitas) / dias) : 0;
+  const base = modo === 'solto' ? (hoje <= FIM_NOVAS ? SOLTOS_POR_DIA : 0) : dias > 0 ? Math.ceil((faltam + feitas) / dias) : 0;
   const vagas = Math.min(faltam, Math.max(0, base + (diaDe(estado, hoje).extra?.[modo] || 0) - feitas));
   return { porDia: base, feitas, faltam, vagas };
 }
@@ -84,7 +118,7 @@ export function fila(estado, modo, hoje) {
   // Embaralhada por dia: na ordem da lição, uma palavra entregaria a seguinte.
   revisoes.sort((a, b) => hash(hoje + a) - hash(hoje + b));
   refazer.sort((a, b) => estado.cartoes[a].volta - estado.cartoes[b].volta);
-  const novas = LISTAS[modo].filter((p) => !estado.cartoes[idCartao(modo, p.hanzi)])
+  const novas = (modo === 'solto' ? soltosPorUtilidade(estado) : LISTAS[modo]).filter((p) => !estado.cartoes[idCartao(modo, p.hanzi)])
     .slice(0, metaNovas(estado, modo, hoje).vagas).map((p) => idCartao(modo, p.hanzi));
   return { revisoes, refazer, novas, total: revisoes.length + refazer.length + novas.length };
 }
@@ -129,7 +163,7 @@ export function responder(estado, id, certo, hoje) {
   c.ultimo = hoje;
   estado.cartoes[id] = c;
   const dia = structuredClone(diaDe(estado, hoje));
-  dia[modo] += 1;
+  dia[modo] = (dia[modo] || 0) + 1;
   if (!certo) dia.erros += 1;
   estado.dias[hoje] = dia;
   return volta;

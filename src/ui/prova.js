@@ -10,10 +10,15 @@ import { pecas } from '../core/hanzi.js';
 import {
   DIA_FINAL, FIM_NOVAS, diasEntre, metaNovas, adiantar, fila, proximo, responder, desfazer, resumo,
   calendario, maisErradas, errosDeHoje, escreviveis, sortear, corrigirDitado, palavraDe, treinar,
-  marcarFacil, contarTreino, faceis,
+  marcarFacil, contarTreino, faceis, explicar, palavrasCom,
 } from '../core/prova.js';
 
-const NOMES = { escrever: 'Escrever', ler: 'Ler' };
+const NOMES = { escrever: 'Escrever', ler: 'Ler', solto: 'Caracteres soltos' };
+const INSTRUCAO = {
+  escrever: 'Veja o português e o pinyin, escreva no caderno e só então confira.',
+  ler: 'Veja o hanzi, diga o som e o significado em voz alta e só então confira.',
+  solto: 'As partes das palavras, uma por uma: 代 é "no lugar de", então 代词 é pronome. Começa pelas palavras que você mais erra.',
+};
 const curta = (dia) => `${dia.slice(8)}/${dia.slice(5, 7)}`;
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
@@ -45,7 +50,7 @@ function inicio(root, ctx) {
       h('p', { class: 'hint' }, hoje <= FIM_NOVAS
         ? `Palavras novas até ${curta(FIM_NOVAS)}. Depois, só revisão e ditado até 10/01.`
         : 'Reta final: revisão e ditado misturado.')),
-    h('div', { class: 'prova-modos' }, blocoModo(ctx, 'escrever', hoje), blocoModo(ctx, 'ler', hoje)),
+    h('div', { class: 'prova-modos' }, blocoModo(ctx, 'escrever', hoje), blocoModo(ctx, 'ler', hoje), blocoModo(ctx, 'solto', hoje)),
     blocoFrases(ctx, hoje),
     blocoDitado(ctx, hoje),
     blocoErradas(estado),
@@ -60,9 +65,7 @@ function blocoModo(ctx, modo, hoje) {
   const meta = metaNovas(estado, modo, hoje);
   const { fora } = faceis(estado, modo);
   return card(NOMES[modo],
-    h('p', { class: 'hint' }, modo === 'escrever'
-      ? 'Veja o português e o pinyin, escreva no caderno e só então confira.'
-      : 'Veja o hanzi, diga o som e o significado em voz alta e só então confira.'),
+    h('p', { class: 'hint' }, INSTRUCAO[modo]),
     h('div', { class: 'prova-contas' },
       h('span', {}, h('strong', {}, revisar), ' para revisar'),
       h('span', {}, h('strong', {}, f.novas.length), ' novas')),
@@ -131,6 +134,7 @@ function avaliar(ctx, id, certo, facil = false) {
   if (facil) marcarFacil(ctx.estado, id);
   if (s.treino && !certo) s.treino.splice(8, 0, id);
   s.virado = false;
+  s.dica = false;
   // Escrita errada: copiar e cobrir na hora, antes de seguir.
   s.praticar = !certo && s.modo === 'escrever' ? id : null;
   ctx.salvar();
@@ -149,6 +153,7 @@ function voltarUma(ctx) {
   }
   s.praticar = null;
   s.virado = false;
+  s.dica = false;
   ctx.salvar();
   ctx.render();
 }
@@ -167,7 +172,25 @@ function desenhos(ctx, p, animar = false) {
   }));
 }
 
+/** As partes da palavra com o sentido de cada uma; `logica` liga as partes ao todo (entregaria a resposta na dica). */
+function pecasDaPalavra(p, logica = true) {
+  const e = explicar(p.hanzi);
+  if (!e) return null;
+  return h('div', { class: 'prova-pecas' },
+    h('ul', {}, ...e.partes.map((x) => h('li', {}, h('span', { class: 'mono-zh' }, x.hanzi), h('small', {}, x.pt)))),
+    logica && e.logica ? h('p', { class: 'hint' }, e.logica) : null);
+}
+
+const versoSolto = (ctx, p) => {
+  const ps = palavrasCom(ctx.estado, p.hanzi);
+  return [h('div', { class: 'prova-pinyin' }, p.pinyin), h('div', { class: 'prova-pt' }, p.pt),
+    h('ul', { class: 'prova-onde' }, ...ps.slice(0, 5).map((x) => h('li', {},
+      h('span', { class: 'mono-zh' }, x.hanzi), h('span', { class: 'pinyin' }, x.pinyin), h('span', {}, x.pt)))),
+    ps.length > 5 ? h('p', { class: 'hint' }, `e mais ${ps.length - 5} no curso`) : null];
+};
+
 const detalhes = (p) => [
+  pecasDaPalavra(p),
   p.nota ? h('p', { class: 'hint' }, p.nota) : null,
   p.frase ? h('div', { class: 'prova-frase' }, h('div', { class: 'mono-zh' }, p.frase.zh), h('div', { class: 'hint' }, p.frase.pt)) : null,
 ];
@@ -181,6 +204,12 @@ function topo(ctx, texto) {
 
 /** No treino de leitura, a que ele sabe com certeza sai sem nem conferir. */
 const podePular = (s) => Boolean(s.treino) && s.modo === 'ler' && !s.virado;
+
+const podeDica = (s, p) => s.modo === 'ler' && !s.virado && !s.dica && Boolean(explicar(p.hanzi));
+function darDica(ctx) {
+  ctx.sessao.dica = true;
+  ctx.render();
+}
 
 function cartao(root, ctx) {
   const s = ctx.sessao;
@@ -198,33 +227,38 @@ function cartao(root, ctx) {
   const p = palavraDe(id);
   const nova = !ctx.estado.cartoes[id];
   const escrita = s.modo === 'escrever';
+  const solto = s.modo === 'solto';
   const restam = s.treino ? s.treino.length : fila(ctx.estado, s.modo, hoje).total;
   const frente = escrita
     ? [h('div', { class: 'prova-pt' }, p.pt), h('div', { class: 'prova-pinyin' }, p.pinyin),
       h('div', { class: 'hint' }, plural([...p.hanzi].length, 'caractere', 'caracteres'))]
-    : [h('div', { class: 'prova-hanzi mono-zh' }, p.hanzi)];
+    : [h('div', { class: 'prova-hanzi mono-zh' }, p.hanzi), s.dica && !s.virado ? pecasDaPalavra(p, false) : null];
   const verso = escrita
     ? [desenhos(ctx, p), h('p', { class: 'hint' }, 'Clique num caractere para ver a ordem dos traços.'), ...detalhes(p)]
-    : [h('div', { class: 'prova-pinyin' }, p.pinyin), h('div', { class: 'prova-pt' }, p.pt), ...detalhes(p)];
+    : solto ? versoSolto(ctx, p)
+      : [h('div', { class: 'prova-pinyin' }, p.pinyin), h('div', { class: 'prova-pt' }, p.pt), ...detalhes(p)];
   root.append(h('div', { class: 'stack' },
     topo(ctx, `${s.treino ? 'Treino livre' : NOMES[s.modo]} · ${plural(restam, 'restante', 'restantes')}`),
     h('section', { class: 'card prova-cartao' },
-      h('div', { class: 'row between' }, badge(`Lição ${p.licao}`), nova ? badge('nova', 'warn') : null,
+      h('div', { class: 'row between' }, badge(solto ? 'caractere solto' : `Lição ${p.licao}`), nova ? badge('nova', 'warn') : null,
         s.treino && ctx.estado.cartoes[id].facil != null ? badge('muito fácil') : null),
       h('div', { class: 'prova-frente' }, ...frente),
       s.virado ? h('div', { class: 'prova-verso' }, ...verso) : null,
       canSpeak() && (escrita || s.virado) ? button('🔊 Ouvir', () => falar(p), { kind: 'ghost', title: 'Tecla A' }) : null,
       s.virado
-        ? h('div', { class: `prova-notas${escrita ? '' : ' tres'}` },
+        ? h('div', { class: `prova-notas${s.modo === 'ler' ? ' tres' : ''}` },
           h('button', { class: 'btn prova-errei', onClick: () => avaliar(ctx, id, false) }, 'Errei', h('small', {}, 'tecla 1')),
           h('button', { class: 'btn prova-acertei', onClick: () => avaliar(ctx, id, true) }, 'Acertei', h('small', {}, 'tecla 2')),
-          escrita ? null : h('button', { class: 'btn prova-facil', title: 'Aparece só de vez em quando no Treinar de novo', onClick: () => avaliar(ctx, id, true, true) },
+          s.modo !== 'ler' ? null : h('button', { class: 'btn prova-facil', title: 'Aparece só de vez em quando no Treinar de novo', onClick: () => avaliar(ctx, id, true, true) },
             'Muito fácil', h('small', {}, 'tecla 3')))
         : button(escrita ? 'Já escrevi, conferir' : 'Já falei, conferir', () => virar(ctx, id), { title: 'Espaço' }),
+      podeDica(s, p) ? button('Dica: ver as partes', () => darDica(ctx), { kind: 'ghost', title: 'Tecla D' }) : null,
       podePular(s) ? button('Muito fácil, pular', () => avaliar(ctx, id, true, true), { kind: 'secondary', title: 'Tecla 3' }) : null),
     h('p', { class: 'hint' }, escrita
       ? 'Só vale "Acertei" se saiu completo e sem espiar. Não sabe? Tente uns 10 segundos e confira.'
-      : 'Só vale "Acertei" se o som, com o tom, e o significado estavam certos.')));
+      : solto ? 'Só vale "Acertei" se você lembrou o som e a ideia. Não precisa ser a tradução exata.'
+        : s.dica ? 'Tente adivinhar pelas partes. Usou a dica? Marque "Errei": ela volta daqui a pouco, para você tentar sem.'
+          : 'Só vale "Acertei" se o som, com o tom, e o significado estavam certos.')));
 }
 
 function praticar(root, ctx, p) {
@@ -232,6 +266,7 @@ function praticar(root, ctx, p) {
     h('section', { class: 'card prova-cartao' },
       h('div', { class: 'prova-frente' }, h('div', { class: 'prova-pt' }, p.pt), h('div', { class: 'prova-pinyin' }, p.pinyin)),
       desenhos(ctx, p, true),
+      pecasDaPalavra(p),
       h('ol', { class: 'tight' }, h('li', {}, 'Repare nas peças de cada caractere.'), h('li', {}, 'Copie 2 ou 3 vezes, na ordem dos traços.'),
         h('li', {}, 'Cubra a tela e escreva sem olhar.')),
       button('Consegui sem olhar, seguir', () => { ctx.sessao.praticar = null; ctx.render(); }, { title: 'Espaço' })),
@@ -288,6 +323,7 @@ export function tecla(ctx, ev) {
     return ev.preventDefault();
   }
   if (k === 'a' && (s.modo === 'escrever' || s.virado)) return usar(() => falar(palavraDe(id)));
+  if (k === 'd' && podeDica(s, palavraDe(id))) return usar(() => darDica(ctx));
   if (k === '3' && s.modo === 'ler' && (s.virado || podePular(s))) return usar(() => avaliar(ctx, id, true, true));
   if (s.virado && (k === '1' || k === '2')) return usar(() => avaliar(ctx, id, k === '2'));
 }
