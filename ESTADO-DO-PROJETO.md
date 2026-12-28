@@ -65,6 +65,9 @@ testes, monta `publicar/` e publica a cada push em `main`. Público expõe o **c
 (ficam no aparelho; `data/` está no `.gitignore` e há teste que falha se vazar para a publicação;
 conferido no ar: `data/state.json` dá 404).
 
+**Se o celular não atualizar depois de um push**, a publicação pode ter falhado com "No artifacts named github-pages" (aconteceu em
+2026-11-25 e 2026-12-28, passageiro). O workflow tenta uma segunda vez; se falhar de novo, rodar outra vez na aba Actions.
+
 **Caixa postal instalada neste PC (2026-10-14):** repositório privado
 `git@github.com:Lucas-023/mandarim-dados.git` clonado em `data/caixa/`; timer de usuário
 `mandarin-quest-caixa.timer` (a cada 30 min) ativo; `loginctl enable-linger` ligado, então roda sem

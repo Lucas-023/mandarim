@@ -36,5 +36,11 @@ jobs:
         with:
           path: publicar
           include-hidden-files: true   # .nojekyll
+      # Em 2026-12-28 o mesmo erro voltou, passageiro, já com as versões atuais: espera e tenta de novo.
       - id: deploy
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
