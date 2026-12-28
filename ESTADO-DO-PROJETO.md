@@ -5,7 +5,7 @@
 > Leia este arquivo antes de mexer em qualquer coisa. `CLAUDE.md` é a especificação original
 > (o "contrato"); `README.md` é o manual de uso; este arquivo é o histórico de decisões.
 >
-> Última atualização: 2026-12-28. Testes: **390 passando** (`npm test`).
+> Última atualização: 2026-12-28. Testes: **396 passando** (`npm test`).
 
 > **ATÉ 2027-01-11 O APP É OUTRO:** `index.html` carrega `src/prova.js`, uma tela só de ler e escrever
 > o vocabulário do curso (§3.35). O app completo está na branch **`app-completo`** (commit `83216d0`).
@@ -36,7 +36,7 @@ Conteúdo:       620 entradas no léxico base (122 à mão + 498 do curso) · 59
 ```bash
 npm start                      # servidor local (recomendado no PC): http://127.0.0.1:8000
 HOST=0.0.0.0 npm start         # + acessível pelo celular na mesma Wi-Fi (exige chave)
-npm test                       # 390 testes, ~4s, sem rede
+npm test                       # 396 testes, ~4s, sem rede
 npm run csv                    # grava vocabulario-curso.csv com as palavras das lições
 npm run anki                   # grava anki/ler.txt e anki/escrever.txt para importar no Anki
 npm run generate               # gera o pacote do dia (backend claude-code)
@@ -111,6 +111,8 @@ src/core/               LÓGICA PURA — sem DOM. É o que os testes exercitam.
   prova.js              ler e escrever até 11/01: listas, agenda com data final, ditado, calendário
   provaFrases.js        frases para ler e lacuna entre parecidos (divide a frase, libera, agenda)
   provaIntensivo.js     palavras separadas para um ditado: fila até 2 acertos seguidos, busca
+  provaNuvem.js         mesmo progresso em todos os aparelhos pelo repositório privado (três vias)
+  compactar.js          texto ↔ gzip em base64
   provaLevar.js         juntar o progresso de dois aparelhos por arquivo
   provaDados.js         progresso dessa tela: data/prova.json + cópia no navegador
   recomecar.js          recomeço da conta (zera tudo, curso inteiro como novo) e cópia para desfazer
@@ -159,7 +161,7 @@ tools/caixaPostal.js    atende a caixa postal: pedido do celular → claude -p �
 tools/backends/         claude-code (padrão, testado), api (SDK oficial, NÃO testado), mock
 scripts/                timer systemd, semear demonstração, montar publicação, gerar componentes e palavras reais
 .github/workflows/      publicação automática no GitHub Pages
-tests/                  28 arquivos, 390 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
+tests/                  29 arquivos, 396 testes; tests/helpers/dom-shim.js é um DOM mínimo próprio
 data/                   SEUS DADOS (fora do git): state.json, packs/, media/, outbox/, backups/
 ```
 
@@ -739,11 +741,18 @@ em outra branch e deixar só a parte nova. Ele escreve no **papel**; a tela most
   (tecla I no cartão, em "As que mais escapam" ou na tela de escolher, por lição, busca ou lista colada) em `estado.intensivo[汉字]`.
   Treino só de escrita, "só ouvindo" ou pelo português: errada volta 4 depois; pronta = 2 acertos seguidos no dia, e no dia seguinte
   recomeça. Acertar não adia a revisão; errar conta como erro; palavra nunca praticada entra na agenda de Escrever. "Ditado completo" toca o áudio.
-- **Computador ↔ celular** (`core/provaLevar.js`, `ui/provaLevar.js`): por arquivo, manual. Junta: em cada cartão ou frase vale o
+- **Sincronização pela internet** (`core/provaNuvem.js`, `ui/provaNuvem.js`; "não tem um jeito de fazer isso pela internet?"): arquivo
+  `ler-escrever.json` (gzip) no repositório privado `mandarim-dados`, o mesmo da caixa. Ligada uma vez em cada aparelho. No **computador** o
+  servidor local faz a ponte por git + SSH (`tools/nuvemGit.js`, `/api/nuvem`, clone próprio em `data/nuvem.git`), sem chave; no **celular** usa o
+  token da caixa postal (`lerConfigCaixa`) ou pede um. Roda ao abrir, ao voltar ao app ou ao início, a cada 90 s de estudo e ao sair.
+  Mesclagem de três vias com a última versão em comum (localStorage): só um lado mudou, vale ele (inclusive desfazer e tirar reserva); os
+  dois mudaram, vale o estudo mais recente. No meio de um exercício só envia; o que chega entra ao voltar ao início.
+  Palavra desconhecida no arquivo é erro ("versão mais nova"), nunca descarte: descartar pareceria apagar.
+- **Levar por arquivo** (`core/provaLevar.js`, `ui/provaLevar.js`), reserva sem internet: Junta: em cada cartão ou frase vale o
   estudo mais recente; `dias` e contadores ficam com o maior (receber duas vezes não muda nada); reservadas e intensivo vêm de quem
   enviou. Tem desfazer. No iPhone, o app da tela de início e o Safari guardam progressos separados.
 - `npm run anki` gera os mesmos dois baralhos para o Anki. Usar os dois ao mesmo tempo dobra a revisão.
-**Limites:** ele mesmo se corrige; não sincroniza sozinho entre aparelhos (só por arquivo). No site publicado o progresso fica só no navegador.
+**Limites:** ele mesmo se corrige; a sincronização precisa ser ligada em cada aparelho. No site publicado o progresso fica só no navegador.
 **Se mudar:** ao acrescentar palavra oficial, rodar `node --dns-result-order=ipv4first scripts/gerar-tracos.mjs` (um teste acusa a falta).
 
 ---

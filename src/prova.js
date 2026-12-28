@@ -4,6 +4,7 @@ import { dayKey } from './core/xp.js';
 import { ajustarAgenda } from './core/prova.js';
 import { carregar, gravador } from './core/provaDados.js';
 import { renderProva, tecla } from './ui/prova.js';
+import { criarNuvem } from './ui/provaNuvem.js';
 
 const banners = document.getElementById('banners');
 function avisar(texto) {
@@ -17,16 +18,24 @@ const ctx = {
   sessao: null,
   tracos: null,
   hoje: () => dayKey(),
-  salvar: () => gravar(estado),
-  render: () => { renderProva(document.getElementById('view'), ctx); window.scrollTo(0, 0); },
+  salvar: () => { gravar(estado); ctx.nuvem.mudou(); },
+  render: () => { renderProva(document.getElementById('view'), ctx); window.scrollTo(0, 0); ctx.nuvem.tela(); },
 };
 const gravar = gravador({ servidor, avisar });
 avisar(aviso);
+ctx.nuvem = criarNuvem({ ctx, gravar, servidor });
 if (ajustarAgenda(estado) || enviar) gravar(estado);
 document.addEventListener('keydown', (ev) => tecla(ctx, ev));
 // Aba deixada aberta de um dia para o outro: o início precisa mostrar o dia novo.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !ctx.sessao) ctx.render(); });
+let diaNaTela = dayKey();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return ctx.nuvem.saindo();
+  if (!ctx.sessao && !ctx.nuvem.digitando && diaNaTela !== dayKey()) { diaNaTela = dayKey(); ctx.render(); }
+  return ctx.nuvem.voltando();
+});
+window.addEventListener('online', () => ctx.nuvem.voltando());
 ctx.render();
+ctx.nuvem.agora();
 
 import('./core/content/tracos.js').then((m) => { ctx.tracos = m.TRACOS; if (ctx.sessao) ctx.render(); })
   .catch(() => avisar('A ordem dos traços não carregou. O resto funciona; recarregue a página para tentar de novo.'));

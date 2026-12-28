@@ -14,6 +14,8 @@
  *   GET  /api/state/backup        → a versão anterior do estado (restauração)
  *   GET  /api/prova              → progresso da tela de ler e escrever (ou null)
  *   PUT  /api/prova              → grava esse progresso (data/prova.json)
+ *   GET  /api/nuvem              → progresso no repositório privado do GitHub: { existe, sha, texto }
+ *   PUT  /api/nuvem              → grava lá { texto, sha }; 409 se outro aparelho gravou antes
  *   GET  /api/packs               → lista resumida dos pacotes do dia
  *   GET  /api/packs/<YYYY-MM-DD>  → um pacote completo
  *   POST /api/generate            → dispara o gerador agora (uma execução por vez)
@@ -37,6 +39,7 @@ import crypto from 'node:crypto';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { nuvemGit } from './tools/nuvemGit.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 /** DATA_DIR permite guardar os dados em outro lugar (e isola os testes). */
@@ -209,6 +212,24 @@ async function handleProva(req, res) {
   });
   await writeAtomic(PROVA, body);
   return send(res, 200, { ok: true });
+}
+
+/** Ponte para o repositório privado: o navegador junta os progressos, o servidor só leva e traz. */
+const nuvem = nuvemGit({ dados: DATA, repo: process.env.NUVEM_REPO, arquivo: 'ler-escrever.json' });
+async function handleNuvem(req, res) {
+  if (!['GET', 'PUT'].includes(req.method)) return send(res, 405, { error: 'método não permitido' });
+  let corpo = null;
+  if (req.method === 'PUT') {
+    try { corpo = JSON.parse(await readBody(req)); } catch { /* recusado abaixo */ }
+    if (typeof corpo?.texto !== 'string') return send(res, 400, { error: 'esperava o progresso' });
+  }
+  try {
+    if (!corpo) return send(res, 200, await nuvem.ler());
+    const gravou = await nuvem.gravarSe(corpo.texto, 'progresso de ler e escrever', corpo.sha);
+    return gravou ? send(res, 200, {}) : send(res, 409, { error: 'outro aparelho gravou antes' });
+  } catch (err) {
+    return send(res, 502, { error: `o computador não alcançou o GitHub (${err.message})` });
+  }
 }
 
 async function handleStateBackup(req, res) {
@@ -392,6 +413,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/state') return await handleState(req, res);
     if (url.pathname === '/api/state/backup') return await handleStateBackup(req, res);
+    if (url.pathname === '/api/nuvem') return await handleNuvem(req, res);
     if (url.pathname === '/api/prova') return await handleProva(req, res);
     if (url.pathname.startsWith('/api/media')) return await handleMedia(req, res, url);
     if (url.pathname.startsWith('/api/packs')) return await handlePacks(req, res, url);

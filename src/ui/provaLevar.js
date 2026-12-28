@@ -1,6 +1,7 @@
 /** Bloco do início: salvar o progresso num arquivo e receber o de outro aparelho. */
 import { h, card, button, downloadText } from './dom.js';
 import { empacotar, ler, receber } from '../core/provaLevar.js';
+import { partesNuvem } from './provaNuvem.js';
 
 async function enviar(ctx) {
   // .txt: abre em qualquer aplicativo de mensagem e o celular deixa compartilhar.
@@ -13,6 +14,7 @@ async function enviar(ctx) {
 }
 
 export async function receberArquivo(ctx, arquivo) {
+  ctx.escolhendoArquivo = 0;
   if (!arquivo) return;
   try {
     const { mudou, antes } = receber(ctx.estado, ler(await arquivo.text()));
@@ -43,11 +45,11 @@ export function avisoLevar(ctx) {
 
 export function blocoLevar(ctx) {
   const campo = h('input', { type: 'file', class: 'levar-campo', 'aria-label': 'Arquivo de progresso', onChange: (ev) => receberArquivo(ctx, ev.target.files?.[0]) });
-  return card('Computador ↔ celular',
+  return card('Computador ↔ celular', ...partesNuvem(ctx), h('details', { class: 'levar-arquivo' }, h('summary', {}, 'Sem internet: levar por arquivo'),
     h('p', { class: 'hint' }, 'Salve o arquivo num aparelho, mande para você mesmo e receba no outro. Os dois estudos são juntados: em cada palavra vale o mais recente.'),
     h('div', { class: 'actions' },
       button('Enviar meu progresso', () => enviar(ctx), { kind: 'secondary' }),
-      button('Receber progresso', () => campo.click(), { kind: 'secondary' })),
+      button('Receber progresso', () => { ctx.escolhendoArquivo = Date.now(); campo.click(); }, { kind: 'secondary' })),
     campo,
-    h('p', { class: 'hint' }, 'As palavras reservadas e as do intensivo passam a ser as do aparelho que enviou.'));
+    h('p', { class: 'hint' }, 'As palavras reservadas e as do intensivo passam a ser as do aparelho que enviou.')));
 }

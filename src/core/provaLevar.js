@@ -19,14 +19,14 @@ export function ler(texto) {
 }
 
 /** O registro estudado por último; no mesmo dia, o que tem mais respostas. */
-function maisRecente(a, b, vezes) {
+export function maisRecente(a, b, vezes) {
   if (!a || !b) return a || b;
   if (a.ultimo !== b.ultimo) return a.ultimo > b.ultimo ? a : b;
   return vezes(b) > vezes(a) ? b : a;
 }
 const juntar = (a = {}, b = {}, escolher) => Object.fromEntries(
   [...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, escolher(a[k], b[k])]));
-const maior = (a, b) => (objeto(a) || objeto(b) ? juntar(a, b, maior) : Math.max(a || 0, b || 0));
+export const maior = (a, b) => (objeto(a) || objeto(b) ? juntar(a, b, maior) : Math.max(a || 0, b || 0));
 
 /** Muda `aqui` no lugar. Devolve quantas palavras vieram ou foram atualizadas, e o estado anterior para desfazer. */
 export function receber(aqui, recebido) {

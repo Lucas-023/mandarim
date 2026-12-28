@@ -12,23 +12,12 @@
  */
 import { mergeStates } from './merge.js';
 import { migrate, SCHEMA_VERSION } from './storage.js';
+import { compactar, descompactar, podeCompactar } from './compactar.js';
 
 export const ARQUIVO = 'progresso.json';
 /** O que é deste aparelho (tela em andamento): não viaja e não é trocado pela sincronia. */
 const DO_APARELHO = ['activeSession', 'placementInProgress', 'workspace', 'ankiStats'];
 const TENTATIVAS = 3;
-
-const bytesParaB64 = (bytes) => {
-  let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(s);
-};
-const b64ParaBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-
-async function passar(bytes, transformador) {
-  const fluxo = new Blob([bytes]).stream().pipeThrough(transformador);
-  return new Uint8Array(await new Response(fluxo).arrayBuffer());
-}
 
 /** O estado sem o que é do aparelho nem o que se reconstrói sozinho (cartões nunca vistos). */
 export function enxugar(state) {
@@ -59,19 +48,15 @@ export function assinatura(state) {
 
 export async function empacotar(state) {
   const json = JSON.stringify(enxugar(state));
-  if (typeof CompressionStream === 'undefined') return JSON.stringify({ versao: 1, estado: JSON.parse(json) });
-  const gz = await passar(new TextEncoder().encode(json), new CompressionStream('gzip'));
-  return JSON.stringify({ versao: 1, gzip: bytesParaB64(gz) });
+  if (!podeCompactar()) return JSON.stringify({ versao: 1, estado: JSON.parse(json) });
+  return JSON.stringify({ versao: 1, gzip: await compactar(json) });
 }
 
 /** Lança se o conteúdo não for um estado do app. */
 export async function desempacotar(texto) {
   const pacote = JSON.parse(texto);
   let estado = pacote.estado;
-  if (pacote.gzip) {
-    if (typeof DecompressionStream === 'undefined') throw new Error('este navegador é antigo demais para ler o progresso');
-    estado = JSON.parse(new TextDecoder().decode(await passar(b64ParaBytes(pacote.gzip), new DecompressionStream('gzip'))));
-  }
+  if (pacote.gzip) estado = JSON.parse(await descompactar(pacote.gzip));
   const listas = ['cardDrafts', 'xpEvents', 'skillEvidence', 'packs'];
   if (!estado || estado.schemaVersion !== SCHEMA_VERSION || listas.some((k) => !Array.isArray(estado[k]))
     || !Array.isArray(estado.deck?.cartoes) || !Array.isArray(estado.deck?.registro)) {
