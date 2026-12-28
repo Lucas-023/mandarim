@@ -10,9 +10,11 @@ import {
   LER, ESCREVER, RETA_FINAL, estadoVazio, metaNovas, adiantar, fila, proximo, responder, desfazer, resumo,
   calendario, ajustarAgenda, treinar, errosDeHoje, escreviveis, corrigirDitado, firme,
   marcarFacil, contarTreino, faceis, SOLTOS, explicar, palavrasCom, palavraDe,
+  reservar, devolver, devolverLote, reservadas, maisErradas,
 } from '../src/core/prova.js';
 import { PECAS, LOGICA } from '../src/core/content/pecasPalavras.js';
 import { TRACOS } from '../src/core/content/tracos.js';
+import { liberadas } from '../src/core/provaFrases.js';
 import { carregar, gravador, CHAVE } from '../src/core/provaDados.js';
 import { addDays } from '../src/core/xp.js';
 
@@ -308,9 +310,135 @@ test('tela: dica mostra as partes sem a resposta; verso explica; solto mostra as
   abrir('solto', 'solto:代');
   assert.doesNotMatch(root.textContent, /代词|substituir/);
   k('3');
-  assert.equal(ctx.sessao.treino.length, 1, 'muito fácil é só em Ler');
+  assert.equal(ctx.sessao.treino.length, 1, 'soltos não têm muito fácil');
   k(' ');
   assert.match(root.textContent, /代词/);
   k('2');
   assert.match(root.textContent, /passou por todas/);
+});
+
+test('reservadas: somem de todas as filas, as importantes adiantam, e voltam com o progresso', () => {
+  const e = estadoVazio();
+  for (const p of LER) responder(e, `ler:${p.hanzi}`, true, D);
+  for (let i = 0; i < 3; i += 1) responder(e, 'ler:啤酒', false, D);
+  const cartao = structuredClone(e.cartoes['ler:啤酒']);
+  const frases = liberadas(e).length;
+  assert.equal(maisErradas(e)[0].palavra.hanzi, '啤酒');
+  reservar(e, '啤酒');
+  assert.ok(!fila(e, 'ler', D).refazer.includes('ler:啤酒'));
+  assert.ok(!treinar(e, 'ler', D).includes('ler:啤酒'));
+  assert.equal(maisErradas(e).length, 0);
+  reservar(e, '现金');
+  assert.ok(liberadas(e).length < frases);
+  assert.ok(liberadas(e).every((f) => f.partes.every((x) => x.hz !== '现金')));
+  devolver(e, '现金');
+  assert.equal(resumo(e, 'ler').total, 553);
+  devolver(e, '啤酒');
+  assert.deepEqual(e.cartoes['ler:啤酒'], cartao);
+  assert.equal(liberadas(e).length, frases);
+
+  const n = estadoVazio();
+  const primeiras = LER.slice(0, 100).map((p) => p.hanzi);
+  for (const hz of primeiras) reservar(n, hz);
+  assert.equal(fila(n, 'ler', D).novas[0], `ler:${LER[100].hanzi}`);
+  assert.ok(metaNovas(n, 'ler', D).porDia < 51);
+  estudarDia(n, '2027-01-04');
+  assert.equal(metaNovas(n, 'ler', '2027-01-04').faltam, 0);
+  assert.equal(devolverLote(n, '2027-01-05').length, 10);
+  assert.equal(reservadas(n).length, 90);
+  assert.deepEqual(fila(n, 'ler', '2027-01-05').novas, primeiras.slice(0, 10).map((hz) => `ler:${hz}`));
+});
+
+test('reservadas: o caractere solto só sai quando todas as palavras dele saíram', () => {
+  const e = estadoVazio();
+  const s = SOLTOS.find((x) => palavrasCom(e, x.hanzi).length === 2);
+  const [a, b] = palavrasCom(e, s.hanzi);
+  reservar(e, a.hanzi);
+  assert.equal(resumo(e, 'solto').total >= SOLTOS.length - 1, true);
+  responder(e, `solto:${s.hanzi}`, false, D);
+  assert.equal(fila(e, 'solto', D).refazer.length, 1);
+  reservar(e, b.hanzi);
+  assert.equal(fila(e, 'solto', D).refazer.length, 0);
+});
+
+test('tela: reservar com R na fila, no treino e em Fixar; desfazer e trazer de volta', () => {
+  const root = document.createElement('main');
+  const e = estadoVazio();
+  const ctx = { estado: e, sessao: null, tracos: TRACOS, hoje: () => D, salvar() {}, render: () => renderProva(root, ctx) };
+  const k = (key) => tecla(ctx, { key, preventDefault() {} });
+  const abrir = (modo, treino) => {
+    ctx.sessao = { tipo: 'cartoes', modo, virado: false, praticar: null, voltas: [], ...(treino ? { treino } : {}) };
+    ctx.render();
+  };
+  abrir('ler');
+  const id = ctx.sessao.atual;
+  k('r');
+  assert.notEqual(ctx.sessao.atual, id);
+  assert.match(root.textContent, /ficou reservada/);
+  assert.deepEqual(e.cartoes, {});
+  k('z');
+  assert.equal(ctx.sessao.atual, id);
+  assert.equal(reservadas(e).length, 0);
+
+  const ids = ESCREVER.slice(0, 3).map((p) => `escrever:${p.hanzi}`);
+  for (const x of ids) responder(e, x, true, D);
+  abrir('escrever', [...ids]);
+  k(' ');
+  k('1');
+  assert.match(root.textContent, /Fixar antes de seguir/);
+  const depoisDoErro = [...ctx.sessao.treino];
+  root.find(byButton('Reservar para depois')).click();
+  assert.deepEqual(ctx.sessao.treino, ids.slice(1));
+  k('z');
+  assert.deepEqual(ctx.sessao.treino, depoisDoErro);
+  k('z');
+  assert.deepEqual(ctx.sessao.treino, ids);
+  k('r');
+  k('Escape');
+  assert.match(root.textContent, /Reservadas para depois \(1\)/);
+  root.find(byButton('Ver lista')).click();
+  root.find(byButton('Trazer de volta')).click();
+  assert.doesNotMatch(root.textContent, /Reservadas para depois/);
+  abrir('solto');
+  k('r');
+  assert.equal(reservadas(e).length, 0);
+});
+
+test('tela: muito fácil também em Escrever, sem mexer na contagem de Ler', () => {
+  const root = document.createElement('main');
+  const e = estadoVazio();
+  const ctx = { estado: e, sessao: null, tracos: TRACOS, hoje: () => D, salvar() {}, render: () => renderProva(root, ctx) };
+  const k = (key) => tecla(ctx, { key, preventDefault() {} });
+  const p = ESCREVER[0].hanzi;
+  const outro = ESCREVER[1].hanzi;
+  for (const id of [`ler:${p}`, `escrever:${p}`, `escrever:${outro}`]) responder(e, id, true, D);
+  marcarFacil(e, `ler:${p}`);
+  const vence = e.cartoes[`escrever:${p}`].vence;
+  const treino = (lista) => {
+    ctx.sessao = { tipo: 'cartoes', modo: 'escrever', virado: false, praticar: null, voltas: [], treino: lista };
+    ctx.render();
+  };
+  treino([`escrever:${p}`]);
+  k('3');
+  assert.ok(e.cartoes[`escrever:${p}`].facil);
+  assert.equal(e.cartoes[`escrever:${p}`].vence, vence);
+  let fora = 0;
+  while (!treinar(e, 'escrever', D).includes(`escrever:${p}`)) {
+    fora += 1;
+    assert.ok(fora <= 5);
+    treino([`escrever:${outro}`]);
+    k(' ');
+    k('2');
+  }
+  assert.ok(fora >= 3);
+  assert.deepEqual(faceis(e, 'ler'), { marcadas: 1, fora: 1 });
+  // Na fila do dia: só depois de conferir, e conta como acerto.
+  ctx.sessao = { tipo: 'cartoes', modo: 'escrever', virado: false, praticar: null, voltas: [] };
+  ctx.render();
+  const nova = ctx.sessao.atual;
+  k('3');
+  assert.equal(e.cartoes[nova], undefined);
+  k(' ');
+  root.find(byButtonLike('Muito fácil')).click();
+  assert.ok(e.cartoes[nova].facil && e.cartoes[nova].certos === 1);
 });

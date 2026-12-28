@@ -452,6 +452,16 @@ body.sem-abas .nav { display: none; }
 .prova-erradas li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .75rem; padding: .35rem 0; border-bottom: 1px solid var(--line); }
 .prova-erradas .mono-zh { font-size: 1.4rem; }
 .prova-erradas .pinyin { margin: 0; }
+.prova-erradas .hint + .btn, .prova-erradas span:not(.hint) + .btn { margin-left: auto; }
+.intensivo-licoes { display: flex; flex-wrap: wrap; gap: .4rem; }
+.intensivo-licoes .btn { width: auto; padding: .4rem .7rem; }
+.intensivo-lista { list-style: none; margin: 0; padding: 0; }
+.intensivo-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .75rem; width: 100%; padding: .6rem .5rem; background: none; color: inherit; font: inherit; text-align: left; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.intensivo-item.sim { background: var(--bg-soft); }
+.intensivo-item .mono-zh { font-size: 1.4rem; }
+.intensivo-item .pinyin { margin: 0; }
+.intensivo-marca { width: 1.2rem; font-weight: 700; color: var(--text-dim); }
+.intensivo-item.sim .intensivo-marca { color: var(--ok); }
 .prova-ditado { padding-left: 2rem; }
 .prova-ditado li { padding: .5rem 0; border-bottom: 1px solid var(--line); }
 .prova-ditado li > div { display: inline-block; width: 45%; vertical-align: middle; }

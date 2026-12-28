@@ -54,8 +54,9 @@ export const fraseDe = (zh) => POR_ZH.get(zh);
 
 export function liberadas(estado) {
   const visto = (hz) => Boolean(estado.cartoes[idCartao('ler', hz)]);
-  const legivel = (x) => !x.palavra || visto(x.hz)
-    || (!OPACAS.has(x.hz) && dividir(x.hz, visto).every((y) => visto(y.hz)));
+  // Frase com palavra reservada espera junto com ela.
+  const legivel = (x) => !x.palavra || (!estado.reservadas?.[x.hz] && (visto(x.hz)
+    || (!OPACAS.has(x.hz) && dividir(x.hz, visto).every((y) => visto(y.hz)))));
   return TODAS_FRASES.filter((f) => f.partes.every(legivel));
 }
 

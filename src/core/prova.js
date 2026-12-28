@@ -39,6 +39,37 @@ const SOLTOS_POR_DIA = 10;
 export const idCartao = (modo, hanzi) => `${modo}:${hanzi}`;
 export const palavraDe = (id) => (id.startsWith('solto:') ? SOLTO_POR_HANZI : POR_HANZI).get(id.slice(id.indexOf(':') + 1));
 
+/**
+ * Reservadas: palavras que ele deixou para depois das importantes (`estado.reservadas[汉字]`). Somem de todas as filas,
+ * em Ler e em Escrever, sem perder o progresso. Um caractere solto sai junto quando todas as palavras dele saíram.
+ */
+export function reservada(estado, id) {
+  const r = estado.reservadas;
+  if (!r) return false;
+  const hz = id.slice(id.indexOf(':') + 1);
+  return id.startsWith('solto:') ? COM_CARACTERE.get(hz).every((p) => r[p.hanzi]) : Boolean(r[hz]);
+}
+export function reservar(estado, hanzi) {
+  estado.reservadas = { ...estado.reservadas, [hanzi]: true };
+}
+export function devolver(estado, hanzi) {
+  delete estado.reservadas?.[hanzi];
+}
+/** Na ordem em que foram reservadas. */
+export const reservadas = (estado) => Object.keys(estado.reservadas || {}).map((hz) => POR_HANZI.get(hz)).filter(Boolean);
+
+/** Traz as `n` primeiras e abre vaga hoje para as que ainda não foram vistas. */
+export function devolverLote(estado, hoje, n = 10) {
+  const lote = reservadas(estado).slice(0, n);
+  for (const p of lote) devolver(estado, p.hanzi);
+  for (const [modo, lista] of [['ler', LER], ['escrever', ESCREVER]]) {
+    const novas = lote.filter((p) => lista.includes(p) && !estado.cartoes[idCartao(modo, p.hanzi)]).length;
+    const falta = novas - metaNovas(estado, modo, hoje).vagas;
+    if (falta > 0) adiantar(estado, modo, hoje, falta);
+  }
+  return lote;
+}
+
 const sentidoDe = (c) => SENTIDOS.get(c) || POR_HANZI.get(c)?.pt.split(/[;(]/)[0].trim();
 /** 代词 → [代 "substituir", 词 "palavra"] e a ligação entre eles. `null` se não há o que dividir. */
 export function explicar(hanzi) {
@@ -60,7 +91,7 @@ const PEDIDOS = '代动副量';
 function soltosPorUtilidade(estado) {
   const peso = new Map(SOLTOS.map((s) => {
     const ps = COM_CARACTERE.get(s.hanzi);
-    const erros = ps.reduce((n, p) => n + (estado.cartoes[idCartao('ler', p.hanzi)]?.erros || 0), 0);
+    const erros = ps.reduce((n, p) => n + (estado.reservadas?.[p.hanzi] ? 0 : estado.cartoes[idCartao('ler', p.hanzi)]?.erros || 0), 0);
     return [s, (PEDIDOS.includes(s.hanzi) ? 1000 : 0) + 3 * erros + ps.length];
   }));
   return [...SOLTOS].sort((a, b) => peso.get(b) - peso.get(a));
@@ -85,14 +116,16 @@ export function diaDe(estado, hoje) {
   return estado.dias[hoje] || { ler: 0, escrever: 0, erros: 0, extra: {} };
 }
 
-const doModo = (estado, modo) => Object.entries(estado.cartoes).filter(([id]) => id.startsWith(`${modo}:`));
+const doModo = (estado, modo) => Object.entries(estado.cartoes)
+  .filter(([id]) => id.startsWith(`${modo}:`) && !reservada(estado, id));
+/** A lista do modo, sem as reservadas. */
+const ativas = (estado, modo) => LISTAS[modo].filter((p) => !reservada(estado, idCartao(modo, p.hanzi)));
 
 /** Quantas palavras novas cabem hoje: o que falta, dividido pelos dias que restam. */
 export function metaNovas(estado, modo, hoje) {
-  const lista = LISTAS[modo];
-  const cartoes = lista.map((p) => estado.cartoes[idCartao(modo, p.hanzi)]);
-  const feitas = cartoes.filter((c) => c?.visto === hoje).length;
-  const faltam = cartoes.filter((c) => !c).length;
+  const cartaoDe = (p) => estado.cartoes[idCartao(modo, p.hanzi)];
+  const feitas = LISTAS[modo].filter((p) => cartaoDe(p)?.visto === hoje).length;
+  const faltam = ativas(estado, modo).filter((p) => !cartaoDe(p)).length;
   const fim = hoje <= FIM_NOVAS ? FIM_NOVAS : RETA_FINAL.at(-1);
   const dias = diasEntre(hoje, fim) + 1;
   const base = modo === 'solto' ? (hoje <= FIM_NOVAS ? SOLTOS_POR_DIA : 0) : dias > 0 ? Math.ceil((faltam + feitas) / dias) : 0;
@@ -118,7 +151,8 @@ export function fila(estado, modo, hoje) {
   // Embaralhada por dia: na ordem da lição, uma palavra entregaria a seguinte.
   revisoes.sort((a, b) => hash(hoje + a) - hash(hoje + b));
   refazer.sort((a, b) => estado.cartoes[a].volta - estado.cartoes[b].volta);
-  const novas = (modo === 'solto' ? soltosPorUtilidade(estado) : LISTAS[modo]).filter((p) => !estado.cartoes[idCartao(modo, p.hanzi)])
+  const novas = (modo === 'solto' ? soltosPorUtilidade(estado) : LISTAS[modo])
+    .filter((p) => !estado.cartoes[idCartao(modo, p.hanzi)] && !reservada(estado, idCartao(modo, p.hanzi)))
     .slice(0, metaNovas(estado, modo, hoje).vagas).map((p) => idCartao(modo, p.hanzi));
   return { revisoes, refazer, novas, total: revisoes.length + refazer.length + novas.length };
 }
@@ -192,32 +226,37 @@ export function ajustarAgenda(estado) {
  * Só vale para o treino livre; a revisão marcada não muda. Errar tira a marca.
  */
 export function marcarFacil(estado, id) {
-  estado.cartoes[id] = { ...estado.cartoes[id], facil: (estado.treinos || 0) + 4 + (hash(id) % 3) };
+  const feitos = treinosDe(estado, id.slice(0, id.indexOf(':')));
+  estado.cartoes[id] = { ...estado.cartoes[id], facil: feitos + 4 + (hash(id) % 3) };
 }
 
-/** Chamado na primeira resposta de cada treino de Ler: abrir e sair não conta como treino feito. */
-export function contarTreino(estado) {
-  estado.treinos = (estado.treinos || 0) + 1;
+/** Ler e Escrever contam separado: treinar um não traz de volta as fáceis do outro. */
+const campoTreinos = (modo) => (modo === 'escrever' ? 'treinosEscrever' : 'treinos');
+const treinosDe = (estado, modo) => estado[campoTreinos(modo)] || 0;
+
+/** Chamado na primeira resposta de cada treino: abrir e sair não conta. Sem nenhuma marcada, não há o que contar. */
+export function contarTreino(estado, modo = 'ler') {
+  if (faceis(estado, modo).marcadas) estado[campoTreinos(modo)] = treinosDe(estado, modo) + 1;
 }
 
 /** Quantas estão marcadas e quantas ficam fora do próximo treino. */
 export function faceis(estado, modo) {
   const marcadas = doModo(estado, modo).filter(([, c]) => c.facil != null);
-  return { marcadas: marcadas.length, fora: marcadas.filter(([, c]) => foraDoTreino(estado, c)).length };
+  return { marcadas: marcadas.length, fora: marcadas.filter(([, c]) => foraDoTreino(estado, modo, c)).length };
 }
-const foraDoTreino = (estado, c) => c.facil != null && c.facil > (estado.treinos || 0) + 1;
+const foraDoTreino = (estado, modo, c) => c.facil != null && c.facil > treinosDe(estado, modo) + 1;
 
 /** Treino livre: o que já foi visto, menos as muito fáceis em descanso; as de hoje e as mais fracas primeiro. */
 export function treinar(estado, modo, hoje) {
   const peso = (c) => (c.visto === hoje || c.erradoEm === hoje ? 0 : 1 + c.seguidos);
-  return sortear(doModo(estado, modo).filter(([, c]) => !foraDoTreino(estado, c)), Infinity).sort((a, b) => peso(a[1]) - peso(b[1])).map(([id]) => id);
+  return sortear(doModo(estado, modo).filter(([, c]) => !foraDoTreino(estado, modo, c)), Infinity).sort((a, b) => peso(a[1]) - peso(b[1])).map(([id]) => id);
 }
 
 /** Firme = acertou de primeira em dois dias diferentes, sem errar no meio. */
 export const firme = (c) => Boolean(c) && c.seguidos >= 2;
 
 export function resumo(estado, modo) {
-  const cs = LISTAS[modo].map((p) => estado.cartoes[idCartao(modo, p.hanzi)]);
+  const cs = ativas(estado, modo).map((p) => estado.cartoes[idCartao(modo, p.hanzi)]);
   return { total: cs.length, vistas: cs.filter(Boolean).length, firmes: cs.filter(firme).length };
 }
 
@@ -227,7 +266,7 @@ export function calendario(estado, hoje) {
     const { porDia, feitas } = metaNovas(estado, modo, hoje);
     let pos = feitas;
     return new Map(LICOES.map((l) => {
-      const ps = LISTAS[modo].filter((p) => p.licao === l.numero);
+      const ps = ativas(estado, modo).filter((p) => p.licao === l.numero);
       const vistas = ps.filter((p) => estado.cartoes[idCartao(modo, p.hanzi)]).length;
       pos += ps.length - vistas;
       const ate = vistas === ps.length || !porDia ? null : addDays(hoje, Math.floor((pos - 1) / porDia));
@@ -240,7 +279,7 @@ export function calendario(estado, hoje) {
 }
 
 export function maisErradas(estado, n = 12) {
-  return Object.entries(estado.cartoes).filter(([, c]) => c.erros >= 2 && !firme(c))
+  return Object.entries(estado.cartoes).filter(([id, c]) => c.erros >= 2 && !firme(c) && !reservada(estado, id))
     .sort((a, b) => b[1].erros - a[1].erros).slice(0, n)
     .map(([id, c]) => ({ id, modo: id.slice(0, id.indexOf(':')), palavra: palavraDe(id), erros: c.erros }));
 }
@@ -252,7 +291,7 @@ export const errosDeHoje = (estado, hoje) =>
 export function escreviveis(estado) {
   const vistas = doModo(estado, 'escrever').map(([id]) => palavraDe(id));
   const chars = new Set(vistas.flatMap((p) => [...p.hanzi]));
-  return LER.filter((p) => estado.cartoes[idCartao('escrever', p.hanzi)] || [...p.hanzi].every((c) => chars.has(c)));
+  return ativas(estado, 'ler').filter((p) => estado.cartoes[idCartao('escrever', p.hanzi)] || [...p.hanzi].every((c) => chars.has(c)));
 }
 
 export function sortear(lista, n, aleatorio = Math.random) {

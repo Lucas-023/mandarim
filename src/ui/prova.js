@@ -6,11 +6,14 @@ import { h, clear, card, bar, button, badge } from './dom.js';
 import { playAudio, canSpeak } from './audio.js';
 import { caixaTracos } from './tracos.js';
 import { blocoFrases, renderFrases, teclaFrases } from './provaFrases.js';
+import { blocoIntensivo, podeOuvir, renderEscolher, treinarIntensivo, ditadoIntensivo } from './provaIntensivo.js';
+import { noIntensivo, separar, separadas, anotar, responderIntensivo } from '../core/provaIntensivo.js';
 import { pecas } from '../core/hanzi.js';
 import {
   DIA_FINAL, FIM_NOVAS, diasEntre, metaNovas, adiantar, fila, proximo, responder, desfazer, resumo,
   calendario, maisErradas, errosDeHoje, escreviveis, sortear, corrigirDitado, palavraDe, treinar,
   marcarFacil, contarTreino, faceis, explicar, palavrasCom,
+  reservar, devolver, devolverLote, reservadas,
 } from '../core/prova.js';
 
 const NOMES = { escrever: 'Escrever', ler: 'Ler', solto: 'Caracteres soltos' };
@@ -27,6 +30,7 @@ export function renderProva(root, ctx) {
   const s = ctx.sessao;
   if (!s) return inicio(root, ctx);
   if (s.tipo === 'ditado') return ditado(root, ctx);
+  if (s.tipo === 'escolher') return renderEscolher(root, ctx);
   if (s.tipo === 'frases' || s.tipo === 'lacuna') return renderFrases(root, ctx);
   return cartao(root, ctx);
 }
@@ -50,10 +54,12 @@ function inicio(root, ctx) {
       h('p', { class: 'hint' }, hoje <= FIM_NOVAS
         ? `Palavras novas até ${curta(FIM_NOVAS)}. Depois, só revisão e ditado até 10/01.`
         : 'Reta final: revisão e ditado misturado.')),
+    blocoIntensivo(ctx, hoje),
     h('div', { class: 'prova-modos' }, blocoModo(ctx, 'escrever', hoje), blocoModo(ctx, 'ler', hoje), blocoModo(ctx, 'solto', hoje)),
     blocoFrases(ctx, hoje),
     blocoDitado(ctx, hoje),
-    blocoErradas(estado),
+    blocoErradas(ctx),
+    blocoReservadas(ctx, hoje),
     blocoCalendario(estado, hoje)));
 }
 
@@ -96,12 +102,43 @@ function blocoDitado(ctx, hoje) {
       : h('p', { class: 'hint' }, 'Fica disponível depois das primeiras palavras de Escrever.'));
 }
 
-function blocoErradas(estado) {
-  const lista = maisErradas(estado);
+/** Muda o estado e redesenha sem perder o lugar na página. */
+function noLugar(ctx, fn) {
+  const y = globalThis.scrollY;
+  fn();
+  ctx.salvar();
+  ctx.render();
+  globalThis.scrollTo?.(0, y);
+}
+
+function blocoReservadas(ctx, hoje) {
+  const { estado } = ctx;
+  const lista = reservadas(estado);
+  if (!lista.length) return null;
+  const ler = metaNovas(estado, 'ler', hoje).faltam;
+  const escrever = metaNovas(estado, 'escrever', hoje).faltam;
+  return card(`Reservadas para depois (${lista.length})`,
+    h('p', { class: 'hint' }, 'Não aparecem em Ler, Escrever, frases nem ditado. O que você já tinha feito com elas fica guardado.'),
+    h('p', {}, !ler && !escrever ? 'Você já viu todas as que deixou na frente. Quando elas estiverem firmes, traga estas.'
+      : hoje >= FIM_NOVAS ? 'A prova está perto: se quiser recuperar alguma, traga agora.'
+        : `Antes delas ainda há palavras novas: ${ler} em Ler e ${escrever} em Escrever.`),
+    h('div', { class: 'actions' },
+      button(lista.length > 10 ? 'Trazer 10 de volta' : 'Trazer todas de volta', () => noLugar(ctx, () => devolverLote(estado, hoje)), { kind: 'secondary' }),
+      button(ctx.verReservadas ? 'Esconder lista' : 'Ver lista', () => noLugar(ctx, () => { ctx.verReservadas = !ctx.verReservadas; }), { kind: 'ghost' })),
+    ctx.verReservadas ? h('ul', { class: 'prova-erradas' }, ...lista.map((p) => h('li', {},
+      h('span', { class: 'mono-zh' }, p.hanzi), h('span', { class: 'pinyin' }, p.pinyin), h('span', {}, p.pt),
+      button('Trazer de volta', () => noLugar(ctx, () => devolver(estado, p.hanzi)), { kind: 'ghost' })))) : null);
+}
+
+function blocoErradas(ctx) {
+  const lista = maisErradas(ctx.estado);
   if (!lista.length) return null;
   return card('As que mais escapam', h('ul', { class: 'prova-erradas' }, ...lista.map((x) => h('li', {},
     h('span', { class: 'mono-zh' }, x.palavra.hanzi), h('span', { class: 'pinyin' }, x.palavra.pinyin),
-    h('span', {}, x.palavra.pt), h('span', { class: 'hint' }, `${NOMES[x.modo].toLowerCase()}: ${x.erros} erros`)))));
+    h('span', {}, x.palavra.pt), h('span', { class: 'hint' }, `${NOMES[x.modo].toLowerCase()}: ${x.erros} erros`),
+    x.modo === 'solto' ? null : button(noIntensivo(ctx.estado, x.palavra.hanzi) ? 'No intensivo ✓' : 'Intensivo', () => noLugar(ctx,
+      () => separar(ctx.estado, x.palavra.hanzi, !noIntensivo(ctx.estado, x.palavra.hanzi))), { kind: 'ghost', title: 'Separar para o treino do ditado' }),
+    x.modo === 'solto' ? null : button('Reservar', () => noLugar(ctx, () => reservar(ctx.estado, x.palavra.hanzi)), { kind: 'ghost', title: 'Deixar para depois das importantes' })))));
 }
 
 function blocoCalendario(estado, hoje) {
@@ -118,10 +155,50 @@ function blocoCalendario(estado, hoje) {
 
 const falar = (p) => playAudio(p.hanzi, { rate: 0.85 });
 
+/** Tira a palavra de todas as filas até ele trazer de volta. */
+function deixarParaDepois(ctx, id) {
+  const s = ctx.sessao;
+  const pos = s.treino ? s.treino.indexOf(id) : -1;
+  if (pos >= 0) s.treino.splice(pos, 1);
+  s.voltas.push({ id, reserva: true, pos });
+  reservar(ctx.estado, palavraDe(id).hanzi);
+  Object.assign(s, { virado: false, dica: false, praticar: null, reservou: palavraDe(id).hanzi });
+  ctx.salvar();
+  ctx.render();
+}
+const botaoReservar = (ctx, id) => button('Reservar para depois', () => deixarParaDepois(ctx, id), {
+  kind: 'ghost', title: 'Tecla R: sai de Ler e de Escrever até você trazer de volta' });
+
+/** Nas filas comuns, só marca. No próprio intensivo, tira a palavra do treino. */
+function alternarIntensivo(ctx, id) {
+  const s = ctx.sessao;
+  const hz = palavraDe(id).hanzi;
+  if (s.intensivo) {
+    s.voltas.push({ id, fila: [...s.treino], antes: ctx.estado.intensivo[hz], agenda: null });
+    s.treino = s.treino.filter((x) => x !== id);
+    Object.assign(s, { virado: false, dica: false, praticar: null });
+  }
+  separar(ctx.estado, hz, !noIntensivo(ctx.estado, hz));
+  ctx.salvar();
+  ctx.render();
+}
+const botaoIntensivo = (ctx, id) => button(noIntensivo(ctx.estado, palavraDe(id).hanzi) ? 'Tirar do intensivo' : 'Separar para o intensivo',
+  () => alternarIntensivo(ctx, id), { kind: 'ghost', title: 'Tecla I: treino para o ditado' });
+
 function avaliar(ctx, id, certo, facil = false) {
   const s = ctx.sessao;
+  if (s.intensivo) {
+    const r = responderIntensivo(ctx.estado, s.treino, certo, ctx.hoje());
+    s.treino = r.fila;
+    s.voltas.push(r.volta);
+    Object.assign(s, { virado: false, dica: false, praticar: certo ? null : id });
+    ctx.salvar();
+    ctx.render();
+    return;
+  }
+  s.reservou = null;
   if (s.treino) {
-    if (!s.contado && s.modo === 'ler') contarTreino(ctx.estado);
+    if (!s.contado) contarTreino(ctx.estado, s.modo);
     s.contado = true;
     s.treino.shift();
   }
@@ -145,13 +222,21 @@ function voltarUma(ctx) {
   const s = ctx.sessao;
   const v = s?.voltas?.pop();
   if (!v) return;
-  if (v.soTreino) ctx.estado.cartoes[v.id] = v.cartao;
+  if (v.fila) {
+    if (v.agenda) desfazer(ctx.estado, v.agenda);
+    ctx.estado.intensivo[palavraDe(v.id).hanzi] = v.antes;
+    s.treino = v.fila;
+  } else if (v.reserva) {
+    devolver(ctx.estado, palavraDe(v.id).hanzi);
+    if (v.pos >= 0) s.treino.splice(v.pos, 0, v.id);
+  } else if (v.soTreino) ctx.estado.cartoes[v.id] = v.cartao;
   else desfazer(ctx.estado, v);
-  if (s.treino) {
+  if (s.treino && !v.reserva && !v.fila) {
     if (!v.soTreino) s.treino.splice(s.treino.indexOf(v.id), 1);
     s.treino.unshift(v.id);
   }
   s.praticar = null;
+  s.reservou = null;
   s.virado = false;
   s.dica = false;
   ctx.salvar();
@@ -202,13 +287,26 @@ function topo(ctx, texto) {
     button('Desfazer', () => voltarUma(ctx), { kind: 'ghost', disabled: !s.voltas?.length, title: 'Tecla Z' }));
 }
 
-/** No treino de leitura, a que ele sabe com certeza sai sem nem conferir. */
-const podePular = (s) => Boolean(s.treino) && s.modo === 'ler' && !s.virado;
+const temFacil = (s) => s.modo !== 'solto' && !s.intensivo;
+/** No treino, a que ele sabe com certeza sai sem nem conferir. */
+const podePular = (s) => Boolean(s.treino) && temFacil(s) && !s.virado;
 
-const podeDica = (s, p) => s.modo === 'ler' && !s.virado && !s.dica && Boolean(explicar(p.hanzi));
+const podeDica = (s, p) => !s.virado && !s.dica && (Boolean(s.ouvir) || (s.modo === 'ler' && Boolean(explicar(p.hanzi))));
 function darDica(ctx) {
   ctx.sessao.dica = true;
   ctx.render();
+}
+
+function fimIntensivo(root, ctx) {
+  const s = ctx.sessao;
+  s.atual = null;
+  const tem = separadas(ctx.estado).length > 0;
+  root.append(h('div', { class: 'stack' }, topo(ctx, 'Intensivo'), card(tem ? 'Todas prontas ✓' : 'Nenhuma palavra separada',
+    tem ? h('p', {}, 'Você acertou cada uma 2 vezes seguidas. Agora faça o ditado completo, como na aula.') : null,
+    h('div', { class: 'actions' },
+      tem ? button('Ditado completo', () => ditadoIntensivo(ctx)) : null,
+      tem ? button('Treinar todas de novo', () => treinarIntensivo(ctx, s.ouvir), { kind: 'secondary' }) : null,
+      button('Voltar ao início', () => ir(ctx, null), { kind: 'secondary' })))));
 }
 
 function cartao(root, ctx) {
@@ -216,6 +314,7 @@ function cartao(root, ctx) {
   const hoje = ctx.hoje();
   if (s.praticar) return praticar(root, ctx, palavraDe(s.praticar));
   const id = s.treino ? s.treino[0] : proximo(ctx.estado, s.modo, hoje);
+  if (!id && s.intensivo) return fimIntensivo(root, ctx);
   if (!id) {
     s.atual = null;
     root.append(h('div', { class: 'stack' }, topo(ctx, NOMES[s.modo]), card(s.treino ? 'Você passou por todas ✓' : `${NOMES[s.modo]}: feito por hoje ✓`,
@@ -223,13 +322,17 @@ function cartao(root, ctx) {
       button('Voltar ao início', () => ir(ctx, null)))));
     return;
   }
-  s.atual = id;
   const p = palavraDe(id);
+  // Só ouvindo: toca uma vez quando a palavra aparece, não a cada redesenho.
+  if (s.ouvir && s.tocou !== s.treino) { s.tocou = s.treino; falar(p); }
+  s.atual = id;
   const nova = !ctx.estado.cartoes[id];
   const escrita = s.modo === 'escrever';
   const solto = s.modo === 'solto';
   const restam = s.treino ? s.treino.length : fila(ctx.estado, s.modo, hoje).total;
-  const frente = escrita
+  const frente = s.ouvir && !s.virado && !s.dica
+    ? [h('div', { class: 'prova-pt' }, 'Ouça e escreva'), h('div', { class: 'hint' }, plural([...p.hanzi].length, 'caractere', 'caracteres'))]
+    : escrita
     ? [h('div', { class: 'prova-pt' }, p.pt), h('div', { class: 'prova-pinyin' }, p.pinyin),
       h('div', { class: 'hint' }, plural([...p.hanzi].length, 'caractere', 'caracteres'))]
     : [h('div', { class: 'prova-hanzi mono-zh' }, p.hanzi), s.dica && !s.virado ? pecasDaPalavra(p, false) : null];
@@ -238,22 +341,24 @@ function cartao(root, ctx) {
     : solto ? versoSolto(ctx, p)
       : [h('div', { class: 'prova-pinyin' }, p.pinyin), h('div', { class: 'prova-pt' }, p.pt), ...detalhes(p)];
   root.append(h('div', { class: 'stack' },
-    topo(ctx, `${s.treino ? 'Treino livre' : NOMES[s.modo]} · ${plural(restam, 'restante', 'restantes')}`),
+    topo(ctx, `${s.intensivo ? 'Intensivo' : s.treino ? 'Treino livre' : NOMES[s.modo]} · ${plural(restam, 'restante', 'restantes')}`),
     h('section', { class: 'card prova-cartao' },
-      h('div', { class: 'row between' }, badge(solto ? 'caractere solto' : `Lição ${p.licao}`), nova ? badge('nova', 'warn') : null,
-        s.treino && ctx.estado.cartoes[id].facil != null ? badge('muito fácil') : null),
+      h('div', { class: 'row between' }, badge(solto ? 'caractere solto' : `Lição ${p.licao}${p.oficial ? '' : ' · extra dos slides'}`), nova ? badge('nova', 'warn') : null,
+        s.treino && ctx.estado.cartoes[id]?.facil != null ? badge('muito fácil') : null),
       h('div', { class: 'prova-frente' }, ...frente),
       s.virado ? h('div', { class: 'prova-verso' }, ...verso) : null,
       canSpeak() && (escrita || s.virado) ? button('🔊 Ouvir', () => falar(p), { kind: 'ghost', title: 'Tecla A' }) : null,
       s.virado
-        ? h('div', { class: `prova-notas${s.modo === 'ler' ? ' tres' : ''}` },
+        ? h('div', { class: `prova-notas${temFacil(s) ? ' tres' : ''}` },
           h('button', { class: 'btn prova-errei', onClick: () => avaliar(ctx, id, false) }, 'Errei', h('small', {}, 'tecla 1')),
           h('button', { class: 'btn prova-acertei', onClick: () => avaliar(ctx, id, true) }, 'Acertei', h('small', {}, 'tecla 2')),
-          s.modo !== 'ler' ? null : h('button', { class: 'btn prova-facil', title: 'Aparece só de vez em quando no Treinar de novo', onClick: () => avaliar(ctx, id, true, true) },
+          !temFacil(s) ? null : h('button', { class: 'btn prova-facil', title: 'Aparece só de vez em quando no Treinar de novo', onClick: () => avaliar(ctx, id, true, true) },
             'Muito fácil', h('small', {}, 'tecla 3')))
         : button(escrita ? 'Já escrevi, conferir' : 'Já falei, conferir', () => virar(ctx, id), { title: 'Espaço' }),
-      podeDica(s, p) ? button('Dica: ver as partes', () => darDica(ctx), { kind: 'ghost', title: 'Tecla D' }) : null,
-      podePular(s) ? button('Muito fácil, pular', () => avaliar(ctx, id, true, true), { kind: 'secondary', title: 'Tecla 3' }) : null),
+      podeDica(s, p) ? button(s.ouvir ? 'Ver o português e o pinyin' : 'Dica: ver as partes', () => darDica(ctx), { kind: 'ghost', title: 'Tecla D' }) : null,
+      podePular(s) ? button('Muito fácil, pular', () => avaliar(ctx, id, true, true), { kind: 'secondary', title: 'Tecla 3' }) : null,
+      solto ? null : h('div', { class: 'actions' }, botaoIntensivo(ctx, id), s.intensivo ? null : botaoReservar(ctx, id))),
+    s.reservou ? h('p', { class: 'hint' }, `${s.reservou} ficou reservada. "Desfazer" traz de volta.`) : null,
     h('p', { class: 'hint' }, escrita
       ? 'Só vale "Acertei" se saiu completo e sem espiar. Não sabe? Tente uns 10 segundos e confira.'
       : solto ? 'Só vale "Acertei" se você lembrou o som e a ideia. Não precisa ser a tradução exata.'
@@ -269,7 +374,8 @@ function praticar(root, ctx, p) {
       pecasDaPalavra(p),
       h('ol', { class: 'tight' }, h('li', {}, 'Repare nas peças de cada caractere.'), h('li', {}, 'Copie 2 ou 3 vezes, na ordem dos traços.'),
         h('li', {}, 'Cubra a tela e escreva sem olhar.')),
-      button('Consegui sem olhar, seguir', () => { ctx.sessao.praticar = null; ctx.render(); }, { title: 'Espaço' })),
+      button('Consegui sem olhar, seguir', () => { ctx.sessao.praticar = null; ctx.render(); }, { title: 'Espaço' }),
+      h('div', { class: 'actions' }, botaoIntensivo(ctx, ctx.sessao.praticar), ctx.sessao.intensivo ? null : botaoReservar(ctx, ctx.sessao.praticar))),
     h('p', { class: 'hint' }, 'Ela volta daqui a pouco para você tentar de novo.')));
 }
 
@@ -277,10 +383,11 @@ function praticar(root, ctx, p) {
 
 function ditado(root, ctx) {
   const s = ctx.sessao;
-  const linha = (p) => {
+  const linha = (p, i) => {
     const errada = s.erradas.has(p);
     return h('li', { class: errada ? 'errada' : '' },
-      h('div', {}, h('div', {}, p.pt), h('div', { class: 'pinyin' }, p.pinyin)),
+      s.ouvir && !s.corrigindo ? h('div', {}, button(`🔊 Palavra ${i + 1}`, () => falar(p), { kind: 'secondary' }))
+        : h('div', {}, h('div', {}, p.pt), h('div', { class: 'pinyin' }, p.pinyin)),
       s.corrigindo ? h('span', { class: 'mono-zh prova-resposta' }, p.hanzi) : null,
       s.corrigindo ? button(errada ? 'Errei ✗' : 'Marcar erro', () => {
         if (errada) s.erradas.delete(p); else s.erradas.add(p);
@@ -292,9 +399,11 @@ function ditado(root, ctx) {
       h('span', { class: 'hint' }, plural(s.lista.length, 'palavra', 'palavras'))),
     card(s.titulo,
       h('p', { class: 'hint' }, s.corrigindo ? 'Compare com o caderno e marque só as que errou.' : 'Escreva todas no caderno, na ordem, antes de corrigir.'),
+      s.intensivo && podeOuvir() && !s.corrigindo ? button(s.ouvir ? 'Mostrar o português e o pinyin' : 'Só ouvir', () => { s.ouvir = !s.ouvir; ctx.render(); }, { kind: 'ghost' }) : null,
       h('ol', { class: 'prova-ditado' }, ...s.lista.map(linha)),
       s.corrigindo
         ? button(`Terminar: ${s.lista.length - s.erradas.size} de ${s.lista.length} certas`, () => {
+          if (s.intensivo) for (const p of s.lista) anotar(ctx.estado, p.hanzi, !s.erradas.has(p), ctx.hoje());
           corrigirDitado(ctx.estado, [...s.erradas], ctx.hoje());
           ctx.salvar();
           ir(ctx, null);
@@ -308,6 +417,7 @@ export function tecla(ctx, ev) {
   const s = ctx.sessao;
   if (!s || s.tipo === 'ditado' || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const k = ev.key.toLowerCase();
+  if (s.tipo === 'escolher') { if (k === 'escape') { ev.preventDefault(); ir(ctx, null); } return; }
   if (s.tipo !== 'cartoes') {
     if (['escape', 'z', ' ', 'enter', 'a', '1', '2', '3', '4'].includes(k)) { ev.preventDefault(); teclaFrases(ctx, k); }
     return;
@@ -323,7 +433,9 @@ export function tecla(ctx, ev) {
     return ev.preventDefault();
   }
   if (k === 'a' && (s.modo === 'escrever' || s.virado)) return usar(() => falar(palavraDe(id)));
+  if (k === 'i' && s.modo !== 'solto') return usar(() => alternarIntensivo(ctx, id));
+  if (k === 'r' && s.modo !== 'solto' && !s.intensivo) return usar(() => deixarParaDepois(ctx, id));
   if (k === 'd' && podeDica(s, palavraDe(id))) return usar(() => darDica(ctx));
-  if (k === '3' && s.modo === 'ler' && (s.virado || podePular(s))) return usar(() => avaliar(ctx, id, true, true));
+  if (k === '3' && temFacil(s) && (s.virado || podePular(s))) return usar(() => avaliar(ctx, id, true, true));
   if (s.virado && (k === '1' || k === '2')) return usar(() => avaliar(ctx, id, k === '2'));
 }
