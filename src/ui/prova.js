@@ -8,6 +8,7 @@ import { caixaTracos } from './tracos.js';
 import { blocoFrases, renderFrases, teclaFrases } from './provaFrases.js';
 import { blocoIntensivo, podeOuvir, renderEscolher, treinarIntensivo, ditadoIntensivo } from './provaIntensivo.js';
 import { noIntensivo, separar, separadas, anotar, responderIntensivo } from '../core/provaIntensivo.js';
+import { blocoLevar, avisoLevar } from './provaLevar.js';
 import { pecas } from '../core/hanzi.js';
 import {
   DIA_FINAL, FIM_NOVAS, diasEntre, metaNovas, adiantar, fila, proximo, responder, desfazer, resumo,
@@ -54,13 +55,15 @@ function inicio(root, ctx) {
       h('p', { class: 'hint' }, hoje <= FIM_NOVAS
         ? `Palavras novas até ${curta(FIM_NOVAS)}. Depois, só revisão e ditado até 10/01.`
         : 'Reta final: revisão e ditado misturado.')),
+    avisoLevar(ctx),
     blocoIntensivo(ctx, hoje),
     h('div', { class: 'prova-modos' }, blocoModo(ctx, 'escrever', hoje), blocoModo(ctx, 'ler', hoje), blocoModo(ctx, 'solto', hoje)),
     blocoFrases(ctx, hoje),
     blocoDitado(ctx, hoje),
     blocoErradas(ctx),
     blocoReservadas(ctx, hoje),
-    blocoCalendario(estado, hoje)));
+    blocoCalendario(estado, hoje),
+    blocoLevar(ctx)));
 }
 
 function blocoModo(ctx, modo, hoje) {

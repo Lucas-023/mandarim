@@ -5,7 +5,7 @@
 import { estadoVazio } from './prova.js';
 
 export const CHAVE = 'mandarim-prova-v1';
-const valido = (e) => Boolean(e && typeof e === 'object' && e.cartoes && e.dias);
+export const valido = (e) => Boolean(e && typeof e === 'object' && e.cartoes && e.dias);
 
 export async function carregar({ buscar = fetch, local = localStorage } = {}) {
   let guardado = null;

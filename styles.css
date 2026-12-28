@@ -453,6 +453,7 @@ body.sem-abas .nav { display: none; }
 .prova-erradas .mono-zh { font-size: 1.4rem; }
 .prova-erradas .pinyin { margin: 0; }
 .prova-erradas .hint + .btn, .prova-erradas span:not(.hint) + .btn { margin-left: auto; }
+.levar-campo { display: none; }
 .intensivo-licoes { display: flex; flex-wrap: wrap; gap: .4rem; }
 .intensivo-licoes .btn { width: auto; padding: .4rem .7rem; }
 .intensivo-lista { list-style: none; margin: 0; padding: 0; }
